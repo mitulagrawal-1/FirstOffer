@@ -20,7 +20,7 @@ Create a repo and push this whole folder.
 
 ### 2. Backend + database on Render
 - Render dashboard > New > Blueprint > pick the repo. It reads `render.yaml` and creates the web service and the Postgres database, wiring `DATABASE_URL` and a generated `JWT_SECRET`.
-- When prompted, enter `FRONTEND_URL` (you can set a placeholder now and update it after step 3) and optionally `ANTHROPIC_API_KEY`.
+- When prompted, enter `FRONTEND_URL` (you can set a placeholder now and update it after step 3). There is no AI key to set: the server has none.
 - Wait for the deploy, then open `https://<your-service>.onrender.com/health`. You should see `{"ok":true}`.
 - Tables are created automatically on first start.
 
@@ -34,4 +34,7 @@ Create a repo and push this whole folder.
 ## Notes
 - Render free web services sleep when idle, so the first request can take ~30-60 seconds. The page pings `/health` on load to wake it early.
 - Free databases have time/size limits that change. Check Render's current terms, or use Neon/Supabase and paste their connection string as `DATABASE_URL`.
-- Use a strong `JWT_SECRET`, keep API keys only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
+- Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
+
+## AI: bring your own key
+ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own API key (Google Gemini, xAI Grok or Anthropic Claude) under **AI settings** in the app. The key is saved only in that browser, sent with each AI request through the API to the chosen provider, and never stored or logged on the server. Usage is billed to the user's own provider account.

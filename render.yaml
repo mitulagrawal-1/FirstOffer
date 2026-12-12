@@ -18,5 +18,3 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         sync: false   # paste your Vercel URL when prompted
-      - key: ANTHROPIC_API_KEY
-        sync: false   # optional, enables AI features
