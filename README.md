@@ -36,5 +36,10 @@ Create a repo and push this whole folder.
 - Free databases have time/size limits that change. Check Render's current terms, or use Neon/Supabase and paste their connection string as `DATABASE_URL`.
 - Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
 
-## AI: bring your own key
-ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own API key (Google Gemini, xAI Grok or Anthropic Claude) under **AI settings** in the app. The key is saved only in that browser, sent with each AI request through the API to the chosen provider, and never stored or logged on the server. Usage is billed to the user's own provider account.
+## AI: bring your own key (Google Gemini)
+ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
+
+- **Models:** AI settings lists every Gemini model the key can use. A lighter model is picked for quick tasks (fixing one line) and a stronger one for deep tasks (ATS check, job match); either can be changed.
+- **ATS check tab:** paste or upload (PDF) a job description, or give a target role if there is none. Each suggestion points at one line of the resume and has **Fix with AI**, which rewrites that line (Action–Context–Result) and updates the resume.
+- **Job match tab:** skills that match or are missing, strong points to emphasise, and a recommended order for sections, entries and bullets, which can be applied with one click (undo with Ctrl+Z).
+- **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.

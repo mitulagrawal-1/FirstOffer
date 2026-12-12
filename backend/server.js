@@ -3,7 +3,6 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
-const Anthropic = require('@anthropic-ai/sdk');
 const { Pool, types } = require('pg');
 types.setTypeParser(20, Number); // BIGINT -> number
 
@@ -17,7 +16,8 @@ const origins = FRONTEND_URL.split(',').map((s) => s.trim().replace(/\/$/, '')).
 const app = express();
 app.set('trust proxy', 1); // Render sits behind a proxy
 app.use(cors({ origin: (o, cb) => cb(null, !o || origins.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o)) }));
-app.use(express.json({ limit: '1mb' }));
+const json1mb = express.json({ limit: '1mb' }); // /api/ai routes parse their own bodies
+app.use((req, res, next) => (req.path.startsWith('/api/ai') ? next() : json1mb(req, res, next)));
 
 const ah = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 40 });
@@ -68,76 +68,46 @@ app.delete('/api/resumes/:id', requireAuth, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
-/* AI: bring-your-own-key only. The server has no AI key of its own; each request carries the
-   user's key, which is forwarded to the provider they chose and never stored or logged here. */
-const PROVIDERS = ['google', 'xai', 'anthropic'];
+/* AI: bring-your-own-key, Google Gemini only. The server has no AI key of its own; each request carries
+   the user's key, which is forwarded to Google and never stored or logged here. */
+const GOOGLE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const bad = (m) => Object.assign(new Error(m), { bad: true });
-const userAI = (b) => {
-  if (!PROVIDERS.includes(b.provider)) throw bad('Choose an AI provider in AI settings');
-  if (typeof b.key !== 'string' || !/^[\x21-\x7e]{8,300}$/.test(b.key)) throw bad('Add your API key in AI settings');
-  if (b.model !== undefined && !/^[\w.:-]{1,100}$/.test(b.model)) throw bad('Invalid model name');
-  return b;
+const userKey = (b) => {
+  if (typeof b.key !== 'string' || !/^[\x21-\x7e]{8,300}$/.test(b.key)) throw bad('Add your Gemini API key in AI settings');
+  return b.key;
 };
-const upstream = async (r, msg) => {
+const gemini = async (url, key, body) => {
+  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: body && JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((typeof d.error === 'string' ? d.error : d.error?.message) || `${msg} (HTTP ${r.status})`);
+  if (!r.ok) throw new Error(d.error?.message || `Google rejected the request (HTTP ${r.status})`);
   return d;
 };
-const GOOGLE = 'https://generativelanguage.googleapis.com/v1beta/models';
-
-async function complete({ provider, key, model }, system, prompt) {
-  if (provider === 'anthropic') {
-    const r = await new Anthropic({ apiKey: key, maxRetries: 1 }).messages.create({
-      model, max_tokens: 16000, system, messages: [{ role: 'user', content: prompt }],
-    });
-    if (r.stop_reason === 'refusal') throw new Error('The model declined this request');
-    return r.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
-  }
-  if (provider === 'google') {
-    const d = await upstream(await fetch(`${GOOGLE}/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }] }),
-    }), 'Google rejected the request');
-    return (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
-  }
-  const d = await upstream(await fetch('https://api.x.ai/v1/chat/completions', {
-    method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-    body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }] }),
-  }), 'xAI rejected the request');
-  return d.choices?.[0]?.message?.content || '';
-}
-
-async function listModels({ provider, key }) {
-  if (provider === 'anthropic') {
-    const ids = [];
-    for await (const m of new Anthropic({ apiKey: key, maxRetries: 1 }).models.list()) ids.push(m.id);
-    return ids;
-  }
-  if (provider === 'google') {
-    const d = await upstream(await fetch(`${GOOGLE}?pageSize=200`, { headers: { 'x-goog-api-key': key } }), 'Google rejected the key');
-    return (d.models || []).filter((m) => m.supportedGenerationMethods?.includes('generateContent')).map((m) => m.name.replace(/^models\//, ''));
-  }
-  const d = await upstream(await fetch('https://api.x.ai/v1/models', { headers: { authorization: 'Bearer ' + key } }), 'xAI rejected the key');
-  return (d.data || []).map((m) => m.id);
-}
-
 // Provider failures map to 502, never 401, so a bad AI key doesn't log the user out of ResumeForge.
-const aiError = (res, e) => res.status(e.bad ? 400 : 502).json({
-  error: e.bad ? e.message : e instanceof Anthropic.AuthenticationError ? 'Anthropic rejected your API key'
-    : 'AI error: ' + (e.error?.error?.message || e.message),
-});
+const aiError = (res, e) => res.status(e.bad ? 400 : 502).json({ error: e.bad ? e.message : 'AI error: ' + e.message });
 
-app.post('/api/ai/models', requireAuth, aiLimit, async (req, res) => {
-  try { res.json({ models: await listModels(userAI(req.body)) }); } catch (e) { aiError(res, e); }
-});
-
-app.post('/api/ai', requireAuth, aiLimit, async (req, res) => {
-  const { prompt, json } = req.body;
-  if (typeof prompt !== 'string' || !prompt || prompt.length > 20000) return res.status(400).json({ error: 'Bad prompt' });
+app.post('/api/ai/models', requireAuth, aiLimit, express.json(), async (req, res) => {
   try {
-    const cfg = userAI(req.body);
-    if (!cfg.model) throw bad('Choose a model in AI settings');
-    const text = await complete(cfg, json ? 'Return only one valid JSON object. No markdown fences, no commentary.' : 'Follow the instructions exactly and output only what is asked.', prompt);
+    const d = await gemini(`${GOOGLE}?pageSize=1000`, userKey(req.body));
+    res.json({ models: (d.models || []).filter((m) => m.supportedGenerationMethods?.includes('generateContent')).map((m) => m.name.replace(/^models\//, '')) });
+  } catch (e) { aiError(res, e); }
+});
+
+// Larger body limit only here, after auth, so a job-description PDF (max ~7 MB) fits.
+app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async (req, res) => {
+  const { prompt, json, model, pdf } = req.body;
+  try {
+    const key = userKey(req.body);
+    if (typeof prompt !== 'string' || !prompt || prompt.length > 40000) throw bad('Bad prompt');
+    if (typeof model !== 'string' || !/^[\w.:-]{1,100}$/.test(model)) throw bad('Choose a model in AI settings');
+    if (pdf !== undefined && (typeof pdf !== 'string' || pdf.length > 10e6 || !/^[A-Za-z0-9+/]+=*$/.test(pdf))) throw bad('That PDF could not be read');
+    const parts = [...(pdf ? [{ inlineData: { mimeType: 'application/pdf', data: pdf } }] : []), { text: prompt }];
+    const d = await gemini(`${GOOGLE}/${encodeURIComponent(model)}:generateContent`, key, {
+      systemInstruction: { parts: [{ text: json ? 'Return only one valid JSON object, exactly in the requested shape.' : 'Follow the instructions exactly and output only what is asked.' }] },
+      contents: [{ role: 'user', parts }],
+      ...(json && { generationConfig: { responseMimeType: 'application/json' } }),
+    });
+    const text = (d.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
+    if (!text) throw new Error('Gemini returned no answer' + (d.promptFeedback?.blockReason ? ` (${d.promptFeedback.blockReason})` : ''));
     const m = json && text.match(/\{[\s\S]*\}/);
     if (json && !m) throw new Error('The model did not return the expected format; try again');
     res.json({ result: json ? JSON.parse(m[0]) : text });

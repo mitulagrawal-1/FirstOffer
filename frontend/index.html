@@ -139,14 +139,14 @@ input[type=range]{padding:0;border:0;box-shadow:none;accent-color:var(--ac);marg
 #swap{color:var(--ac);font-weight:500;text-decoration:none}
 
 /* AI settings dialog */
-#aid{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--pn);color:var(--tx);box-shadow:0 24px 70px rgba(0,0,0,.3)}
-#aid::backdrop{background:rgba(16,24,40,.5);backdrop-filter:blur(2px)}
-#aid form{padding:22px 24px 20px}#aid h2{font-size:19px;letter-spacing:-.02em;margin:0}
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--pn);color:var(--tx);box-shadow:0 24px 70px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(16,24,40,.5);backdrop-filter:blur(2px)}
+dialog form{padding:22px 24px 20px}dialog h2{font-size:19px;letter-spacing:-.02em;margin:0}
 .byok{display:flex;gap:12px;margin:14px 0 4px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:12px;background:var(--ac2);font-size:13px;line-height:1.5}
 .byok b{display:block;font-size:13.5px;margin-bottom:2px}.byok .ic{color:var(--ac);width:20px;height:20px;margin-top:1px}
 .krow{display:flex;gap:6px;align-items:end}.krow label{flex:1}
 #aiget{color:var(--ac);font-weight:500}
-#aires{font-size:12.5px;min-height:18px;margin-top:8px}#aires.ok{color:var(--ok)}#aires.err{color:var(--bad)}
+#aires,#imres{font-size:12.5px;min-height:18px;margin-top:8px}#imres.ok,#aires.ok{color:var(--ok)}#imres.err,#aires.err{color:var(--bad)}
 .dfoot{display:flex;gap:8px;align-items:center;margin-top:20px}.dfoot .sp{flex:1}
 .aion{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-top:16px;border:1px solid var(--bd);border-radius:10px;background:var(--sub);font-size:12.5px}
 .aion div{flex:1;min-width:0}.aion b{display:block;font-size:13px}.aion span{color:var(--mu)}
@@ -164,6 +164,22 @@ input[type=range]{padding:0;border:0;box-shadow:none;accent-color:var(--ac);marg
  #auth{grid-template-columns:1fr}.art{display:none}}
 @media(max-width:480px){.g2{grid-template-columns:1fr}.tpls{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#aid label small{display:block;font-weight:400;font-size:11.5px}
+.jdrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.upl{display:inline-flex;gap:6px;align-items:center;margin:0;color:var(--tx);font-weight:500;flex:none}
+.fchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);background:var(--sub);border-radius:99px;padding:2px 4px 2px 10px;font-size:12.5px}
+.runrow{display:flex;gap:8px;align-items:center;margin-top:14px}
+.res{margin-top:16px}.res h4{font-size:13px;margin:18px 0 6px}
+.iss{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--pn)}
+.iss.fixed{border-color:var(--ok)}.iss.changed{opacity:.6}
+.iss-h{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--mu)}.iss-h span:first-child{flex:1}
+.iss-h .okt{color:var(--ok);font-weight:600}
+.iss blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--ac);background:var(--sub);border-radius:0 6px 6px 0;cursor:pointer;font-size:13px}
+.iss p{margin:4px 0 8px;font-size:12.5px}
+.rank{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px}
+.rank-h{display:flex;align-items:center;gap:8px}.rank-h b{flex:1}
+.rank ol{margin:8px 0 0;padding-left:20px;font-size:12.5px}.rank li{margin-bottom:6px}.rank li small{display:block;color:var(--mu)}
+.res ul{padding-left:18px;font-size:12.5px}
 </style></head><body>
 <header class=top>
  <button class=brand data-a=dash aria-label="My resumes"><i class=lg>R</i><span>ResumeForge</span></button>
@@ -195,28 +211,40 @@ input[type=range]{padding:0;border:0;box-shadow:none;accent-color:var(--ac);marg
   <p style="text-align:center;margin-top:18px"><span id=swq>New here?</span> <a href="#" id=swap>Create an account</a></p></form></div></div>
 <dialog id=aid aria-labelledby=aih><form id=aif novalidate>
  <h2 id=aih>AI settings</h2>
- <div class=byok data-ic=shield><div><b>Uses only your own API key</b>ResumeForge has no AI of its own and never uses a built-in, shared or anyone else's account. AI features work only with the key you enter here, and every request is billed to your account with that provider. Without a key, AI stays off.</div></div>
- <label>Provider</label><div class=seg id=aipv></div>
- <div class=krow><label>Your API key<input id=aik type=password autocomplete=off spellcheck=false placeholder="Paste your API key"></label><button type=button class="b" id=aishow aria-label="Show key">Show</button></div>
- <p class=hint>Don't have one? <a id=aiget target=_blank rel="noopener noreferrer">Get an API key from your provider</a></p>
- <div class=krow><label>Model<input id=aim list=aiml spellcheck=false autocomplete=off></label><button type=button class="b" id=aitest>Test key</button></div><datalist id=aiml></datalist>
+ <div class=byok data-ic=shield><div><b>Uses only your own Google Gemini API key</b>ResumeForge has no AI of its own and never uses a built-in, shared or anyone else's account. AI features work only with the Gemini key you enter here, and every request runs on your own Google account. Without a key, AI stays off.</div></div>
+ <div class=krow><label>Your Gemini API key<input id=aik type=password autocomplete=off spellcheck=false placeholder="Paste your API key"></label><button type=button class="b" id=aishow aria-label="Show key">Show</button></div>
+ <p class=hint>Don't have one? <a id=aiget href="https://aistudio.google.com/apikey" target=_blank rel="noopener noreferrer">Get an API key from Google AI Studio</a></p>
+ <button type=button class="b" id=aitest>Load my models</button>
  <div id=aires role=status></div>
+ <div class=g2><label>Quick tasks model<small>Fixing or rewriting one line</small><select id=aiq></select></label><label>Deep tasks model<small>ATS check and job match</small><select id=aidp></select></label></div>
+ <p class=hint>Every Gemini model your key can use is listed. A lighter, faster model is picked for quick tasks and a stronger one for deep tasks; change either if you like.</p>
  <p class=hint>Your key is saved only in this browser, for this ResumeForge account. Each AI request sends it through this app's server straight to the provider; the server never stores or logs it.</p>
  <div class=dfoot><button type=button class="b g d" id=airm>Remove key</button><span class=sp></span><button type=button class=b id=aicancel>Cancel</button><button class="b p">Save</button></div>
+</form></dialog>
+<dialog id=imd aria-labelledby=imh><form id=imf novalidate>
+ <h2 id=imh>Import a resume</h2>
+ <p class=hint>Your own Gemini key reads your resume and fills in a new one here that you can edit as usual. Nothing is rewritten, but check the result: AI can misread details.</p>
+ <div class=seg id=imseg style="margin-top:14px"><button type=button class=on data-m=pdf aria-pressed=true>PDF file</button><button type=button data-m=tex aria-pressed=false>LaTeX code</button></div>
+ <div id=im-pdf class=jdrow style="margin-top:14px"><label class="b upl" data-ic=upl>Choose a PDF<input type=file id=imfile accept="application/pdf,.pdf" hidden></label><span id=imname class=hint></span></div>
+ <div id=im-tex hidden><label>Paste your LaTeX source (.tex)<textarea id=imtex rows=10 spellcheck=false placeholder="\documentclass{article} …"></textarea></label><div class=jdrow><label class="b s upl" data-ic=file>Or open a .tex file<input type=file id=imtexf accept=".tex,text/plain,text/x-tex" hidden></label></div></div>
+ <div id=imres role=status></div>
+ <div class=dfoot><span class=sp></span><button type=button class=b id=imcancel>Cancel</button><button class="b p" id=imgo>Import</button></div>
 </form></dialog>
 <div id=toast role=status aria-live=polite></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // AI runs only on the user's own key; there is no built-in or shared key anywhere.
-const PROV={google:{n:'Google Gemini',m:'gemini-3.6-flash',u:'https://aistudio.google.com/apikey'},xai:{n:'xAI Grok',m:'grok-4.7',u:'https://console.x.ai'},anthropic:{n:'Anthropic Claude',m:'claude-opus-5-5',u:'https://console.anthropic.com/settings/keys'}};
+// AIC = {key, quick, deep}: quick model for one-line fixes, deep model for ATS and job match.
 let AIC=null;const aiOn=()=>!!AIC?.key;
+// T = target job (shared by both AI tabs), A = last ATS check, M = last job match.
+let T={jd:'',role:'',pdf:null,askRole:0},A={},M={};
 const SEC={edu:'Education',exp:'Experience',intern:'Internships',proj:'Projects',skills:'Technical Skills',ach:'Achievements',por:'Positions of Responsibility'};
 const FLD={edu:['Degree / course','Institution','Dates','Grade / location','Details (one per line)'],exp:['Role','Company','Dates','Location','Bullets (one per line)'],intern:['Role','Company','Dates','Location','Bullets (one per line)'],proj:['Project name','Tech stack / link','Date','','Bullets (one per line)'],skills:['Category','','','','Skills (comma separated)'],ach:['','','','','Achievements (one per line)'],por:['Position','Organisation','Dates','','Bullets (one per line)']};
 const PH={edu:['B.Tech, Computer Science','ABC Institute of Technology','2021 – 2025','CGPA 8.6/10','Relevant coursework: Data Structures, DBMS'],exp:['Software Engineer','Acme Corp','Jan 2024 – Present','Bengaluru','Built … that improved … by 30%'],intern:['Software Engineering Intern','Acme Tech','Jun – Aug 2024','Remote','Built … that cut … by 40%'],proj:['TaskFlow – Kanban app','React, Node.js · github.com/you/taskflow','2024','','What you built, and its impact'],skills:['Languages','','','','Python, Java, SQL'],ach:['','','','','Ranked … in … contest (2023)'],por:['Secretary','Coding Club, ABC Institute','2023 – 2024','','Organised … for 200+ students']};
 const VERBS={Build:'Developed Engineered Designed Implemented Architected Automated Deployed',Improve:'Optimised Reduced Accelerated Streamlined Refactored Enhanced Scaled',Lead:'Led Coordinated Mentored Organised Managed Spearheaded Initiated',Analyse:'Analysed Evaluated Investigated Benchmarked Identified Validated Tested'};
 const TPL={classic:'Classic',modern:'Modern',minimal:'Minimal'},ACC=['#111111','#1d4ed8','#0f766e','#6d28d9','#b42318','#c4570a','#475467'];
 const I={undo:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',redo:'m15 14 5-5-5-5m5 5H9.5a5.5 5.5 0 0 0 0 11H13',moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',out:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',dl:'M12 4v11m-4-4 4 4 4-4M5 19h14',
- grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',chev:'m9 6 6 6-6 6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',plus:'M12 5v14M5 12h14',copy:'M9 9h11v11H9zM5 15H4V4h11v1',file:'M14 3H6v18h12V7zM14 3v4h4',check:'m5 12 5 5L20 7',key:'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'};
+ grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',chev:'m9 6 6 6-6 6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',plus:'M12 5v14M5 12h14',copy:'M9 9h11v11H9zM5 15H4V4h11v1',file:'M14 3H6v18h12V7zM14 3v4h4',check:'m5 12 5 5L20 7',key:'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',x:'M6 6l12 12M18 6 6 18',upl:'M12 16V4m-4 4 4-4 4 4M5 20h14'};
 const ic=n=>`<svg class="ic${n=='chev'?' chev':''}" viewBox="0 0 24 24" aria-hidden=true><path d="${I[n]}"/></svg>`;
 $$('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
 const uid_=()=>Math.random().toString(36).slice(2,10);
@@ -252,7 +280,7 @@ addEventListener('resize',fitView);
 const inp=(a,l,v,r,ph='')=>`<label>${l}${r?`<textarea ${a} rows=${r} placeholder="${esc(ph)}">${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}" placeholder="${esc(ph)}">`}</label>`;
 const ib=(a,n,label,attrs,off)=>`<button class="b g s i${n=='trash'?' d':''}" data-a=${a} ${attrs} title="${label}" aria-label="${label}"${off?' disabled':''}>${ic(n)}</button>`;
 const sl=(k,l,mn,mx,st,u)=>`<div class=sl><div class=sl-h><span>${l}</span><b data-out=${k}>${R[k]}${u}</b></div><input type=range min=${mn} max=${mx} step=${st} value=${R[k]} data-d=${k} data-u="${u}" aria-label="${l}"></div>`;
-function form(){let h=`<div class=tabs role=tablist>${[['c','Content'],['d','Design'],['a','AI tools']].map(([v,l])=>`<button class="tab${tab==v?' on':''}" role=tab aria-selected=${tab==v} data-a=tab data-v=${v}>${l}</button>`).join('')}</div><div class=fb>`;
+function form(){let h=`<div class=tabs role=tablist>${[['c','Content'],['d','Design'],['t','ATS check'],['m','Job match']].map(([v,l])=>`<button class="tab${tab==v?' on':''}" role=tab aria-selected=${tab==v} data-a=tab data-v=${v}>${l}</button>`).join('')}</div><div class=fb>`;
  if(tab=='c'){const P=R.p;
   h+=`<div id=f-p><h3 class=gh>Personal details</h3>`+inp('data-d="title"','Resume name <span style="font-weight:400">(only you see this)</span>',R.title,0,'e.g. Backend roles 2025')+'<div class=g2>'+inp('data-p="name"','Full name',P.name,0,'Aarav Sharma')+inp('data-p="email"','Email',P.email,0,'you@example.com')+inp('data-p="phone"','Phone',P.phone,0,'+91 98765 43210')+inp('data-p="loc"','Location',P.loc,0,'City, Country')+'</div>'+inp('data-p="links"','Links',P.links,0,'linkedin.com/in/you | github.com/you')+inp('data-d="sum"','Summary <span style="font-weight:400">(optional)</span>',R.sum,3,'2–3 lines on who you are and the role you want')+'</div>';
   h+=`<h3 class=gh>Sections</h3><p class=hint>Empty sections are left off the resume. Click any part of the preview to jump to it here.</p>`;
@@ -272,11 +300,129 @@ function form(){let h=`<div class=tabs role=tablist>${[['c','Content'],['d','Des
   <h3 class=gh>Size &amp; spacing</h3>${sl('fs','Font size',8.5,12,.5,' pt')}${sl('lh','Line spacing',1.05,1.6,.05,'')}${sl('mg','Page margin',8,25,1,' mm')}
   <label class=tog><span>Fit to one page<small>Shrinks text slightly when content runs long</small></span><input type=checkbox data-d=fit ${R.fit?'checked':''}></label>
   <p class=note>All templates use real, selectable text and standard fonts, so applicant tracking systems can read your PDF.</p>`}
- if(tab=='a'&&!aiOn())h+=`<div class=aioff>${ic('key')}<h3>AI tools are off</h3><p>ResumeForge has no built-in AI. To use AI tools, add your own API key from Google, xAI or Anthropic. Requests are billed to your account with that provider.</p><button class="b p" data-a=aiset>Add your API key</button></div>`;
- if(tab=='a'&&aiOn()){h+=`<div class=aion>${ic('key')}<div><b>Using your own ${PROV[AIC.provider].n} key</b><span>${esc(AIC.model)}</span></div><button class="b s" data-a=aiset>Change</button></div><label>Paste a job description<textarea id=jd rows=7 placeholder="Paste the job posting here…"></textarea></label><div style="display:flex;gap:6px;margin-top:10px"><button class="b p s" data-a=jd>Analyse job match</button><button class="b s" data-a=ats>ATS compatibility check</button></div><div id=out style="margin-top:12px"></div>`}
+ if((tab=='t'||tab=='m')&&!aiOn())h+=`<div class=aioff>${ic('key')}<h3>AI tools are off</h3><p>ResumeForge has no built-in AI. To use the ATS check and job match, add your own Google Gemini API key. Requests run on your own Google account.</p><button class="b p" data-a=aiset>Add your API key</button></div>`;
+ if((tab=='t'||tab=='m')&&aiOn())h+=aiPanel(tab=='t');
  $('#fm').innerHTML=h+'</div>'}
+/* AI tabs: the target job (JD text, JD PDF or just a role) is shared by both */
+function aiPanel(ats){const S=ats?A:M,r=S.res;
+ let h=`<div class=aion>${ic('key')}<div><b>Using your own Google Gemini key</b><span>${esc(AIC.quick)} for quick fixes · ${esc(AIC.deep)} for analysis</span></div><button class="b s" data-a=aiset>Change</button></div>
+ <h3 class=gh>Target job</h3><label>Job description<textarea id=jd rows=6 placeholder="Paste the job posting here…">${esc(T.jd)}</textarea></label>
+ <div class=jdrow>${T.pdf?`<span class=fchip>${ic('file')}${esc(T.pdf.name)}<button class="b g s i" data-a=jdx title="Remove file" aria-label="Remove file">${ic('x')}</button></span>`:`<label class="b s upl">${ic('upl')}Upload JD (PDF)<input type=file id=jdf accept="application/pdf,.pdf" hidden></label>`}</div>
+ <label${T.askRole||T.role?'':' hidden'}>No job description? The role you're targeting<input id=role value="${esc(T.role)}" placeholder="e.g. Frontend developer intern"></label>
+ <div class=runrow><button class="b p" data-a=${ats?'ats':'match'}${S.busy?' disabled':''}>${S.busy?'Analysing…':r?(ats?'Run ATS check again':'Analyse again'):(ats?'Run ATS check':'Analyse job match')}</button>${!T.askRole&&!T.role?`<button class="b g s" data-a=askrole>No JD? Use a role</button>`:''}</div>
+ <p class=hint id=aimsg role=status>${esc(S.msg||'')}</p>`;
+ if(!r||S.busy)return h;
+ const P=(x,c)=>(x||[]).map(y=>`<span class="pill ${c}">${esc(y)}</span>`).join(''),L=x=>(x||[]).map(y=>`<li>${esc(y)}</li>`).join('');
+ h+=`<div class=res><div class=score>${esc(r.score)}<small>/100 ${ats?'ATS score':'job match'}</small></div><p>${esc(r.verdict||'')}</p>`;
+ if(ats){
+  if(r.matched?.length)h+='<h4>Keywords found</h4>'+P(r.matched,'g');if(r.missing?.length)h+='<h4>Missing keywords</h4>'+P(r.missing,'r');
+  const iss=(r.issues||[]).map((x,n)=>{const L0=A.lines[x.line];if(!L0)return '';const fx=A.fixed[n],cur=fx??L0.t,st=!findLine(L0.k,cur)?'changed':fx?'fixed':'open';
+   return `<div class="iss ${st}"><div class=iss-h><span>${esc(L0.k=='sum'?'Summary':SEC[L0.k])}${L0.hd?' · '+esc(L0.hd):''}</span>${st=='fixed'?'<span class=okt>Fixed</span>':''}</div>
+   <blockquote data-a=goto data-k=${L0.k} title="Show in editor">${esc(cur)}</blockquote><p><b>${esc(x.problem)}</b> ${esc(x.fix)}</p>
+   ${st=='changed'?'<p class=hint>This line has changed since the check. Run the check again to review it.</p>':`<button class="b s${fx?'':' p'}" data-a=fix data-n=${n}>${fx?'Rewrite again':'Fix with AI'}</button>`}</div>`}).join('');
+  if(iss)h+=`<h4>Line-by-line fixes</h4><p class=hint>Each suggestion points at a line of your resume. Fixing it updates the resume straight away (Ctrl+Z to undo).</p>`+iss;
+  if(r.format?.length)h+=`<h4>Other ATS notes</h4><ul>${L(r.format)}</ul>`}
+ else{const s=r.skills||{};
+  if(s.matched?.length)h+='<h4>Skills that match</h4>'+P(s.matched,'g');if(s.transferable?.length)h+='<h4>Related skills you have</h4>'+P(s.transferable,'');if(s.missing?.length)h+='<h4>Skills the job asks for that are missing</h4>'+P(s.missing,'r');
+  if(r.strengths?.length)h+=`<h4>Your strong points for this job</h4><ul>${L(r.strengths)}</ul>`;
+  const so=(r.sectionOrder||[]).filter(k=>SEC[k]);
+  if(so.length)h+=`<div class=rank><div class=rank-h><b>Section order</b><button class="b s" data-a=sord>Apply this order</button></div><ol>${so.map(k=>`<li>${SEC[k]}</li>`).join('')}</ol></div>`;
+  const rk=(r.sections||[]).filter(s=>SEC[s.key]&&M.snap[s.key]).map((s,n)=>{const sn=M.snap[s.key];
+   return `<div class=rank><div class=rank-h><b>${SEC[s.key]}: most relevant first</b><button class="b s" data-a=ord data-n=${n}>Apply this order</button></div><ol>${(s.order||[]).filter(i=>sn[i]).map((i,j)=>`<li>${esc(sn[i].title)}<small>${esc(s.notes?.[j]||'')}</small></li>`).join('')}</ol></div>`}).join('');
+  if(rk)h+=`<h4>How to rank your points</h4><p class=hint>Applying an order also puts the bullets inside each entry in the recommended order.</p>`+rk;
+  if(r.tips?.length)h+=`<h4>More tips</h4><ul>${L(r.tips)}</ul>`}
+ return h+'</div>'}
+const clean=x=>x.replace(/^[\s•\-*]+/,'').trim();
+// Finds a line in the current resume by its text (so reordering or undo doesn't break links); returns a setter or null.
+function findLine(k,text){
+ if(k=='sum')return R.sum.trim()==text?v=>R.sum=v:null;
+ for(const e of R.secs[k]||[]){if(k=='skills'){if(e.b.trim()==text)return v=>e.b=v;continue}
+  const ls=e.b.split('\n'),j=ls.findIndex(l=>clean(l)==text);if(j>=0)return v=>{ls[j]=v;e.b=ls.join('\n')}}return null}
+// The resume as numbered lines, so the AI can point each suggestion at one line.
+function indexed(){const lines={};let s=`NAME: ${R.p.name}\nCONTACT: ${contact()}\n`;
+ if(R.sum.trim()){lines.sum={k:'sum',t:R.sum.trim()};s+=`[sum] SUMMARY: ${R.sum.trim()}\n`}
+ R.order.forEach(k=>{if(!live(k).length)return;s+=`\n## ${SEC[k]} (section key: ${k})\n`;
+  R.secs[k].forEach((e,i)=>{if(!Object.values(e).some(v=>v&&String(v).trim()))return;
+   if(k=='skills'){if(e.b.trim()){lines[`skills.${i}`]={k,t:e.b.trim(),hd:e.h};s+=`[skills.${i}] ${e.h?e.h+': ':''}${e.b.trim()}\n`}return}
+   const hd=[e.h,e.s].filter(Boolean).join(' – ');s+=`Entry ${i}: ${[e.h,e.s,e.d,e.l].filter(Boolean).join(' | ')}\n`;
+   bl(e.b).forEach((t,j)=>{lines[`${k}.${i}.${j}`]={k,t,hd};s+=`  [${k}.${i}.${j}] ${t}\n`})})});return{s,lines}}
+const entKey=e=>e.h||e.s?e.h+'|'+e.s:bl(e.b).sort().join('|');
+function target(){const jd=T.jd.trim();
+ if(jd||T.pdf)return(T.pdf?'The job description is in the attached PDF.\n':'')+(jd?'JOB DESCRIPTION:\n'+jd:'');
+ if(T.role.trim())return`No job description was given. The candidate is targeting this role: "${T.role.trim()}". First work out what a typical job description for this role asks for (skills, tools, responsibilities, level), then evaluate against that.`;
+ return null}
+const ACR='Judge and write every bullet with the Action–Context–Result method where possible: a strong past-tense action verb, the context (what was done, with which tools, for whom, at what scale) and a measurable result.';
+async function runAI(ats){const S=ats?A:M,tg=target();
+ if(!tg){T.askRole=1;S.msg='No job description yet. Paste or upload one, or enter the role you are targeting.';form();$('#role').focus();return}
+ const{s,lines}=indexed();S.busy=1;S.msg='';form();
+ const q=ats?`You are an applicant tracking system plus an experienced technical recruiter. Evaluate the resume against the target job.
+${ACR}
+Return JSON: {"score":0-100 ATS match score,"verdict":"one sentence","matched":["target keywords/skills found in the resume"],"missing":["important target keywords missing from the resume"],"issues":[{"line":"exact line id from the resume, e.g. proj.0.1, skills.0 or sum","problem":"short label of what is weak, e.g. No measurable result","fix":"concrete suggestion for this line"}],"format":["up to 4 general ATS notes not tied to one line"]}
+Give up to 12 issues, most important first, at most one per line, only for lines that need a change. Use only line ids in square brackets from the resume.`
+ :`You are a senior technical recruiter. Compare the resume with the target job and advise how to tailor it.
+Return JSON: {"score":0-100 fit,"verdict":"one sentence","skills":{"matched":[],"missing":[],"transferable":["skills the resume has that partly cover a requirement"]},"strengths":["strong points to emphasise for this job, each citing evidence from the resume"],"sectionOrder":["section keys in the recommended order"],"sections":[{"key":"section key, e.g. proj","order":[entry numbers, most relevant to the job first, every entry exactly once],"notes":["why, one short note per entry in the same order"],"bullets":[{"entry":entry number,"order":[bullet numbers, most relevant first, every bullet once]}]}],"tips":["up to 4 more tips"]}
+Include in "sections" every section with 2+ entries or with an entry that has 2+ bullets (skip skills). A bullet's number is the last part of its line id (proj.0.2 is entry 0, bullet 2).`;
+ const r=await ai(`${q}\n\nTARGET JOB:\n${tg}\n\nRESUME:\n${s}`,true,true,T.pdf?.data);
+ S.busy=0;if(r){S.res=r;if(ats){A.lines=lines;A.fixed={}}else M.snap=Object.fromEntries(R.order.map(k=>[k,R.secs[k].map(e=>({key:entKey(e),title:e.h||e.s||bl(e.b)[0]||'Entry',bullets:bl(e.b)}))]))}
+ if(tab==(ats?'t':'m'))form()}
+async function fixLine(n,btn){const x=A.res.issues[n],L0=A.lines[x.line],cur=A.fixed[n]??L0.t;if(!findLine(L0.k,cur))return form();
+ btn.disabled=true;btn.textContent='Fixing…';
+ const r=await ai(`Rewrite one line of a resume so it fixes the problem below.
+${L0.k=='sum'?'It is the professional summary: 2–3 sentences.':L0.k=='skills'?"It is a comma-separated skills list. Put the skills that matter for the target first and use the target's exact wording for skills already listed. Do not add skills the resume gives no evidence for.":`It is a bullet point. ${ACR} Max 28 words.`}
+Keep every fact. Never invent numbers or tools; where a number is missing use a placeholder like [X%] or [N users].
+Work in these missing keywords only if the line's facts support them: ${(A.res.missing||[]).join(', ')||'none'}.
+Section: ${L0.k=='sum'?'Summary':SEC[L0.k]}${L0.hd?' – '+L0.hd:''}
+Problem: ${x.problem}
+Suggestion: ${x.fix}
+Current line: ${cur}
+Return only the rewritten line, without quotes or a bullet symbol.`);
+ const set=findLine(L0.k,cur),v=r&&(L0.k=='sum'?r.replace(/\s*\n\s*/g,' ').trim():clean(r.split('\n').find(l=>l.trim())||''));
+ if(set&&v){set(v);A.fixed[n]=v;touch(1);toast('Line updated',1)}form()}
+function applyOrder(s){const sn=M.snap[s.key],a=R.secs[s.key],want=(s.order||[]).map(i=>sn[i]?.key),pos=(arr,x)=>{const i=arr.indexOf(x);return i<0?1e9:i};
+ (s.bullets||[]).forEach(b=>{const o=sn[b.entry],e=o&&a.find(e=>entKey(e)==o.key);if(!e)return;const w=(b.order||[]).map(j=>o.bullets[j]);e.b=bl(e.b).sort((x,y)=>pos(w,x)-pos(w,y)).join('\n')});
+ a.sort((x,y)=>pos(want,entKey(x))-pos(want,entKey(y)))}
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?open.add(k):open.delete(k)},true);
+// PDFs (job description or resume) are read in the browser and sent base64 with the AI request, so Gemini reads them directly.
+const readPdf=f=>new Promise((ok,no)=>{if(f.type!='application/pdf'&&!/\.pdf$/i.test(f.name))return no(Error('Please choose a PDF file'));
+ if(f.size>7e6)return no(Error('That PDF is too large (max 7 MB)'));const rd=new FileReader();rd.onload=()=>ok({name:f.name,data:String(rd.result).split(',')[1]});rd.onerror=()=>no(Error('Could not read that file'));rd.readAsDataURL(f)});
+document.addEventListener('change',async e=>{const id=e.target.id,f=e.target.files?.[0];if(!f||!['jdf','imfile','imtexf'].includes(id))return;
+ try{if(id=='jdf'){T.pdf=await readPdf(f);T.askRole=0;form()}
+  else if(id=='imfile'){IM.pdf=await readPdf(f);$('#imname').textContent=f.name;im('')}
+  else{if(f.size>2e5)throw Error('That file is too large for a resume');$('#imtex').value=await f.text();im('')}}
+ catch(err){id=='jdf'?toast(err.message):im(err.message,'err')}e.target.value=''});
+/* Import: a resume PDF or LaTeX source -> AI (deep model) -> a new, normal editable resume */
+let IM={};const imDlg=$('#imd'),im=(m,c)=>{$('#imres').textContent=m;$('#imres').className=c||''};
+function imMode(m){IM.mode=m;$$('#imseg button').forEach(b=>{b.classList.toggle('on',b.dataset.m==m);b.setAttribute('aria-pressed',b.dataset.m==m)});$('#im-pdf').hidden=m!='pdf';$('#im-tex').hidden=m!='tex';im('')}
+function openImport(){if(!aiOn()){openAI();ar('Importing a resume uses AI, so it needs your own Gemini API key. Add it here first.','err');return}
+ IM={};$('#imname').textContent='';$('#imtex').value='';imMode('pdf');$('#imgo').disabled=false;imDlg.showModal()}
+$('#imseg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)imMode(b.dataset.m)};
+$('#imcancel').onclick=()=>imDlg.close();
+$('#imf').onsubmit=async e=>{e.preventDefault();const tex=$('#imtex').value.trim(),pdf=IM.mode=='pdf'?IM.pdf:null;
+ if(IM.mode=='pdf'&&!pdf)return im('Choose your resume PDF first','err');
+ if(IM.mode=='tex'&&!tex)return im('Paste your LaTeX code first','err');if(!pdf&&tex.length>35000)return im('That LaTeX code is too long (max 35,000 characters)','err');
+ const q=`Convert this resume into JSON for a resume builder. ${pdf?'The resume is the attached PDF.':'The resume is the LaTeX source code below: read its content and ignore LaTeX commands, macros and layout.'}
+Copy the text exactly as written: do not rewrite, shorten, translate or invent anything. Remove LaTeX markup and escapes (\\& becomes &, -- becomes –, \\% becomes %).
+Return JSON: {"name":"","email":"","phone":"","location":"","links":"other contact links such as LinkedIn or GitHub, separated by ' | '","summary":"summary or objective paragraph, else empty","order":["section keys in the order they appear in the resume"],
+"sections":{"edu":[{"h":"degree / course","s":"institution","d":"dates","l":"grade or location","b":["detail lines"]}],
+"exp":[{"h":"role","s":"company","d":"dates","l":"location","b":["bullets"]}],
+"intern":[{"h":"role","s":"company","d":"dates","l":"location","b":["bullets"]}],
+"proj":[{"h":"project name","s":"tech stack and/or link","d":"date","b":["bullets"]}],
+"skills":[{"h":"category, e.g. Languages","b":"comma-separated skills"}],
+"ach":[{"b":["achievements, awards, certifications, publications"]}],
+"por":[{"h":"position","s":"organisation","d":"dates","b":["bullets"]}]}}
+Put internships in intern and other jobs in exp. Put any other section in the closest one: certifications, awards and publications in ach; volunteering, clubs and leadership in por; research positions in exp. Use "" or [] for anything missing.${pdf?'':'\n\nLATEX SOURCE:\n'+tex}`;
+ im('Reading your resume with Gemini…');$('#imgo').disabled=true;let j;
+ try{j=(await API('POST','/api/ai',{key:AIC.key,model:AIC.deep,prompt:q,json:true,pdf:pdf?.data})).result}catch(err){$('#imgo').disabled=false;return im(err.message,'err')}
+ const r=fromAI(j);if(!r.p.name&&!Object.values(r.secs).some(a=>a.length)){$('#imgo').disabled=false;return im('No resume content was found. Try another file, or paste the LaTeX code instead.','err')}
+ R=r;imDlg.close();await save();show(false);toast('Resume imported. Check the details, then edit as usual')};
+// Turns the AI's JSON into the normal resume shape, keeping only known fields as plain text.
+function fromAI(j){const r=blank(true),S=v=>String(v??'').trim().slice(0,3000),B=v=>(Array.isArray(v)?v:String(v??'').split('\n')).map(x=>clean(String(x))).filter(Boolean).join('\n');
+ j=j&&typeof j=='object'?j:{};r.p={name:S(j.name),email:S(j.email),phone:S(j.phone),loc:S(j.location),links:S(j.links)};r.sum=S(j.summary);
+ for(const k in SEC)r.secs[k]=(Array.isArray(j.sections?.[k])?j.sections[k]:[]).slice(0,40).map(e=>({h:S(e?.h),s:S(e?.s),d:S(e?.d),l:S(e?.l),b:k=='skills'?S(Array.isArray(e?.b)?e.b.join(', '):e?.b):B(e?.b)})).filter(e=>Object.values(e).some(Boolean));
+ const o=(Array.isArray(j.order)?j.order:[]).filter((k,i,a)=>SEC[k]&&a.indexOf(k)==i);r.order=[...o,...Object.keys(SEC).filter(k=>!o.includes(k))];
+ r.title=(r.p.name?r.p.name+' – ':'')+'imported';return r}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(t.id=='jd'||t.id=='role'){T[t.id]=t.value;return}
  if(d.p!==undefined)R.p[d.p]=t.value;
  else if(d.s){const en=R.secs[d.s][+d.i];en[d.f]=t.value;if(d.f=='h'||d.f=='s'){const x=t.closest('.ent').querySelector('.ent-t'),v=en.h||en.s;x.textContent=v||'New entry';x.classList.toggle('empty',!v)}}
  else if(d.d){R[d.d]=t.type=='checkbox'?t.checked:t.type=='range'?+t.value:t.value;
@@ -290,21 +436,26 @@ function reset(){clearTimeout(ht);hist=[];fut=[];snap=JSON.stringify(R);ub()}
 function ub(){$('#un').disabled=!hist.length;$('#re').disabled=!fut.length}
 function undo(back){commit();const[from,to]=back?[hist,fut]:[fut,hist];if(!from.length)return;to.push(snap);snap=from.pop();R=JSON.parse(snap);form();touch();clearTimeout(ht);ub()}
 const mv=(a,i,d)=>{const j=i+d;if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]]};
-async function ai(p,json){if(!aiOn()){openAI();return null}try{return (await API('POST','/api/ai',{...AIC,prompt:p,json:!!json})).result}catch(e){toast(e.message);return null}}
-/* AI settings: the user's own provider key, kept in this browser per account */
-let dp;const aiDlg=$('#aid'),aiStore=()=>'rf_ai_'+EMAIL,ar=(m,c)=>{$('#aires').textContent=m;$('#aires').className=c||''};
-function aiPv(p,keep){dp=p;$('#aipv').innerHTML=Object.entries(PROV).map(([k,v])=>`<button type=button class="${k==p?'on':''}" data-pv=${k} aria-pressed=${k==p}>${v.n}</button>`).join('');
- $('#aiget').href=PROV[p].u;$('#aiget').textContent=`Get an API key from ${PROV[p].n}`;if(!keep)$('#aim').value=PROV[p].m;$('#aim').placeholder=PROV[p].m;$('#aiml').innerHTML='';ar('')}
-function openAI(){$('#aik').value=AIC?.key||'';$('#aik').type='password';$('#aishow').textContent='Show';$('#aim').value=AIC?.model||'';aiPv(AIC?.provider||'google',!!AIC);if(!AIC)$('#aim').value=PROV[dp].m;$('#airm').hidden=!AIC;aiDlg.showModal()}
-$('#aipv').onclick=e=>{const b=e.target.closest('[data-pv]');if(b&&b.dataset.pv!=dp)aiPv(b.dataset.pv)};
+async function ai(p,json,deep,pdf){if(!aiOn()){openAI();return null}try{return (await API('POST','/api/ai',{key:AIC.key,model:deep?AIC.deep:AIC.quick,prompt:p,json:!!json,pdf})).result}catch(e){toast(e.message);return null}}
+/* AI settings: the user's own Gemini key, kept in this browser per account */
+const aiDlg=$('#aid'),aiStore=()=>'rf_ai_'+EMAIL,ar=(m,c)=>{$('#aires').textContent=m;$('#aires').className=c||''};
+let MODELS=[],loadedFor='';
+// Auto-pick: a lighter model (Flash-Lite, then Flash) for quick tasks, the strongest (Pro) for deep tasks, newest stable version first.
+const mrank=(m,deep)=>{if(/tts|image|audio|live|embed|vision|robotics|computer|learnlm|gemma|aqa/i.test(m))return -1;
+ const v=parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1])||0,f=/pro/.test(m)?(deep?3:0):/lite/.test(m)?(deep?0:3):/flash/.test(m)?(deep?1:2):0;return f*100+v*10+(/preview|exp/.test(m)?0:1)};
+const best=(deep)=>MODELS.reduce((b,m)=>mrank(m,deep)>mrank(b,deep)?m:b,MODELS[0]||'');
+function fillModels(q,d){const o=MODELS.map(m=>`<option>${esc(m)}</option>`).join('');$('#aiq').innerHTML=o;$('#aidp').innerHTML=o;$('#aiq').value=MODELS.includes(q)?q:best(0);$('#aidp').value=MODELS.includes(d)?d:best(1)}
+async function loadModels(){const key=$('#aik').value.trim();if(!key){ar('Paste your API key first','err');return false}ar('Checking your key with Google…');
+ try{const q=$('#aiq').value,d=$('#aidp').value;MODELS=(await API('POST','/api/ai/models',{key})).models.sort().reverse();if(!MODELS.length)throw new Error('This key has no Gemini models available');
+  loadedFor=key;fillModels(q,d);ar(`Key works · ${MODELS.length} Gemini models available`,'ok');return true}catch(e){ar(e.message,'err');return false}}
+function openAI(){$('#aik').value=AIC?.key||'';$('#aik').type='password';$('#aishow').textContent='Show';ar('');
+ MODELS=AIC?[...new Set([AIC.quick,AIC.deep])]:[];loadedFor='';fillModels(AIC?.quick,AIC?.deep);$('#airm').hidden=!AIC;aiDlg.showModal();if(AIC)loadModels()}
 $('#aishow').onclick=()=>{const k=$('#aik'),s=k.type=='password';k.type=s?'text':'password';$('#aishow').textContent=s?'Hide':'Show'};
 $('#aicancel').onclick=()=>aiDlg.close();
-$('#aitest').onclick=async()=>{const key=$('#aik').value.trim(),mv=$('#aim').value.trim();if(!key)return ar('Paste your API key first','err');ar('Checking your key with '+PROV[dp].n+'…');
- try{const{models}=await API('POST','/api/ai/models',{provider:dp,key});$('#aiml').innerHTML=models.map(m=>`<option value="${esc(m)}">`).join('');
-  const miss=mv&&models.length&&!models.includes(mv);ar(`Key works · ${models.length} models available`+(miss?` · “${mv}” isn't one of them, pick one from the Model list`:''),miss?'err':'ok')}catch(e){ar(e.message,'err')}};
-$('#aif').onsubmit=e=>{e.preventDefault();const key=$('#aik').value.trim(),model=$('#aim').value.trim();
- if(!key)return ar('Paste your API key first','err');if(!/^[\w.:-]{1,100}$/.test(model))return ar('Enter a valid model name','err');
- AIC={provider:dp,key,model};localStorage.setItem(aiStore(),JSON.stringify(AIC));aiDlg.close();form();toast(`AI is on, using your own ${PROV[dp].n} key`)};
+$('#aitest').onclick=loadModels;
+$('#aif').onsubmit=async e=>{e.preventDefault();const key=$('#aik').value.trim();
+ if(loadedFor!=key&&!await loadModels())return;
+ AIC={key,quick:$('#aiq').value,deep:$('#aidp').value};localStorage.setItem(aiStore(),JSON.stringify(AIC));aiDlg.close();form();toast('AI is on, using your own Gemini key')};
 $('#airm').onclick=()=>{AIC=null;localStorage.removeItem(aiStore());aiDlg.close();form();toast('API key removed – AI is off')};
 const plain=()=>JSON.stringify({header:R.p,summary:R.sum,sections:R.order.map(k=>[SEC[k],live(k)])});
 function st(m,c){const s=$('#st');s.textContent=m;s.className='status ed-only '+(c||'')}
@@ -320,11 +471,15 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a=='undo'||a=='redo'){$('#toast').classList.remove('on');undo(a=='undo');return}
  if(a=='aiset'){openAI();return}
  if(a=='theme'){const r=document.documentElement,d=(r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))=='dark'?'light':'dark';r.dataset.theme=d;localStorage.setItem('rf_theme',d);return}
- if(a=='imp'){const x=R.secs[k][i];t.disabled=true;t.textContent='Working…';const r=await ai(`You write ATS-friendly resume bullets for students and software developers. ${x.b.trim()?'Rewrite':'Write 3 strong bullets for'} this ${SEC[k]} entry. Each bullet: start with a strong past-tense action verb, max 22 words, show impact, include numbers only if already present or clearly marked like [X%]. Do not invent employers or facts. Return only the bullets, one per line, no symbols.\nEntry: ${x.h} | ${x.s} | ${x.d}\nCurrent bullets:\n${x.b}`);if(r){x.b=bl(r).join('\n')}form();if(r)touch(1);return}
- if(a=='jd'||a=='ats'){const o=$('#out');o.textContent='Analysing…';const jd=$('#jd').value.trim();if(a=='jd'&&!jd){o.textContent='Paste a job description first.';return}
-  const j=await ai(`Act as an ATS and recruiter. ${a=='jd'?'Compare the resume to the job description.':'Assess this resume for general ATS compatibility and quality for a student/developer role.'} Return ONLY JSON: {"score":0-100,"matched":[keywords found],"missing":[important keywords absent from the resume],"suggestions":[up to 5 specific improvements],"ats":[up to 5 formatting or content compatibility notes]}.\nRESUME:${plain()}\n${a=='jd'?'JOB DESCRIPTION:\n'+jd:''}`,true);
-  if(!j){o.textContent='';return}const L=x=>(x||[]).map(y=>`<li>${esc(y)}</li>`).join(''),P=(x,c)=>(x||[]).map(y=>`<span class="pill ${c}">${esc(y)}</span>`).join('');
-  o.innerHTML=`<div class=score>${esc(j.score)}<small>/100 ${a=='jd'?'match':'ATS score'}</small></div>${j.matched?.length?'<b>Matched</b><br>'+P(j.matched,'g'):''}${j.missing?.length?'<br><b>Missing keywords</b><br>'+P(j.missing,'r'):''}<br><b>Suggestions</b><ul>${L(j.suggestions)}</ul><b>ATS feedback</b><ul>${L(j.ats)}</ul>`;return}
+ if(a=='imp'){const x=R.secs[k][i];t.disabled=true;t.textContent='Working…';const r=await ai(`You write ATS-friendly resume bullets for students and software developers. ${x.b.trim()?'Rewrite':'Write 3 strong bullets for'} this ${SEC[k]} entry. ${ACR} Each bullet max 28 words. Include numbers only if already present, otherwise use a placeholder like [X%]. Do not invent employers or facts. Return only the bullets, one per line, no symbols.\nEntry: ${x.h} | ${x.s} | ${x.d}\nCurrent bullets:\n${x.b}`);if(r){x.b=bl(r).join('\n')}form();if(r)touch(1);return}
+ if(a=='imp0'){openImport();return}
+ if(a=='ats'||a=='match'){runAI(a=='ats');return}
+ if(a=='askrole'){T.askRole=1;form();$('#role').focus();return}
+ if(a=='jdx'){T.pdf=null;form();return}
+ if(a=='fix'){fixLine(+t.dataset.n,t);return}
+ if(a=='goto'){tab='c';if(SEC[k])open.add(k);form();$(k=='sum'?'[data-d=sum]':`details[data-k=${k}]`).scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(a=='ord'){applyOrder(M.res.sections.filter(s=>SEC[s.key]&&M.snap[s.key])[+t.dataset.n]);touch(1);form();toast('Order applied',1);return}
+ if(a=='sord'){const so=M.res.sectionOrder,p=x=>{const i=so.indexOf(x);return i<0?1e9:i};R.order.sort((x,y)=>p(x)-p(y));touch(1);form();toast('Section order applied',1);return}
  if(a=='vb'){try{await navigator.clipboard.writeText(t.textContent);toast(`Copied “${t.textContent}”`)}catch(_){}return}
  if(a=='v0'||a=='v1'){view(a=='v1');return}
  if(a=='new'){if(dirty)await save();R=blank(t.dataset.v=='blank');show(false);return}
@@ -341,7 +496,7 @@ addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||$('#app').hidden||!$(
  if(k=='s'){e.preventDefault();save()}else if((k=='z'||k=='y')&&!isText(document.activeElement)){e.preventDefault();undo(k=='z'&&!e.shiftKey)}});
 addEventListener('beforeunload',e=>{if(dirty){save();e.preventDefault()}});
 function show(d){$('#dash').hidden=!d;$('#app').hidden=d;document.body.classList.toggle('on-dash',d);scrollTo(0,0);
- if(!d){tab='c';open=new Set(R.order.slice(0,4));dirty=false;st('');form();draw();reset();view(false)}}
+ if(!d){tab='c';A={};M={};open=new Set(R.order.slice(0,4));dirty=false;st('');form();draw();reset();view(false)}}
 /* persistence: REST API (SQLite on the server) */
 let TOKEN=localStorage.getItem('rf_token'),EMAIL=localStorage.getItem('rf_email');
 async function API(m,u,b){const r=await fetch((window.API_URL||'')+u,{method:m,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined});
@@ -357,11 +512,12 @@ async function dashboard(){if(dirty)await save();await loadAll();show(true);
  const cards=list.map(x=>{let r;try{r=JSON.parse(x.json)}catch(_){return ''}const id=esc(x.id);
   return `<article class=card><button class=pvw data-a=open data-id="${id}" aria-label="Open ${esc(x.title)}">${thumb(r,178)}</button><div class=meta><div><b>${esc(x.title)}</b><small>Edited ${ago(x.updated)}</small></div>${ib('dup','copy','Duplicate',`data-id="${id}"`)}${ib('del','trash','Delete',`data-id="${id}"`)}</div></article>`}).join('');
  $('#dash').innerHTML=`<div class=dh><h2>My resumes</h2><p>${list.length?`${list.length} resume${list.length>1?'s':''}, saved to your account`:'Create your first resume to get started.'}</p></div>
- <div class=grid><button class=newc data-a=new>${ic('plus')}<span>New resume<small>Starts with example content</small></span></button><button class=newc data-a=new data-v=blank>${ic('file')}<span>Blank resume<small>Start from an empty page</small></span></button>${cards}</div>`}
+ <div class=grid><button class=newc data-a=new>${ic('plus')}<span>New resume<small>Starts with example content</small></span></button><button class=newc data-a=new data-v=blank>${ic('file')}<span>Blank resume<small>Start from an empty page</small></span></button><button class=newc data-a=imp0>${ic('upl')}<span>Import resume<small>From a PDF or LaTeX code, using your Gemini key</small></span></button>${cards}</div>`}
 /* auth */
 let mode='login';
 function logout(){TOKEN=null;AIC=null;localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');$('#who').textContent='';$('#auth').hidden=false}
-async function boot(){fetch((window.API_URL||'')+'/health').catch(()=>{});if(!TOKEN){$('#auth').hidden=false;$('#em').focus();return}$('#auth').hidden=true;$('#who').textContent=EMAIL;try{AIC=JSON.parse(localStorage.getItem(aiStore()))}catch(_){AIC=null}form();await loadAll();if(list.length)dashboard()}
+async function boot(){fetch((window.API_URL||'')+'/health').catch(()=>{});if(!TOKEN){$('#auth').hidden=false;$('#em').focus();return}$('#auth').hidden=true;$('#who').textContent=EMAIL;try{AIC=JSON.parse(localStorage.getItem(aiStore()))}catch(_){AIC=null}
+ if(AIC&&!AIC.quick)AIC=AIC.provider=='google'&&AIC.model?{key:AIC.key,quick:AIC.model,deep:AIC.model}:null; /* keys saved before Gemini-only: other providers no longer work */form();await loadAll();if(list.length)dashboard()}
 $('#lo').onclick=()=>{if(dirty)save();logout()};
 $('#swap').onclick=e=>{e.preventDefault();mode=mode=='login'?'register':'login';const L=mode=='login';$('#ae').textContent='';
  $('#at').textContent=L?'Welcome back':'Create your account';$('#asub').textContent=L?'Log in to keep editing your resumes.':'Free, and your resumes are saved to your account.';
