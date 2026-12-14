@@ -14,7 +14,9 @@ db.exec('PRAGMA journal_mode = WAL');
 db.exec(`
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, created INTEGER);
 CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL, title TEXT, json TEXT NOT NULL, updated INTEGER,
-  PRIMARY KEY(id, user_id));`);
+  PRIMARY KEY(id, user_id));
+CREATE TABLE IF NOT EXISTS dsa(user_id INTEGER NOT NULL, slug TEXT NOT NULL, json TEXT NOT NULL, updated INTEGER,
+  PRIMARY KEY(user_id, slug));`);
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -59,6 +61,18 @@ app.put('/api/resumes/:id', requireAuth, (req, res) => {
 
 app.delete('/api/resumes/:id', requireAuth, (req, res) => {
   db.prepare('DELETE FROM resumes WHERE id=? AND user_id=?').run(req.params.id, req.uid);
+  res.json({ ok: true });
+});
+
+/* DSA prep progress: one row per problem (status, notes, saved code), opaque JSON like resumes */
+app.get('/api/dsa', requireAuth, (req, res) =>
+  res.json(db.prepare('SELECT slug,json FROM dsa WHERE user_id=?').all(req.uid)));
+
+app.put('/api/dsa/:slug', requireAuth, (req, res) => {
+  const { json } = req.body;
+  if (typeof json !== 'string' || json.length > 200000 || !/^[a-z0-9-]{1,100}$/.test(req.params.slug)) return res.status(400).json({ error: 'Bad request' });
+  db.prepare(`INSERT INTO dsa(user_id,slug,json,updated) VALUES(?,?,?,?)
+    ON CONFLICT(user_id,slug) DO UPDATE SET json=excluded.json, updated=excluded.updated`).run(req.uid, req.params.slug, json, Date.now());
   res.json({ ok: true });
 });
 
@@ -130,7 +144,7 @@ app.post('/api/ai', requireAuth, aiLimit, async (req, res) => {
   if (typeof prompt !== 'string' || !prompt || prompt.length > 20000) return res.status(400).json({ error: 'Bad prompt' });
   try {
     const cfg = userAI(req.body);
-    if (!cfg.model) throw new Error('Choose a model in AI settings');
+    if (!cfg.model) throw bad('Choose a model in AI settings');
     const text = await complete(cfg, json ? 'Return only one valid JSON object. No markdown fences, no commentary.' : 'Follow the instructions exactly and output only what is asked.', prompt);
     const m = json && text.match(/\{[\s\S]*\}/);
     if (json && !m) throw new Error('The model did not return the expected format; try again');
