@@ -63,6 +63,20 @@ app.put('/api/resumes/:id', requireAuth, ah(async (req, res) => {
   res.json({ ok: true, updated });
 }));
 
+/* DSA prep progress: one row per problem (status, notes, saved code), opaque JSON like resumes */
+app.get('/api/dsa', requireAuth, ah(async (req, res) => {
+  const { rows } = await pool.query('SELECT slug,json FROM dsa WHERE user_id=$1', [req.uid]);
+  res.json(rows);
+}));
+
+app.put('/api/dsa/:slug', requireAuth, ah(async (req, res) => {
+  const { json } = req.body;
+  if (typeof json !== 'string' || json.length > 200000 || !/^[a-z0-9-]{1,100}$/.test(req.params.slug)) return res.status(400).json({ error: 'Bad request' });
+  await pool.query(`INSERT INTO dsa(user_id,slug,json,updated) VALUES($1,$2,$3,$4)
+    ON CONFLICT(user_id,slug) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, req.params.slug, json, Date.now()]);
+  res.json({ ok: true });
+}));
+
 app.delete('/api/resumes/:id', requireAuth, ah(async (req, res) => {
   await pool.query('DELETE FROM resumes WHERE id=$1 AND user_id=$2', [req.params.id, req.uid]);
   res.json({ ok: true });
@@ -120,6 +134,8 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).json({ er
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, created BIGINT);
     CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));`);
+      title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
+    CREATE TABLE IF NOT EXISTS dsa(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
+      json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(user_id, slug));`);
   app.listen(PORT, () => console.log(`API listening on ${PORT}`));
 })().catch((e) => { console.error('Startup failed:', e.message); process.exit(1); });

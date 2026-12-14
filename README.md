@@ -3,7 +3,7 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html, config.js        -> Vercel
+frontend/   index.html, dsa.html, config.js -> Vercel
 backend/    server.js, package.json      -> Render
 render.yaml                              -> Render blueprint (API + database)
 ```
@@ -35,6 +35,11 @@ Create a repo and push this whole folder.
 - Render free web services sleep when idle, so the first request can take ~30-60 seconds. The page pings `/health` on load to wake it early.
 - Free databases have time/size limits that change. Check Render's current terms, or use Neon/Supabase and paste their connection string as `DATABASE_URL`.
 - Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
+
+## DSA prep
+`frontend/dsa.html` (linked as **DSA prep** in the header) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for 56 of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser (JavaScript, or Python through Pyodide) with a time limit: **Run** checks the examples, **Submit** checks every test. Progress and code are saved per user through `/api/dsa` (table `dsa`, created on start).
+
+To add a judge problem, add an entry to `JUDGE` in `frontend/dsa-data.js`, keyed by its LeetCode slug (which must also be in `SHEET`): `fn` (method name), `p` (params), `desc`, and `tests` as `[[args], expected]`. Use `any: 1` when the answer array can be in any order, `any: 2` when nested arrays can be too.
 
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
