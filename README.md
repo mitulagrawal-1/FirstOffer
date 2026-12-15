@@ -37,9 +37,15 @@ Create a repo and push this whole folder.
 - Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
 
 ## DSA prep
-`frontend/dsa.html` (linked as **DSA prep** in the header) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for 56 of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser (JavaScript, or Python through Pyodide) with a time limit: **Run** checks the examples, **Submit** checks every test. Progress and code are saved per user through `/api/dsa` (table `dsa`, created on start).
+`frontend/dsa.html` (linked as **DSA prep** in the header) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
 
-To add a judge problem, add an entry to `JUDGE` in `frontend/dsa-data.js`, keyed by its LeetCode slug (which must also be in `SHEET`): `fn` (method name), `p` (params), `desc`, and `tests` as `[[args], expected]`. Use `any: 1` when the answer array can be in any order, `any: 2` when nested arrays can be too.
+**Where things are stored (Postgres):**
+- `problems`: the questions, one row per LeetCode slug: `title`, `difficulty` (E/M/H), `topic`, `ord` (list order), and `judge` (JSONB, null when the problem only links to LeetCode). `GET /api/problems` returns the whole table; the page loads it on open.
+- `dsa`: each student's progress per problem (status, notes, saved code) via `GET/PUT /api/dsa`.
+
+**Adding or editing questions:** edit rows in `problems` directly (e.g. in your database's table editor), or add them to `backend/problems.json`. On every start the server inserts any slug from `problems.json` that is missing from the table and never overwrites existing rows, so database edits are kept. To remove a question for good, delete it from both the table and `problems.json`.
+
+`judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
 
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.

@@ -63,6 +63,12 @@ app.put('/api/resumes/:id', requireAuth, ah(async (req, res) => {
   res.json({ ok: true, updated });
 }));
 
+/* DSA prep questions: the whole problems table, read by dsa.html on load. Not secret (tests included), so no login needed. */
+app.get('/api/problems', ah(async (req, res) => {
+  const { rows } = await pool.query('SELECT slug,title,difficulty,topic,judge FROM problems ORDER BY ord, slug');
+  res.set('Cache-Control', 'public, max-age=60').json(rows);
+}));
+
 /* DSA prep progress: one row per problem (status, notes, saved code), opaque JSON like resumes */
 app.get('/api/dsa', requireAuth, ah(async (req, res) => {
   const { rows } = await pool.query('SELECT slug,json FROM dsa WHERE user_id=$1', [req.uid]);
@@ -136,6 +142,13 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).json({ er
     CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS dsa(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
-      json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(user_id, slug));`);
+      json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(user_id, slug));
+    CREATE TABLE IF NOT EXISTS problems(slug TEXT PRIMARY KEY, ord INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL,
+      difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL, judge JSONB);`);
+  // Seed questions from problems.json. Inserts only missing slugs, so edits made in the database are kept.
+  await pool.query(`INSERT INTO problems(slug,ord,title,difficulty,topic,judge)
+    SELECT slug,ord,title,difficulty,topic,judge FROM jsonb_to_recordset($1::jsonb)
+      AS x(slug TEXT, ord INTEGER, title TEXT, difficulty TEXT, topic TEXT, judge JSONB)
+    ON CONFLICT(slug) DO NOTHING`, [JSON.stringify(require('./problems.json'))]);
   app.listen(PORT, () => console.log(`API listening on ${PORT}`));
 })().catch((e) => { console.error('Startup failed:', e.message); process.exit(1); });
