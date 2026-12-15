@@ -39,6 +39,7 @@ td a{text-decoration:none}td a:hover{text-decoration:underline;text-underline-of
 .empty{padding:48px 12px;text-align:center;color:var(--tx3)}
 .grp{margin-bottom:48px}.grp h2{font-size:15px;line-height:24px;font-weight:600;margin:0 0 12px}.grp h2 .n{margin-left:8px;font:12px/24px var(--mono);color:var(--tx3);font-weight:400}
 #rrows td:first-child{box-shadow:none}
+#hint p{margin:0 0 8px;padding:8px 12px;border-left:1px solid var(--ac);font-size:13px;line-height:20px}#hint p.muted{border-color:var(--line2)}
 .keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:24px 0 0;font-size:12px;line-height:16px;color:var(--tx3)}
 .keys kbd{margin-right:4px}
 
@@ -102,7 +103,7 @@ body.drag{user-select:none}body.drag iframe,body.drag #cm{pointer-events:none}
 <main id=ide hidden>
  <section><div class=ph><button class="b g s i" id=back data-ic=left title="All problems" aria-label="All problems"></button><span class=sp></span><span id=ist></span>
   <button class="b g s" id=tsol title="Mark solved (S)">Solved</button><button class="b g s" id=trev title="Revise later (R)">Revise later</button>
-  <button class="b g s k" id=tfoc title="Focus mode (F)">Focus</button><a class="b g s i" id=ext target=_blank rel=noopener data-ic=ext title="Open on LeetCode" aria-label="Open on LeetCode"></a></div>
+  <button class="b g s" id=thint title="Get a hint from Gemini">Hint</button><button class="b g s k" id=tfoc title="Focus mode (F)">Focus</button><a class="b g s i" id=ext target=_blank rel=noopener data-ic=ext title="Open on LeetCode" aria-label="Open on LeetCode"></a></div>
   <div class=dsc id=desc></div></section>
  <div class=gut id=gv role=separator aria-orientation=vertical aria-label="Resize panels" title="Drag to resize, double-click to reset"></div>
  <section id=work>
@@ -260,7 +261,7 @@ function renderDesc(){const p=BY[cur];
  h+=J?`<p>${J.desc}</p>${J.mode?`<p class=hintk>${HOW[J.mode]}</p>`:''}${J.inplace?`<p class=hintk>Change the input in place; the judge checks it after your function returns</p>`:''}`+J.tests.slice(0,J.ex||3).map(([a,e],i)=>`<div class=ex><b>Example ${i+1}</b><pre>Input:  ${esc(fmtIn(J,a).replace(/\n/g,', '))}\nOutput: ${esc(JSON.stringify(e))}</pre></div>`).join('')+
   `<p class=hintk>${J.tests.length} test cases. Run checks the examples, Submit checks all of them.</p>`
   :`<p class=hintk>This problem has no built-in judge. Read and submit it on <a href="${LC(cur)}" target=_blank rel=noopener>LeetCode</a>, then keep your solution in the editor.</p>`;
- h+=`<h2 id=nh>Notes</h2><textarea id=pn aria-labelledby=nh placeholder="Approach, complexity, edge cases">${esc(P[cur]?.notes||'')}</textarea>`;
+ h+=`<div id=hint aria-live=polite></div><h2 id=nh>Notes</h2><textarea id=pn aria-labelledby=nh placeholder="Approach, complexity, edge cases">${esc(P[cur]?.notes||'')}</textarea>`;
  $('#desc').innerHTML=h;$('#desc').scrollTop=0;$('#pn').oninput=e=>{pr(cur).notes=e.target.value;queue(cur)};renderHead()}
 function openIde(s){if(!BY[s]){location.hash='#/';return}cur=s;J=JUDGE[s]||null;localStorage.setItem('rf_last:'+localStorage.getItem('rf_email'),s);$('#list').hidden=true;$('#ide').hidden=false;$('#ist').append($('#st'));document.title=BY[s].t+' – ResumeForge';
  $('#work').classList.toggle('nj',!J);$('#ext').href=LC(s);$('#lang').value=lang;renderDesc();$('#res').innerHTML='<p class=hintk>Run your code to see results here</p>';loadCode()}
@@ -273,6 +274,15 @@ $('#back').onclick=()=>location.hash='#/';
 $('#tsol').onclick=()=>toggleSolved(cur);$('#trev').onclick=()=>toggleRev(cur);
 const focusMode=on=>{document.body.classList.toggle('focus',on);renderHead()};
 $('#tfoc').onclick=()=>focusMode(!document.body.classList.contains('focus'));
+/* hints: the user's own Gemini key (saved in Resume, AI settings), always gemini-2.5-flash; each click goes one step further */
+$('#thint').onclick=async()=>{const box=$('#hint'),b=$('#thint'),slug=cur,say=(t,c)=>box.insertAdjacentHTML('beforeend',`<p${c?' class='+c:''}>${t}</p>`);
+ let key;try{key=JSON.parse(localStorage.getItem('rf_ai_'+localStorage.getItem('rf_email')))?.key}catch(_){}
+ if(!key)return box.innerHTML='<p class=muted>Add your Gemini API key in <a href="resume.html">Resume</a>, AI settings, to get hints</p>';
+ const prev=[...box.querySelectorAll('p:not(.muted)')].map(p=>p.textContent);
+ const prompt=`Problem: ${BY[slug].t}${J?.desc?'\n'+J.desc.replace(/<[^>]+>/g,''):''}\n\nMy current code:\n${ed?.getValue()||'(none yet)'}\n\n${prev.length?'Hints I already have:\n'+prev.map((h,i)=>i+1+'. '+h).join('\n')+'\n\nGive the next hint, one step further than those.':'Give a first hint.'} One or two sentences, plain text. Point at the idea or what is wrong in my code. Do not write code and do not give the full solution.`;
+ b.disabled=true;b.textContent='Thinking';
+ try{const r=await API('POST','/api/ai',{key,model:'gemini-2.5-flash',prompt});if(cur==slug)say(esc(r.result.trim()))}catch(e){if(cur==slug)say(esc(e.message),'muted')}
+ b.disabled=false;b.textContent='Hint'};
 $('#run').onclick=()=>judge(false);$('#sub').onclick=()=>judge(true);
 
 async function judge(all){if(busy||!ed||!J)return;busy=true;$('#run').disabled=$('#sub').disabled=true;
