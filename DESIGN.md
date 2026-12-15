@@ -10,6 +10,16 @@ A personal study desk for interview prep and the resume it feeds. One person use
 - **Moment**: the tally strip (below). The only place the accent appears in quantity.
 - **Signature**: the tally strip. Nothing else repeats it.
 
+## Training-log revision (Dec 2026)
+
+The first pass was too quiet; the app should feel like doing reps. Changes on top of the rules below:
+- **Panels** (`.panel`): `--s1` surface, 1px `--line` border, 12px radius, 20px padding. They group a piece of work; content no longer floats on hairlines.
+- **Type:** page title 20px/600, panel titles 17px/600, body 14px. Key figures (streak, solved, this week) use `.big`: 32px mono.
+- **Buttons:** 36px tall, 8px radius, filled `--s2` by default, solid accent for the one primary action, a 0.97 press scale. Keys show as keycaps inside the button.
+- **Difficulty dots** (`.dif E|M|H`): `--easy` / `--med` / `--hard` (dark `#7CC4A4` / `#E2B866` / `#E08A7C`, light `#3E8A6E` / `#B5832A` / `#C0533D`). Dots and bar fills only, never body text.
+- **Meters** (`.meter`): 6px bars with rounded ends on `--s3`; ticks in the tally strip are 3px wide and 16/28/40px tall for 1/2/3+ solved.
+- **Home** leads with a Today panel: the next problem as a big title with Start (N), Back to (C) and Revise (R) buttons, next to the three figures.
+
 ## Anti-slop rules
 
 These never ship. Checked again at the end with unslop.
@@ -40,7 +50,7 @@ Dark is the default. Light is a toggle (stored in `localStorage.rf_theme`).
 | `--tx` | primary text | `#ECE8E1` | `#1C1B19` |
 | `--tx2` | secondary text, body of notes | `#ABA59C` | `#56524B` |
 | `--tx3` | muted: meta, counts, placeholders, icons | `#968F86` | `#6F6A62` |
-| `--ac` | accent: primary action, solved, progress | `#86B3A3` | `#356A5B` |
+| `--ac` | accent: primary action, solved, progress | `#7CC4A4` | `#2F6B57` |
 | `--ac-tx` | text on accent fill | `#161513` | `#FDFCFA` |
 | `--bad` | errors, failed tests only | `#E08A7C` | `#B0402C` |
 

@@ -7,24 +7,36 @@
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
 <script src="config.js"></script><script src="shell.js"></script>
 <style>
-.home{max-width:1200px;padding:32px}
-.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:48px}
-.cols>div{min-width:0}.cols section+section{margin-top:40px}
-.home h2{font-size:15px;line-height:24px;font-weight:600;margin:0 0 8px}
-.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.rows li{border-bottom:1px solid var(--line)}
-.rows a{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px;text-decoration:none;font-size:13px;line-height:20px;transition:background-color 120ms var(--ease)}
-.rows a:hover{background:var(--s1)}
-.rows kbd{flex:none}.rows .k{flex:none;width:64px;color:var(--tx3)}
+.home{max-width:1240px;padding:24px 32px 48px;display:grid;gap:16px}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.home .panel{min-width:0}
+.ey{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;line-height:20px;color:var(--tx2)}
+/* today: the next problem as the one big action */
+#tmeta{display:inline-flex;gap:12px}
+#today h2{font-size:28px;line-height:36px;font-weight:600;margin:12px 0 4px}
+#today h2 a{text-decoration:none}#today h2 a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#today .why{margin:0 0 24px;font-size:14px;line-height:20px;color:var(--tx3)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .b.p{height:44px;padding:0 20px;font-size:15px}.acts .b{height:44px}
+/* figures */
+.figs{display:grid;align-content:space-between;gap:16px}
+.fig{display:flex;align-items:baseline;gap:12px}.fig span{font-size:14px;line-height:20px;color:var(--tx2)}.fig small{margin-left:auto;font-size:12px;color:var(--tx3)}
+.fig .big.hot{color:var(--ac)}
+.tpanel .tally{margin:0}
+/* lists inside panels */
+.rows{list-style:none;margin:0;padding:0}
+.rows li+li{border-top:1px solid var(--line)}
+.rows a{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px;margin:0 -8px;border-radius:8px;text-decoration:none;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease)}
+.rows a:hover{background:var(--s2)}
 .rows a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows small{flex:none;font-size:12px;line-height:16px;color:var(--tx3)}
-.rows .none{padding:8px;font-size:13px;line-height:20px;color:var(--tx3)}
-.bars{list-style:none;margin:0;padding:0}
-.bars li>*{display:grid;grid-template-columns:96px minmax(0,1fr) 48px;align-items:center;gap:12px;min-height:32px;font-size:13px;line-height:20px;color:var(--tx2);text-decoration:none}
-.bars a:hover{color:var(--tx)}
+.rows .none{padding:8px 0;font-size:14px;line-height:20px;color:var(--tx3)}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bars li>*{display:grid;grid-template-columns:112px minmax(0,1fr) 52px;align-items:center;gap:12px;font-size:14px;line-height:20px;color:var(--tx2);text-decoration:none}
+.bars a{padding:4px 8px;margin:-4px -8px;border-radius:8px;transition:background-color 120ms var(--ease)}.bars a:hover{background:var(--s2);color:var(--tx)}
 .bars b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bars s{display:block;height:2px;background:var(--line)}.bars s i{display:block;height:100%;background:var(--ac)}
-.bars em{font:12px/20px var(--mono);font-style:normal;color:var(--tx3);text-align:right}
+.bars em{font:13px/20px var(--mono);font-style:normal;color:var(--tx3);text-align:right}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:12px}.ph h2{margin:0;font-size:17px;line-height:24px;font-weight:600}
 /* login */
 #auth{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:var(--bg);overflow:auto}
 #af{width:min(320px,100%)}#af .wm{padding:0;margin:0 0 32px}
@@ -33,23 +45,33 @@
 #af input{display:block;width:100%;margin-top:4px;min-height:40px;font-size:15px}
 #ae{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}#ab{width:100%;height:40px;margin-top:4px}
 #swap{color:var(--tx)}#af .sw2{font-size:13px;color:var(--tx3);margin-top:24px}
-@media(max-width:899px){.home{padding:24px 16px}.cols{grid-template-columns:1fr;gap:40px}}
-@media(max-width:359px){.rows small{display:none}.rows .k{width:56px}}
+@media(max-width:899px){.home{padding:16px}.top,.low{grid-template-columns:1fr}#today h2{font-size:22px;line-height:28px}.figs{grid-template-columns:repeat(3,1fr)}.fig{flex-direction:column;gap:0}.fig small{margin:0}}
+@media(max-width:359px){.rows small{display:none}.bars li>*{grid-template-columns:80px minmax(0,1fr) 44px}}
 </style></head><body class=shell>
 <script>Shell.init('home')</script>
 <main>
- <div class=bar><h1>Home</h1><span class=sp></span><span class=muted id=today></span></div>
+ <div class=bar><h1>Home</h1><span class=sp></span><span class=muted id=date></span></div>
  <div class=home>
-  <section class=tally aria-label="Problems solved per day, last 26 weeks"><div class=ticks id=ticks></div><p id=sum aria-live=polite>Loading</p></section>
-  <div class=cols>
-   <div>
-    <section aria-labelledby=qh><h2 id=qh>Quick access</h2><ul class=rows id=quick></ul></section>
-    <section aria-labelledby=sh><h2 id=sh>Recently solved</h2><ul class=rows id=recent></ul></section>
-   </div>
-   <div>
-    <section aria-labelledby=ph><h2 id=ph>Progress</h2><ul class=bars id=diff></ul></section>
-    <section aria-labelledby=wh><h2 id=wh>Weakest topics</h2><ul class=bars id=weak></ul></section>
-   </div>
+  <div class=top>
+   <section class=panel id=today aria-labelledby=th>
+    <div class=ey><span id=tlabel>Up next</span><span id=tmeta></span></div>
+    <h2 id=th>Loading</h2>
+    <p class=why id=twhy></p>
+    <div class=acts id=acts></div>
+   </section>
+   <section class="panel figs" aria-label="Your numbers">
+    <div class=fig><b class="big hot" id=fs>0</b><span>day streak</span></div>
+    <div class=fig><b class=big id=fd>0</b><span id=fdl>solved</span></div>
+    <div class=fig><b class=big id=fw>0</b><span>this week</span><small id=fwd></small></div>
+   </section>
+  </div>
+  <section class="panel tpanel" aria-labelledby=lh><div class=ph><h2 id=lh>Last 26 weeks</h2></div>
+   <div class=tally><div class=ticks id=ticks></div><p id=sum aria-live=polite></p></div></section>
+  <div class=low>
+   <section class=panel aria-labelledby=ph2><h2 id=ph2>Progress</h2><ul class=bars id=diff></ul></section>
+   <section class=panel aria-labelledby=wh><h2 id=wh>Weakest topics</h2><ul class=bars id=weak></ul></section>
+   <section class=panel aria-labelledby=sh><h2 id=sh>Recently solved</h2><ul class=rows id=recent></ul></section>
+   <section class=panel aria-labelledby=rh><div class=ph><h2 id=rh>Resume</h2><span class=sp></span><a class="b s" href="resume.html#new">New resume</a></div><ul class=rows id=res></ul></section>
   </div>
  </div>
 </main>
@@ -64,37 +86,45 @@ const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"'
 let TOKEN=localStorage.getItem('rf_token');
 async function API(m,u,b){const r=await fetch((window.API_URL||'')+u,{method:m,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined});
  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status==401&&TOKEN)logout();throw new Error(j.error||'Request failed')}return j}
-const row=(href,key,k,label,meta)=>`<li><a href="${href}"${key?` data-k=${key}`:''}>${key?`<kbd>${key.toUpperCase()}</kbd>`:'<kbd aria-hidden=true>+</kbd>'}<b class=k>${esc(k)}</b><span>${esc(label)}</span>${meta?`<small>${esc(meta)}</small>`:''}</a></li>`;
 const none=t=>`<li class=none>${esc(t)}</li>`;
-const bar=(label,n,of,href)=>{const inner=`<b>${esc(label)}</b><s><i style="width:${of?n/of*100:0}%"></i></s><em>${n}/${of}</em>`;return `<li>${href?`<a href="${href}">${inner}</a>`:`<div>${inner}</div>`}</li>`};
+const DN={E:'Easy',M:'Medium',H:'Hard'};
+const bar=(label,n,of,href,d)=>{const inner=`<b${d?` class="dif ${d}"`:''}>${esc(label)}</b><s class="meter${d?' '+d:''}"><i style="width:${of?n/of*100:0}%"></i></s><em>${n}/${of}</em>`;return `<li>${href?`<a href="${href}">${inner}</a>`:`<div>${inner}</div>`}</li>`};
+const btn=(href,key,label,p)=>`<a class="b${p?' p':''}" href="${href}" data-k=${key}>${esc(label)}<kbd>${key.toUpperCase()}</kbd></a>`;
 
 async function render(){
- $('#today').textContent=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(new Date());
+ $('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(new Date());
  const[q,p,r]=await Promise.allSettled([Shell.problems(),Shell.dsa(TOKEN),API('GET','/api/resumes')]);
  if(p.status=='rejected'&&p.reason?.status==401)return logout();
- const L=r.status=='fulfilled'?r.value.slice().sort((a,b)=>b.updated-a.updated):[],top=L[0];
- if(q.status!='fulfilled'){$('#sum').textContent='Could not load the problems. Check your connection and reload';return}
+ const L=r.status=='fulfilled'?r.value.slice().sort((a,b)=>b.updated-a.updated):[];
+ $('#res').innerHTML=L.slice(0,3).map((x,i)=>`<li><a href="resume.html#${encodeURIComponent(x.id)}"${i?'':' data-k=e'}><span>${esc(x.title||'Untitled resume')}</span><small>Edited ${Shell.ago(x.updated)}</small>${i?'':'<kbd>E</kbd>'}</a></li>`).join('')||none(r.status=='fulfilled'?'No resumes yet':'Could not load your resumes');
+ if(q.status!='fulfilled'){$('#th').textContent='Could not load the problems';$('#twhy').textContent='Check your connection and reload';return}
  const Q=q.value,P=p.status=='fulfilled'?p.value:{},by=Object.fromEntries(Q.map(x=>[x.slug,x])),ok=x=>P[x.slug]?.status=='solved';
  const done=Q.filter(ok),rev=Q.filter(x=>P[x.slug]?.rev),m=Shell.days(P),s=Shell.streak(m);Shell.count(rev.length);
- // this week vs last week, by solve date
+ // figures: this week vs last week, by solve date
  const now=Date.now(),wk=7*864e5,inWk=a=>done.filter(x=>{const t=now-(P[x.slug].solvedAt||0);return t>=a*wk&&t<(a+1)*wk}).length,w=inWk(0),dw=w-inWk(1);
- Shell.tally($('#ticks'),$('#sum'),m,(s?s+'-day streak, ':'')+`${done.length} of ${Q.length} solved, ${w} this week, ${dw>0?dw+' more than':dw<0?-dw+' fewer than':'same as'} last week`);
- // quick access
- const last=by[localStorage.getItem('rf_last:'+localStorage.getItem('rf_email'))],nxt=Q.find(x=>!ok(x)&&x!=last);
- $('#quick').innerHTML=(last?row('dsa.html#/p/'+last.slug,'c','Continue',last.t,last.topic):'')+(nxt?row('dsa.html#/p/'+nxt.slug,'n','Next',nxt.t,nxt.topic):'')
-  +(rev.length?row('dsa.html#/p/'+rev[0].slug,'r','Revise',rev[0].t,rev.length>1?`${rev.length-1} more queued`:rev[0].topic):'')
-  +(top?row('resume.html#'+encodeURIComponent(top.id),'e','Resume',top.title||'Untitled resume','Edited '+Shell.ago(top.updated)):'')
-  +row('resume.html#new','','New',L.length?'Another resume':'Your first resume','');
+ $('#fs').textContent=s;$('#fd').textContent=done.length;$('#fdl').textContent='of '+Q.length+' solved';$('#fw').textContent=w;
+ $('#fwd').textContent=dw>0?dw+' more than last week':dw<0?-dw+' fewer than last week':'same as last week';
+ Shell.tally($('#ticks'),$('#sum'),m,`${done.length} solved on ${Object.keys(m).length} days`);
+ // today: continue an unsolved last problem, otherwise the next unsolved one
+ const last=by[localStorage.getItem('rf_last:'+localStorage.getItem('rf_email'))],nxt=Q.find(x=>!ok(x)&&x!=last),go=last&&!ok(last)?last:nxt;
+ if(go){$('#tlabel').textContent=go==last?'Pick up where you left off':'Up next';$('#tmeta').innerHTML=`<span class="dif ${go.d}">${DN[go.d]}</span><span>${esc(go.topic)}</span>`;
+  $('#th').innerHTML=`<a href="dsa.html#/p/${go.slug}">${esc(go.t)}</a>`;
+  const today=done.some(x=>new Date(P[x.slug].solvedAt||0).toDateString()==new Date().toDateString());
+  $('#twhy').textContent=today?`${s}-day streak is safe for today. One more keeps the momentum`:s?`Solve it today to make it a ${s+1}-day streak`:'Solve one today to start a streak';
+ }else{$('#tlabel').textContent='All done';$('#th').textContent='Every problem is solved';$('#twhy').textContent='Revise the ones you queued to keep them fresh'}
+ $('#acts').innerHTML=(go?btn('dsa.html#/p/'+go.slug,'n',go==last?'Continue':'Start',1):'')
+  +(last&&last!=go?btn('dsa.html#/p/'+last.slug,'c','Back to '+last.t):'')
+  +(rev.length?btn('dsa.html#/p/'+rev[0].slug,'r',`Revise ${rev.length}`):'');
  // recently solved
- $('#recent').innerHTML=done.filter(x=>P[x.slug].solvedAt).sort((a,b)=>P[b.slug].solvedAt-P[a.slug].solvedAt).slice(0,5)
-  .map(x=>`<li><a href="dsa.html#/p/${x.slug}"><span>${esc(x.t)}</span><small>${esc(x.topic)} · ${Shell.ago(P[x.slug].solvedAt)}</small></a></li>`).join('')||none('Problems you solve show up here');
- // progress: by difficulty, then the topics with the lowest share solved
- $('#diff').innerHTML=[['E','Easy'],['M','Medium'],['H','Hard']].map(([d,n])=>{const a=Q.filter(x=>x.d==d);return bar(n,a.filter(ok).length,a.length)}).join('');
+ $('#recent').innerHTML=done.filter(x=>P[x.slug].solvedAt).sort((a,b)=>P[b.slug].solvedAt-P[a.slug].solvedAt).slice(0,4)
+  .map(x=>`<li><a href="dsa.html#/p/${x.slug}"><span class="dif ${x.d}">${esc(x.t)}</span><small>${Shell.ago(P[x.slug].solvedAt)}</small></a></li>`).join('')||none('Problems you solve show up here');
+ // progress by difficulty, then the topics with the lowest share solved
+ $('#diff').innerHTML=['E','M','H'].map(d=>{const a=Q.filter(x=>x.d==d);return bar(DN[d],a.filter(ok).length,a.length,'',d)}).join('');
  const T={};for(const x of Q){(T[x.topic]||=[0,0])[1]++;if(ok(x))T[x.topic][0]++}
  $('#weak').innerHTML=Object.entries(T).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]||b[1][1]-a[1][1]).slice(0,3).map(([t,[n,of]])=>bar(t,n,of,'dsa.html#/t/'+encodeURIComponent(t))).join('');
 }
-// C N R E open the quick access rows
-addEventListener('keydown',e=>{if(Shell.typing(e)||!$('#auth').hidden||document.querySelector('dialog[open]'))return;const a=document.querySelector(`#quick [data-k="${e.key.toLowerCase()}"]`);if(a){e.preventDefault();a.click()}});
+// N C R E: the keys shown on the buttons
+addEventListener('keydown',e=>{if(Shell.typing(e)||!$('#auth').hidden||document.querySelector('dialog[open]'))return;const a=document.querySelector(`.home [data-k="${e.key.toLowerCase()}"]`);if(a){e.preventDefault();a.click()}});
 
 /* login */
 let mode='login';
