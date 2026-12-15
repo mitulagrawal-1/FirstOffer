@@ -1,0 +1,95 @@
+/* Shared app shell: sidebar, theme toggle, Ctrl/Cmd+K command palette.
+   Usage: Shell.init('problems'|'revise'|'resume', () => [{label, hint, run}]) after <body class=shell> starts. */
+const Shell = (() => {
+  const I = {
+    list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', mark: 'M6 4h12v16l-6-4-6 4z', file: 'M14 3H6v18h12V7zM14 3v4h4',
+    find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+    out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', menu: 'M4 7h16M4 12h16M4 17h16'
+  };
+  const ic = n => `<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${I[n]}"/></svg>`;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform), mod = mac ? '⌘' : 'Ctrl';
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let extra = () => [];
+
+  function theme() {
+    const r = document.documentElement, d = r.dataset.theme == 'light' ? 'dark' : 'light';
+    if (d == 'light') r.dataset.theme = 'light'; else delete r.dataset.theme;
+    localStorage.setItem('rf_theme', d);
+    dispatchEvent(new Event('themechange'));
+  }
+
+  function init(page, cmds) {
+    if (cmds) extra = cmds;
+    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'revise' ? '<span class=n id=revn></span>' : ''}</a>`;
+    document.body.insertAdjacentHTML('afterbegin', `<nav id=side aria-label=Main>
+      <a class=wm href="dsa.html#/">ResumeForge</a>
+      <button class="b g i" id=mnu aria-label=Menu aria-expanded=false>${ic('menu')}</button>
+      ${nav('dsa.html#/', 'problems', 'list', 'Problems')}${nav('dsa.html#/revise', 'revise', 'mark', 'Revise')}${nav('/', 'resume', 'file', 'Resume')}
+      <span class=side-sp></span>
+      <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
+      <button class=nv id=theme>${ic('moon')}Theme</button>
+      <button class=nv id=lo>${ic('out')}Log out</button>
+      <div class=side-who id=who></div></nav>
+      <dialog id=pal aria-label="Command palette"><input id=palq placeholder="Go to a problem or run a command" aria-label=Command autocomplete=off spellcheck=false><ul id=pall role=listbox></ul></dialog>`);
+    document.getElementById('who').textContent = localStorage.getItem('rf_email') || '';
+    document.getElementById('theme').onclick = theme;
+    document.getElementById('palb').onclick = palette;
+    const side = document.getElementById('side'), mnu = document.getElementById('mnu');
+    mnu.onclick = () => mnu.setAttribute('aria-expanded', side.classList.toggle('open'));
+  }
+
+  /* palette */
+  let items = [], sel = 0;
+  function all() {
+    const go = h => () => { location.href = h };
+    const base = [
+      { label: 'Problems', hint: 'Page', run: go('dsa.html#/') }, { label: 'Revise', hint: 'Page', run: go('dsa.html#/revise') },
+      { label: 'Resume', hint: 'Page', run: go('/') }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+    ];
+    const probs = typeof SHEET != 'undefined' ? SHEET.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) })) : [];
+    return [...extra(), ...base, ...probs];
+  }
+  function draw() {
+    const q = document.getElementById('palq').value.trim().toLowerCase();
+    items = all().filter(x => !q || x.label.toLowerCase().includes(q) || x.hint?.toLowerCase().includes(q)).slice(0, 50);
+    sel = Math.min(sel, Math.max(0, items.length - 1));
+    document.getElementById('pall').innerHTML = items.map((x, i) => `<li role=option data-i=${i}${i == sel ? ' class=on aria-selected=true' : ''}>${esc(x.label)}<small>${esc(x.hint || '')}</small></li>`).join('') || '<li class=none>No matches</li>';
+    document.querySelector('#pall .on')?.scrollIntoView({ block: 'nearest' });
+  }
+  function palette() {
+    const d = document.getElementById('pal'), q = document.getElementById('palq');
+    if (d.open) return d.close();
+    q.value = ''; sel = 0; draw(); d.showModal(); q.focus();
+  }
+  function pick(i) { const x = items[i]; if (!x) return; document.getElementById('pal').close(); x.run() }
+  document.addEventListener('input', e => { if (e.target.id == 'palq') { sel = 0; draw() } });
+  document.addEventListener('click', e => { const li = e.target.closest('#pall [data-i]'); if (li) pick(+li.dataset.i); if (e.target.id == 'pal') e.target.close() });
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() == 'k') { e.preventDefault(); e.stopPropagation(); palette(); return }
+    if (e.target.id != 'palq') return;
+    if (e.key == 'ArrowDown' || e.key == 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key == 'ArrowDown' ? 1 : -1) + items.length) % Math.max(1, items.length); draw() }
+    else if (e.key == 'Enter') { e.preventDefault(); pick(sel) }
+  }, true);
+
+  /* true while the user is typing somewhere, so single-letter shortcuts stay off */
+  const typing = e => !!e.target.closest?.('input,textarea,select,[contenteditable],.monaco-editor') || e.ctrlKey || e.metaKey || e.altKey;
+
+  /* DSA progress, shared by the problems page and the resume's "Insert DSA stats" */
+  async function dsa(token) {
+    const r = await fetch('/api/dsa', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) throw Object.assign(new Error('Could not load progress'), { status: r.status });
+    const P = {};
+    for (const row of await r.json()) {
+      try {
+        const p = JSON.parse(row.json);
+        // older saves had a single "revisit" status; it is now a separate flag
+        if (p.status == 'revisit') { p.rev = true; p.status = p.solvedAt ? 'solved' : 'todo' }
+        P[row.slug] = p;
+      } catch (_) { }
+    }
+    return P;
+  }
+  const count = n => { const e = document.getElementById('revn'); if (e) e.textContent = n || '' };
+
+  return { init, typing, dsa, count, mod, theme };
+})();

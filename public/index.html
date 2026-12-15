@@ -1,183 +1,160 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>ResumeForge – ATS-friendly resume builder</title>
+<html lang="en"><head><meta charset="utf-8"><title>Resume – ResumeForge</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="base.css">
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
+<script src="dsa-data.js"></script><script src="shell.js"></script>
 <style>
+.on-dash .ed-only{display:none!important}
+.sep{width:1px;height:16px;background:var(--line);margin:0 4px}
 
 /* editor */
-#ed{display:grid;grid-template-columns:minmax(380px,480px) 1fr;gap:20px;padding:20px;max-width:1440px;margin:0 auto;align-items:start}
-#fm,#pvbox{position:sticky;top:80px;height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}
-#fm{background:var(--pn);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh)}
-.tabs{position:sticky;top:0;z-index:2;display:flex;gap:4px;padding:8px 16px 0;background:var(--pn);border-bottom:1px solid var(--bd);border-radius:14px 14px 0 0}
-.tab{border:0;background:none;padding:10px 10px;font-weight:500;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
-.tab:hover{color:var(--tx)}.tab.on{color:var(--tx);border-color:var(--ac)}
-.fb{padding:4px 18px 28px}
-.gh{font-size:13px;font-weight:600;margin:22px 0 2px}
-.hint{font-size:12px;color:var(--mu);margin:4px 0 0}
-label{display:block;font-size:12.5px;font-weight:500;color:var(--mu);margin-top:12px}
-input,select,textarea{display:block;width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--bd2);border-radius:8px;background:var(--pn);transition:border-color .15s,box-shadow .15s}
-input::placeholder,textarea::placeholder{color:var(--mu);opacity:.6}
-input:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
-textarea{resize:vertical;line-height:1.5}
+#ed{display:grid;grid-template-columns:420px minmax(0,1fr);gap:24px;padding:24px 32px;max-width:1440px;align-items:start}
+#fm,#pvbox{position:sticky;top:72px;height:calc(100vh - 96px);overflow:auto;scrollbar-width:thin}
+#fm{background:var(--s1);border:1px solid var(--line);border-radius:8px}
+.tabs{position:sticky;top:0;z-index:2;display:flex;gap:16px;padding:0 16px;background:var(--s1);border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.tab{height:44px;border:0;background:none;padding:0;color:var(--tx3);border-bottom:1px solid transparent;margin-bottom:-1px;cursor:pointer;font-size:13px;transition:color 120ms var(--ease)}
+.tab:hover{color:var(--tx)}.tab.on{color:var(--tx);border-color:var(--tx)}
+.fb{padding:8px 16px 32px}
+.gh{font-size:15px;font-weight:600;margin:24px 0 4px}
+.hint{font-size:12px;line-height:16px;color:var(--tx3);margin:4px 0 0}
+label{display:block;font-size:13px;line-height:20px;color:var(--tx2);margin-top:12px}
+#fm input:not([type=range]):not([type=checkbox]):not([type=color]),#fm textarea,#aid input{display:block;width:100%;margin-top:4px;padding:4px 8px;font-size:15px;line-height:24px}
+textarea{resize:vertical}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-#f-p,.sec,[data-d=sum]{scroll-margin-top:60px}
-details.sec{border:1px solid var(--bd);border-radius:12px;margin-top:10px;background:var(--pn)}
-.sec>summary{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;cursor:pointer;list-style:none;font-weight:600;border-radius:11px}
+#f-p,.sec,[data-d=sum]{scroll-margin-top:56px}
+details.sec{border:1px solid var(--line);border-radius:6px;margin-top:8px}
+.sec>summary{display:flex;align-items:center;gap:8px;height:40px;padding:0 4px 0 8px;cursor:pointer;list-style:none;font-weight:500;border-radius:6px;transition:background-color 120ms var(--ease)}
 summary::-webkit-details-marker{display:none}
-.sec>summary:hover{background:var(--sub)}.sec[open]>summary{border-bottom:1px solid var(--bd);border-radius:11px 11px 0 0}
-.chev{color:var(--mu);transition:transform .15s}.sec[open] .chev{transform:rotate(90deg)}
-.cnt{font-size:11.5px;font-weight:600;color:var(--mu);background:var(--sub);border:1px solid var(--bd);border-radius:99px;padding:0 7px;line-height:18px}
-.sec .in{padding:2px 12px 12px}
-.ent{border:1px solid var(--bd);border-radius:10px;background:var(--sub);padding:4px 12px 12px;margin-top:12px}
-.ent-h{display:flex;align-items:center;gap:2px;margin-right:-6px;min-height:34px}
-.ent-t{flex:1;font-weight:600;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ent-t.empty{color:var(--mu);font-weight:500}
-.add{width:100%;margin-top:12px;border-style:dashed;color:var(--mu)}.add:hover{color:var(--ac);border-color:var(--ac);background:var(--ac2)}
-.flash{animation:fl 1.4s ease-out}@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 3px transparent}}
-.verbs{margin-top:10px}.verbs b{display:block;font-size:12px;color:var(--mu);font-weight:600;margin:10px 0 4px}
-.pill{display:inline-block;border:1px solid var(--bd);background:var(--pn);border-radius:99px;padding:3px 10px;margin:0 4px 4px 0;font-size:12.5px;cursor:pointer}
-.pill:hover{border-color:var(--ac);color:var(--ac)}.pill.g{color:var(--ok)}.pill.r{color:var(--bad)}
-.score{font-size:36px;font-weight:700;letter-spacing:-.02em}.score small{font-size:14px;color:var(--mu);font-weight:500}
-#out ul{padding-left:18px;margin:4px 0}
-.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-.tpl{display:flex;flex-direction:column;align-items:center;gap:7px;border:1px solid var(--bd2);border-radius:10px;background:var(--sub);padding:8px 8px 7px;cursor:pointer;font-size:12.5px;font-weight:500}
-.tpl:hover{border-color:var(--ac)}.tpl.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac2);color:var(--ac)}
-.tpl .thumb{box-shadow:0 1px 3px rgba(16,24,40,.18)}
-.seg{display:flex;gap:3px;background:var(--sub);border:1px solid var(--bd);border-radius:9px;padding:3px;margin-top:8px}
-.seg button{flex:1;border:0;background:none;border-radius:6px;padding:6px;font-weight:500;color:var(--mu);cursor:pointer}
-.seg button:hover{color:var(--tx)}.seg .on{background:var(--pn);color:var(--tx);box-shadow:var(--sh2)}
-.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
-.swatch{width:28px;height:28px;border-radius:50%;border:2px solid var(--pn);box-shadow:0 0 0 1px var(--bd2);cursor:pointer;padding:0}
-.swatch.on{box-shadow:0 0 0 2px var(--ac)}
-.cc{position:relative;width:28px;height:28px;margin:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--bd2);background:conic-gradient(#e11d48,#f59e0b,#16a34a,#0ea5e9,#6d28d9,#e11d48);cursor:pointer}
+.sec>summary:hover{background:var(--s2)}.sec[open]>summary{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0}
+.chev{color:var(--tx3);transition:transform 120ms var(--ease)}.sec[open] .chev{transform:rotate(90deg)}
+.cnt{font:12px/16px var(--mono);color:var(--tx3)}
+.sec .in{padding:0 12px 12px}
+.ent{border-top:1px solid var(--line);padding:8px 0 12px;margin-top:12px}.ent:first-child{border-top:0;margin-top:0}
+.ent-h{display:flex;align-items:center;gap:4px;min-height:32px}
+.ent-t{flex:1;font-weight:500;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ent-t.empty{color:var(--tx3);font-weight:400}
+.add{width:100%;margin-top:12px;color:var(--tx2)}
+.flash{outline:1px solid var(--ac);outline-offset:2px}
+.dsa{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;line-height:20px;color:var(--tx2)}.dsa span{flex:1}
+.verbs{margin-top:8px}.verbs b{display:block;font-size:12px;color:var(--tx3);font-weight:400;margin:12px 0 4px}
+.pill{display:inline-block;border:1px solid var(--line);background:none;border-radius:4px;padding:0 8px;margin:0 4px 4px 0;font-size:13px;line-height:24px;cursor:pointer;color:var(--tx2)}
+.pill:hover{background:var(--s2);color:var(--tx)}.pill.g{color:var(--ac)}.pill.r{color:var(--bad)}
+.score{font-size:24px;line-height:32px;font-weight:500}.score small{font-size:13px;color:var(--tx3);font-weight:400;margin-left:4px}
+#out ul{padding-left:16px;margin:4px 0}#out b{font-weight:500}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tpl{display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;background:none;padding:8px;cursor:pointer;font-size:13px;color:var(--tx2)}
+.tpl:hover{background:var(--s2)}.tpl.on{border-color:var(--ac);color:var(--tx)}
+.tpl .thumb{border:1px solid var(--line)}
+.seg{display:flex;gap:4px;border:1px solid var(--line);border-radius:6px;padding:4px;margin-top:8px}
+.seg button{flex:1;height:28px;border:0;background:none;border-radius:4px;font-size:13px;color:var(--tx3);cursor:pointer}
+.seg button:hover{color:var(--tx)}.seg .on{background:var(--s2);color:var(--tx)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.swatch{width:28px;height:28px;border-radius:4px;border:1px solid var(--line);cursor:pointer;padding:0}
+.swatch.on{outline:2px solid var(--ac);outline-offset:2px}
+.cc{position:relative;display:grid;place-items:center;width:28px;height:28px;margin:0;border:1px solid var(--line2);border-radius:4px;color:var(--tx3);cursor:pointer}
 .cc input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-.sl{margin-top:14px}.sl-h{display:flex;justify-content:space-between;font-size:12.5px;font-weight:500;color:var(--mu)}.sl-h b{color:var(--tx);font-weight:600}
-input[type=range]{padding:0;border:0;box-shadow:none;accent-color:var(--ac);margin-top:8px}
-.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--tx);font-size:13px;margin-top:20px;cursor:pointer}
-.tog small{display:block;color:var(--mu);font-size:12px;font-weight:400}
-.tog input{appearance:none;flex:none;width:38px;height:22px;margin:0;padding:0;border:0;border-radius:99px;background:var(--bd2);position:relative;cursor:pointer;transition:background .15s}
-.tog input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
-.tog input:checked{background:var(--ac)}.tog input:checked::after{transform:translateX(16px)}
-.note{font-size:12.5px;color:var(--mu);background:var(--sub);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:22px}
+.sl{margin-top:12px}.sl-h{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2)}.sl-h b{color:var(--tx);font-weight:400;font-family:var(--mono)}
+input[type=range]{display:block;width:100%;padding:0;border:0;min-height:0;accent-color:var(--ac);margin-top:8px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--tx);font-size:13px;margin-top:24px;cursor:pointer}
+.tog small{display:block;color:var(--tx3);font-size:12px;line-height:16px}
+.tog input{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--ac)}
+.note{font-size:13px;line-height:20px;color:var(--tx3);border-top:1px solid var(--line);padding-top:12px;margin-top:24px}
 
-/* preview */
-#pvbox{background:var(--cv);border:1px solid var(--bd);border-radius:14px;padding:14px 24px 32px}
-.pvbar{display:flex;justify-content:center;margin-bottom:14px}
-#fitnote{display:inline-flex;align-items:center;gap:6px;background:var(--pn);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:12px;color:var(--mu)}
-#fitnote.warn{color:var(--warn);border-color:currentColor}
+/* preview: the page is paper, white in both themes */
+#pvbox{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:16px 24px 32px}
+.pvbar{display:flex;justify-content:center;margin-bottom:16px}
+#fitnote{font-size:12px;line-height:16px;color:var(--tx3)}
+#fitnote.warn{color:var(--bad)}
 #sc{margin:0 auto}
-#pg{box-shadow:0 2px 6px rgba(16,24,40,.1),0 18px 40px rgba(16,24,40,.12)}
-#pg [data-k]{cursor:pointer;border-radius:2px}#pg [data-k]:hover{outline:1.5px dashed rgba(58,91,217,.5);outline-offset:3px}
+#pg{outline:1px solid var(--line)}
+#pg [data-k]{cursor:pointer;border-radius:2px}#pg [data-k]:hover{outline:1px dashed #356A5B;outline-offset:3px}
 .mt{display:none}
 
 /* the resume page (preview, thumbnails); real-text, standard fonts for ATS */
-.page{width:794px;height:1123px;background:#fff;color:#111;overflow:hidden;transform-origin:top left;text-align:left}
+.page{width:794px;height:1123px;background:#fff;color:#111;overflow:hidden;transform-origin:top left;text-align:left;font-variant-numeric:normal}
 .page.sans{font-family:Arial,Helvetica,sans-serif}.page.serif{font-family:"Times New Roman",Times,serif}
 .doc{font-size:var(--fs);line-height:var(--lh)}
-.doc h1{font-size:2em;margin:0;line-height:1.15}.doc .ct{font-size:.95em}.tpl-classic .hd{text-align:center}
-.doc h2{font-size:1em;text-transform:uppercase;margin:.75em 0 .3em;letter-spacing:.05em;color:var(--acc)}
+.doc h1{font-size:2em;margin:0;line-height:1.15;font-weight:700}.doc .ct{font-size:.95em}.tpl-classic .hd{text-align:center}
+.doc h2{font-size:1em;font-weight:700;text-transform:uppercase;margin:.75em 0 .3em;letter-spacing:.05em;color:var(--acc)}
 .tpl-classic .doc h2{border-bottom:1px solid var(--acc)}.tpl-modern .doc h2{border-bottom:1.5px solid var(--acc)}.tpl-minimal .doc h2{letter-spacing:.14em;font-size:.95em}
 .doc .row{display:flex;justify-content:space-between;gap:1em}.doc ul{margin:.1em 0 .2em;padding-left:1.25em}.doc li{margin:0}.doc .e{margin-bottom:.35em}.doc p{margin:.3em 0}
 .thumb{background:#fff;overflow:hidden;flex:none;border-radius:2px}
 
-/* dashboard */
-#dash{max-width:1100px;margin:0 auto;padding:36px 20px 60px}
-.dh{margin-bottom:24px}.dh h2{font-size:26px;letter-spacing:-.02em;margin:0}.dh p{margin:4px 0 0;color:var(--mu)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
-.card{display:flex;flex-direction:column;background:var(--pn);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:var(--sh);transition:box-shadow .15s,transform .15s,border-color .15s}
-.card:hover{box-shadow:var(--sh2);border-color:var(--bd2);transform:translateY(-2px)}
-.pvw{display:flex;justify-content:center;width:100%;height:220px;overflow:hidden;border:0;padding:18px 16px 0;background:var(--cv);cursor:pointer}
-.pvw .thumb{box-shadow:0 2px 8px rgba(16,24,40,.15)}
-.meta{display:flex;align-items:center;gap:2px;padding:10px 8px 10px 14px;border-top:1px solid var(--bd)}
-.meta div{flex:1;min-width:0}.meta b{display:block;font-size:13.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meta small{color:var(--mu);font-size:12px}
-.newc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:272px;border:1.5px dashed var(--bd2);border-radius:12px;background:none;color:var(--tx);cursor:pointer;font-weight:600;text-align:center;transition:.15s}
-.newc small{display:block;color:var(--mu);font-weight:400;margin-top:2px}
-.newc:hover{border-color:var(--ac);background:var(--ac2)}.newc:hover .ic{color:var(--ac)}
-.newc .ic{width:28px;height:28px;color:var(--mu);stroke-width:1.6}
+/* resume list */
+#dash{max-width:1200px;padding:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:border-color 120ms var(--ease)}
+.card:hover{border-color:var(--line2)}
+.pvw{display:flex;justify-content:center;width:100%;height:220px;overflow:hidden;border:0;padding:16px 16px 0;background:var(--s2);cursor:pointer}
+.meta{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 12px;border-top:1px solid var(--line)}
+.meta div{flex:1;min-width:0}.meta b{display:block;font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meta small{color:var(--tx3);font-size:12px;line-height:16px}
+.dnew{display:flex;gap:8px;margin-bottom:24px}
 
-/* auth */
-#auth{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:1.05fr 1fr;background:var(--bg)}
-.art{display:flex;flex-direction:column;justify-content:center;gap:28px;padding:48px 64px;background:#162043;color:#e8ecf8;overflow:hidden}
-.art>h2{font-size:32px;line-height:1.15;letter-spacing:-.025em;margin:0;max-width:440px}
-.art>ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;color:#b9c3e0}.art>ul li{display:flex;gap:10px;align-items:center}.art>ul .ic{color:#8aa4ff}
-.art .thumb{box-shadow:0 24px 60px rgba(0,0,0,.4)}
-.afw{display:grid;place-items:center;padding:24px;overflow:auto}
-#af{width:min(360px,100%)}#af h1{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.02em;margin:0 0 28px}
-#af h2{font-size:24px;letter-spacing:-.02em;margin:0}#af p{color:var(--mu);margin:4px 0 8px}
-#ae{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px}#ab{width:100%;height:40px}
-#swap{color:var(--ac);font-weight:500;text-decoration:none}
+/* auth: just the form */
+#auth{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:var(--bg);overflow:auto}
+#af{width:min(320px,100%)}#af .wm{padding:0;margin:0 0 32px}
+#af h2{font-size:24px;line-height:32px;margin:0 0 8px}
+#af input{display:block;width:100%;margin-top:4px;min-height:40px;font-size:15px}
+#ae{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}#ab{width:100%;height:40px;margin-top:4px}
+#swap{color:var(--tx)}#af .sw2{font-size:13px;color:var(--tx3);margin-top:24px}
 
 /* AI settings dialog */
-#aid{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--pn);color:var(--tx);box-shadow:0 24px 70px rgba(0,0,0,.3)}
-#aid::backdrop{background:rgba(16,24,40,.5);backdrop-filter:blur(2px)}
-#aid form{padding:22px 24px 20px}#aid h2{font-size:19px;letter-spacing:-.02em;margin:0}
-.byok{display:flex;gap:12px;margin:14px 0 4px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:12px;background:var(--ac2);font-size:13px;line-height:1.5}
-.byok b{display:block;font-size:13.5px;margin-bottom:2px}.byok .ic{color:var(--ac);width:20px;height:20px;margin-top:1px}
-.krow{display:flex;gap:6px;align-items:end}.krow label{flex:1}
-#aiget{color:var(--ac);font-weight:500}
-#aires{font-size:12.5px;min-height:18px;margin-top:8px}#aires.ok{color:var(--ok)}#aires.err{color:var(--bad)}
-.dfoot{display:flex;gap:8px;align-items:center;margin-top:20px}.dfoot .sp{flex:1}
-.aion{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-top:16px;border:1px solid var(--bd);border-radius:10px;background:var(--sub);font-size:12.5px}
-.aion div{flex:1;min-width:0}.aion b{display:block;font-size:13px}.aion span{color:var(--mu)}
-.aioff{text-align:center;padding:34px 10px 10px}.aioff .ic{width:30px;height:30px;color:var(--mu);stroke-width:1.6}.aioff h3{margin:10px 0 4px;font-size:15px}.aioff p{color:var(--mu);margin:0 auto 16px;max-width:330px}
-#toast{position:fixed;left:50%;bottom:24px;z-index:40;display:flex;gap:14px;align-items:center;padding:8px 8px 8px 16px;border-radius:10px;background:#101828;color:#fff;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
-#toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#toast:not(:has(button)){padding-right:16px}
-#toast .b{height:28px;background:none;border-color:rgba(255,255,255,.3);color:#fff}
+#aid{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px)}
+#aid form{padding:24px}#aid h2{font-size:20px;line-height:28px}
+.byok{margin:12px 0 4px;font-size:13px;line-height:20px;color:var(--tx2)}
+.krow{display:flex;gap:8px;align-items:end}.krow label{flex:1}.krow .b{height:34px}
+#aiget{color:var(--tx)}
+#aires{font-size:13px;min-height:20px;margin-top:8px}#aires.ok{color:var(--ac)}#aires.err{color:var(--bad)}
+.dfoot{display:flex;gap:8px;align-items:center;margin-top:24px}.dfoot .sp{flex:1}
+.aion{display:flex;gap:8px;align-items:center;padding:8px 12px;margin-top:16px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.aion div{flex:1;min-width:0}.aion b{display:block;font-weight:500}.aion span{color:var(--tx3)}
+.aioff{padding:32px 0 8px}.aioff h3{margin:0 0 4px;font-size:15px;font-weight:600}.aioff p{color:var(--tx2);font-size:13px;line-height:20px;margin:0 0 16px;max-width:44ch}
 
-@media(max-width:900px){
- .top{padding:0 10px;gap:2px}.brand span,.who,.sep,.lbl{display:none}.brand{margin-right:4px}
- #ed{grid-template-columns:1fr;padding:12px}
- #fm,#pvbox{position:static;height:auto;overflow:visible}.tabs{top:60px}
- .mt{display:block;margin:12px 12px 0}.mt .seg{margin:0;background:var(--pn)}
- #ed.sp #fm{display:none}#ed:not(.sp) #pvbox{display:none}#pvbox{padding:12px}
- #auth{grid-template-columns:1fr}.art{display:none}}
-@media(max-width:480px){.g2{grid-template-columns:1fr}.tpls{gap:6px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
-<header class=top>
- <button class=brand data-a=dash aria-label="My resumes"><i class=lg>R</i><span>ResumeForge</span></button>
- <button class="b g" data-a=dash data-ic=grid><span class=lbl>My resumes</span></button>
- <a class="b g" href="dsa.html" data-ic=code><span class=lbl>DSA prep</span></a>
+@media(max-width:899px){
+ .bar .lbl{display:none}
+ #ed{grid-template-columns:1fr;padding:16px}#dash{padding:24px 16px}
+ #fm,#pvbox{position:static;height:auto;overflow:visible}
+ .mt{display:block;margin:16px 16px 0}
+ #ed.sp #fm{display:none}#ed:not(.sp) #pvbox{display:none}#pvbox{padding:12px}}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+</style></head><body class=shell>
+<script>Shell.init('resume',()=>window.resumeCmds?.()||[])</script>
+<main>
+<div class=bar>
+ <button class="b g s ed-only" data-a=dash>Resumes</button><span class="ed-only muted" aria-hidden=true>/</span><h1 id=bt>Resumes</h1>
  <span class=sp></span>
  <button class="status ed-only" id=st data-a=save title="Save now (Ctrl+S)"></button>
  <button class="b g i ed-only" id=un data-a=undo data-ic=undo title="Undo (Ctrl+Z)" aria-label=Undo></button>
  <button class="b g i ed-only" id=re data-a=redo data-ic=redo title="Redo (Ctrl+Y)" aria-label=Redo></button>
- <span class=sep></span>
+ <span class="sep ed-only"></span>
  <button class="b g i" data-a=aiset data-ic=key title="AI settings (your own API key)" aria-label="AI settings"></button>
- <button class="b g i" data-a=theme data-ic=moon title="Light / dark theme" aria-label="Toggle theme"></button>
- <span class=who id=who></span>
- <button class="b g i" id=lo data-ic=out title="Log out" aria-label="Log out"></button>
- <button class="b p ed-only" data-a=pdf data-ic=dl><span class=lbl>Download PDF</span></button>
-</header>
-<main>
+ <button class="b p ed-only" data-a=pdf data-ic=dl><span class=lbl>Export PDF</span></button>
+</div>
 <div id=dash hidden></div>
 <div id=app><div class=mt><div class=seg><button class=on data-a=v0>Edit</button><button data-a=v1>Preview</button></div></div>
 <div id=ed><div id=fm></div>
 <div id=pvbox><div class=pvbar><span id=fitnote role=status></span></div><div id=sc><div id=pg class=page><div id=c class=doc></div></div></div></div></div></div>
 </main>
 <div id=auth hidden>
- <div class=art><h2>A clean, one-page resume that recruiters and ATS software can read.</h2>
-  <ul><li data-ic=check>Live A4 preview as you type</li><li data-ic=check>Automatically fits to one page</li><li data-ic=check>Text-based PDF export, saved to your account</li></ul><div id=artpv></div></div>
- <div class=afw><form id=af novalidate><h1><i class=lg>R</i>ResumeForge</h1><h2 id=at>Welcome back</h2><p id=asub>Log in to keep editing your resumes.</p>
+ <form id=af novalidate><div class=wm>ResumeForge</div><h2 id=at>Log in</h2>
   <label>Email<input id=em type=email required autocomplete=email placeholder="you@example.com"></label>
   <label>Password<input id=pw type=password required minlength=8 autocomplete=current-password placeholder="At least 8 characters"></label>
   <div id=ae role=alert></div><button class="b p" id=ab>Log in</button>
-  <p style="text-align:center;margin-top:18px"><span id=swq>New here?</span> <a href="#" id=swap>Create an account</a></p></form></div></div>
+  <p class=sw2><span id=swq>No account yet?</span> <a href="#" id=swap>Create one</a></p></form></div>
 <dialog id=aid aria-labelledby=aih><form id=aif novalidate>
  <h2 id=aih>AI settings</h2>
- <div class=byok data-ic=shield><div><b>Uses only your own API key</b>ResumeForge has no AI of its own and never uses a built-in, shared or anyone else's account. AI features work only with the key you enter here, and every request is billed to your account with that provider. Without a key, AI stays off.</div></div>
+ <p class=byok>AI features use only the API key you enter here, and every request is billed to your account with that provider. There is no built-in or shared key. Without a key, AI stays off.</p>
  <label>Provider</label><div class=seg id=aipv></div>
  <div class=krow><label>Your API key<input id=aik type=password autocomplete=off spellcheck=false placeholder="Paste your API key"></label><button type=button class="b" id=aishow aria-label="Show key">Show</button></div>
- <p class=hint>Don't have one? <a id=aiget target=_blank rel="noopener noreferrer">Get an API key from your provider</a></p>
+ <p class=hint>No key yet? <a id=aiget target=_blank rel="noopener noreferrer">Get an API key from your provider</a></p>
  <div class=krow><label>Model<input id=aim list=aiml spellcheck=false autocomplete=off></label><button type=button class="b" id=aitest>Test key</button></div><datalist id=aiml></datalist>
  <div id=aires role=status></div>
- <p class=hint>Your key is saved only in this browser, for this ResumeForge account. Each AI request sends it through this app's server straight to the provider; the server never stores or logs it.</p>
+ <p class=hint>Your key is saved only in this browser, for this account. Each AI request sends it through this app's server straight to the provider; the server never stores or logs it.</p>
  <div class=dfoot><button type=button class="b g d" id=airm>Remove key</button><span class=sp></span><button type=button class=b id=aicancel>Cancel</button><button class="b p">Save</button></div>
 </form></dialog>
-<div id=toast role=status aria-live=polite></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // AI runs only on the user's own key; there is no built-in or shared key anywhere.
@@ -215,11 +192,11 @@ function html(r=R){let h=`<div class=hd data-k=p><h1>${esc(r.p.name||'Your Name'
    const b=bl(e.b);if(b.length)h+='<ul>'+b.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'}h+='</div>'});h+='</section>'});return h}
 const pageStyle=(r,k)=>`padding:${r.mg*3.7795}px;--fs:${r.fs*k*4/3}px;--lh:${r.lh};--acc:${accent(r)}`;
 const thumb=(r,w)=>`<div class=thumb style="width:${w}px;height:${Math.round(w*1123/794)}px"><div class="page tpl-${esc(r.tpl)} ${esc(r.font)}" style="${pageStyle(r,r.k||1)};transform:scale(${w/794})"><div class=doc>${html(r)}</div></div></div>`;
-function draw(){const pg=$('#pg'),c=$('#c'),av=1123-2*R.mg*3.7795;c.innerHTML=html();pg.className=`page tpl-${R.tpl} ${R.font}`;
+function draw(){$('#bt').textContent=R.title||'Untitled resume';const pg=$('#pg'),c=$('#c'),av=1123-2*R.mg*3.7795;c.innerHTML=html();pg.className=`page tpl-${R.tpl} ${R.font}`;
  K=1;const set=()=>pg.style.cssText=pageStyle(R,K);set();
  if(R.fit)while(K>.72&&c.offsetHeight>av){K=Math.round((K-.02)*100)/100;set()}
  R.k=K;const over=c.offsetHeight>av+1,n=$('#fitnote');n.className=over?'warn':'';
- n.textContent=over?'Content runs past one page – trim text or reduce font size':K<1?`Fits on one page · text scaled to ${Math.round(K*100)}%`:'Fits on one page';fitView()}
+ n.textContent=over?'Runs past one page, trim text or reduce the font size':K<1?`Fits on one page, text at ${Math.round(K*100)}%`:'Fits on one page';fitView()}
 function fitView(){const s=Math.max(.3,Math.min(1,($('#pvbox').clientWidth-50)/794));$('#sc').style.cssText=`width:${794*s}px;height:${1123*s}px`;$('#pg').style.transform=`scale(${s})`}
 addEventListener('resize',fitView);
 const inp=(a,l,v,r,ph='')=>`<label>${l}${r?`<textarea ${a} rows=${r} placeholder="${esc(ph)}">${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}" placeholder="${esc(ph)}">`}</label>`;
@@ -231,6 +208,7 @@ function form(){let h=`<div class=tabs role=tablist>${[['c','Content'],['d','Des
   h+=`<h3 class=gh>Sections</h3><p class=hint>Empty sections are left off the resume. Click any part of the preview to jump to it here.</p>`;
   R.order.forEach((k,si)=>{const F=FLD[k],n=R.secs[k].length;
    h+=`<details class=sec data-k=${k}${open.has(k)?' open':''}><summary>${ic('chev')}<span style="flex:1">${SEC[k]}</span>${n?`<span class=cnt>${n}</span>`:''}${ib('su','up','Move section up',`data-k=${k}`,!si)}${ib('sd','down','Move section down',`data-k=${k}`,si==R.order.length-1)}</summary><div class=in>`;
+   if(k=='ach')h+=`<div class=dsa><span>Add your solved-problem count from Problems</span><button class="b s" data-a=dsa>Insert DSA stats</button></div>`;
    R.secs[k].forEach((e,i)=>{const t=e.h||e.s,at=`data-k=${k} data-i=${i}`,fa=f=>`data-s="${k}" data-i="${i}" data-f="${f}"`;
     h+=`<div class=ent><div class=ent-h><span class="ent-t${t?'':' empty'}">${esc(t||'New entry')}</span>${ib('eu','up','Move up',at,!i)}${ib('ed','down','Move down',at,i==n-1)}${ib('rm','trash','Remove entry',at)}</div>`;
     const g=['h','s','d','l'].map((f,j)=>F[j]?inp(fa(f),F[j],e[f],0,PH[k][j]):'').join('');if(g)h+=`<div class=g2>${g}</div>`;
@@ -240,13 +218,13 @@ function form(){let h=`<div class=tabs role=tablist>${[['c','Content'],['d','Des
   h+=`<details class=sec><summary>${ic('chev')}<span style="flex:1">Action verb ideas</span></summary><div class="in verbs"><p class=hint>Start each bullet with a strong verb. Click one to copy it.</p>`+Object.entries(VERBS).map(([g,v])=>`<b>${g}</b>${v.split(' ').map(x=>`<button class=pill data-a=vb>${x}</button>`).join('')}`).join('')+'</div></details>'}
  if(tab=='d'){
   h+=`<h3 class=gh>Template</h3><div class=tpls>${Object.keys(TPL).map(t=>`<button class="tpl${R.tpl==t?' on':''}" data-a=set data-f=tpl data-v=${t} aria-pressed=${R.tpl==t}>${thumb({...R,tpl:t},118)}${TPL[t]}</button>`).join('')}</div>
-  <h3 class=gh>Accent colour</h3><p class=hint>Used for section headings and dividers.</p><div class=sw>${ACC.map(c=>`<button class="swatch${accent(R)==c?' on':''}" style="background:${c}" data-a=set data-f=ac data-v="${c}" aria-label="Accent ${c}"></button>`).join('')}<label class=cc title="Custom colour"><input type=color data-d=ac value="${accent(R)}" aria-label="Custom accent colour"></label></div>
+  <h3 class=gh>Accent colour</h3><p class=hint>Used for section headings and dividers.</p><div class=sw>${ACC.map(c=>`<button class="swatch${accent(R)==c?' on':''}" style="background:${c}" data-a=set data-f=ac data-v="${c}" aria-label="Accent ${c}"></button>`).join('')}<label class=cc title="Custom colour">${ic('plus')}<input type=color data-d=ac value="${accent(R)}" aria-label="Custom accent colour"></label></div>
   <h3 class=gh>Font</h3><div class=seg>${[['sans','Sans-serif'],['serif','Serif']].map(([v,l])=>`<button class="${R.font==v?'on':''}" data-a=set data-f=font data-v=${v}>${l}</button>`).join('')}</div>
   <h3 class=gh>Size &amp; spacing</h3>${sl('fs','Font size',8.5,12,.5,' pt')}${sl('lh','Line spacing',1.05,1.6,.05,'')}${sl('mg','Page margin',8,25,1,' mm')}
   <label class=tog><span>Fit to one page<small>Shrinks text slightly when content runs long</small></span><input type=checkbox data-d=fit ${R.fit?'checked':''}></label>
   <p class=note>All templates use real, selectable text and standard fonts, so applicant tracking systems can read your PDF.</p>`}
- if(tab=='a'&&!aiOn())h+=`<div class=aioff>${ic('key')}<h3>AI tools are off</h3><p>ResumeForge has no built-in AI. To use AI tools, add your own API key from Google, xAI or Anthropic. Requests are billed to your account with that provider.</p><button class="b p" data-a=aiset>Add your API key</button></div>`;
- if(tab=='a'&&aiOn()){h+=`<div class=aion>${ic('key')}<div><b>Using your own ${PROV[AIC.provider].n} key</b><span>${esc(AIC.model)}</span></div><button class="b s" data-a=aiset>Change</button></div><label>Paste a job description<textarea id=jd rows=7 placeholder="Paste the job posting here…"></textarea></label><div style="display:flex;gap:6px;margin-top:10px"><button class="b p s" data-a=jd>Analyse job match</button><button class="b s" data-a=ats>ATS compatibility check</button></div><div id=out style="margin-top:12px"></div>`}
+ if(tab=='a'&&!aiOn())h+=`<div class=aioff><h3>AI tools are off</h3><p>ResumeForge has no built-in AI. To use AI tools, add your own API key from Google, xAI or Anthropic. Requests are billed to your account with that provider.</p><button class="b p" data-a=aiset>Add your API key</button></div>`;
+ if(tab=='a'&&aiOn()){h+=`<div class=aion>${ic('key')}<div><b>Using your own ${PROV[AIC.provider].n} key</b><span>${esc(AIC.model)}</span></div><button class="b s" data-a=aiset>Change</button></div><label>Paste a job description<textarea id=jd rows=7 placeholder="Paste the job posting here…"></textarea></label><div style="display:flex;gap:8px;margin-top:12px"><button class="b p s" data-a=jd>Analyse job match</button><button class="b s" data-a=ats>ATS compatibility check</button></div><div id=out style="margin-top:12px"></div>`}
  $('#fm').innerHTML=h+'</div>'}
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?open.add(k):open.delete(k)},true);
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -263,7 +241,7 @@ function reset(){clearTimeout(ht);hist=[];fut=[];snap=JSON.stringify(R);ub()}
 function ub(){$('#un').disabled=!hist.length;$('#re').disabled=!fut.length}
 function undo(back){commit();const[from,to]=back?[hist,fut]:[fut,hist];if(!from.length)return;to.push(snap);snap=from.pop();R=JSON.parse(snap);form();touch();clearTimeout(ht);ub()}
 const mv=(a,i,d)=>{const j=i+d;if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]]};
-async function ai(p,json){if(!aiOn()){openAI();return null}try{return (await API('POST','/api/ai',{...AIC,prompt:p,json:!!json})).result}catch(e){toast(e.message);return null}}
+async function ai(p,json){if(!aiOn()){openAI();return null}try{return (await API('POST','/api/ai',{...AIC,prompt:p,json:!!json})).result}catch(e){toast(e.message,'err');return null}}
 /* AI settings: the user's own provider key, kept in this browser per account */
 let dp;const aiDlg=$('#aid'),aiStore=()=>'rf_ai_'+EMAIL,ar=(m,c)=>{$('#aires').textContent=m;$('#aires').className=c||''};
 function aiPv(p,keep){dp=p;$('#aipv').innerHTML=Object.entries(PROV).map(([k,v])=>`<button type=button class="${k==p?'on':''}" data-pv=${k} aria-pressed=${k==p}>${v.n}</button>`).join('');
@@ -274,25 +252,25 @@ $('#aishow').onclick=()=>{const k=$('#aik'),s=k.type=='password';k.type=s?'text'
 $('#aicancel').onclick=()=>aiDlg.close();
 $('#aitest').onclick=async()=>{const key=$('#aik').value.trim(),mv=$('#aim').value.trim();if(!key)return ar('Paste your API key first','err');ar('Checking your key with '+PROV[dp].n+'…');
  try{const{models}=await API('POST','/api/ai/models',{provider:dp,key});$('#aiml').innerHTML=models.map(m=>`<option value="${esc(m)}">`).join('');
-  const miss=mv&&models.length&&!models.includes(mv);ar(`Key works · ${models.length} models available`+(miss?` · “${mv}” isn't one of them, pick one from the Model list`:''),miss?'err':'ok')}catch(e){ar(e.message,'err')}};
+  const miss=mv&&models.length&&!models.includes(mv);ar(`Key works, ${models.length} models available`+(miss?`, “${mv}” isn't one of them, pick one from the Model list`:''),miss?'err':'ok')}catch(e){ar(e.message,'err')}};
 $('#aif').onsubmit=e=>{e.preventDefault();const key=$('#aik').value.trim(),model=$('#aim').value.trim();
  if(!key)return ar('Paste your API key first','err');if(!/^[\w.:-]{1,100}$/.test(model))return ar('Enter a valid model name','err');
  AIC={provider:dp,key,model};localStorage.setItem(aiStore(),JSON.stringify(AIC));aiDlg.close();form();toast(`AI is on, using your own ${PROV[dp].n} key`)};
-$('#airm').onclick=()=>{AIC=null;localStorage.removeItem(aiStore());aiDlg.close();form();toast('API key removed – AI is off')};
+$('#airm').onclick=()=>{AIC=null;localStorage.removeItem(aiStore());aiDlg.close();form();toast('API key removed, AI is off')};
 const plain=()=>JSON.stringify({header:R.p,summary:R.sum,sections:R.order.map(k=>[SEC[k],live(k)])});
 function st(m,c){const s=$('#st');s.textContent=m;s.className='status ed-only '+(c||'')}
-let tt;function toast(m,u){const x=$('#toast');x.innerHTML=`<span>${esc(m)}</span>${u?'<button class="b s" data-a=undo>Undo</button>':''}`;x.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>x.classList.remove('on'),4500)}
+// no toasts: messages show as the inline status next to the save state
+const toast=(m,c)=>st(m,c||'ok');
 function view(p){$('#ed').classList.toggle('sp',p);$$('.mt button').forEach((b,i)=>b.classList.toggle('on',i==+p));fitView()}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,k=t.dataset.k,i=+t.dataset.i;
  if(a=='tab'){tab=t.dataset.v;form();$('#fm').scrollTop=0;return}
  if(a=='su'||a=='sd'){e.preventDefault();mv(R.order,R.order.indexOf(k),a=='su'?-1:1);form();touch(1);return}
  if(a=='add'){R.secs[k].push({h:'',s:'',d:'',l:'',b:''});open.add(k);form();touch(1);[...$$(`details[data-k=${k}] .ent`)].pop().querySelector('input,textarea').focus();return}
- if(a=='rm'){R.secs[k].splice(i,1);form();touch(1);toast('Entry removed',1);return}
+ if(a=='rm'){R.secs[k].splice(i,1);form();touch(1);toast('Entry removed, Ctrl+Z to undo');return}
  if(a=='eu'||a=='ed'){mv(R.secs[k],i,a=='eu'?-1:1);form();touch(1);return}
  if(a=='set'){R[t.dataset.f]=t.dataset.v;form();touch(1);return}
- if(a=='undo'||a=='redo'){$('#toast').classList.remove('on');undo(a=='undo');return}
+ if(a=='undo'||a=='redo'){undo(a=='undo');return}
  if(a=='aiset'){openAI();return}
- if(a=='theme'){const r=document.documentElement,d=(r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))=='dark'?'light':'dark';r.dataset.theme=d;localStorage.setItem('rf_theme',d);return}
  if(a=='imp'){const x=R.secs[k][i];t.disabled=true;t.textContent='Working…';const r=await ai(`You write ATS-friendly resume bullets for students and software developers. ${x.b.trim()?'Rewrite':'Write 3 strong bullets for'} this ${SEC[k]} entry. Each bullet: start with a strong past-tense action verb, max 22 words, show impact, include numbers only if already present or clearly marked like [X%]. Do not invent employers or facts. Return only the bullets, one per line, no symbols.\nEntry: ${x.h} | ${x.s} | ${x.d}\nCurrent bullets:\n${x.b}`);if(r){x.b=bl(r).join('\n')}form();if(r)touch(1);return}
  if(a=='jd'||a=='ats'){const o=$('#out');o.textContent='Analysing…';const jd=$('#jd').value.trim();if(a=='jd'&&!jd){o.textContent='Paste a job description first.';return}
   const j=await ai(`Act as an ATS and recruiter. ${a=='jd'?'Compare the resume to the job description.':'Assess this resume for general ATS compatibility and quality for a student/developer role.'} Return ONLY JSON: {"score":0-100,"matched":[keywords found],"missing":[important keywords absent from the resume],"suggestions":[up to 5 specific improvements],"ats":[up to 5 formatting or content compatibility notes]}.\nRESUME:${plain()}\n${a=='jd'?'JOB DESCRIPTION:\n'+jd:''}`,true);
@@ -304,16 +282,17 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a=='dash'){await dashboard();return}
  if(a=='save'){save();return}
  if(a=='pdf'){pdf();return}
+ if(a=='dsa'){insertDSA();return}
  if(a=='open'){if(dirty)await save();R=JSON.parse(list.find(z=>z.id==t.dataset.id).json);show(false);return}
  if(a=='dup'){const x=JSON.parse(list.find(z=>z.id==t.dataset.id).json);x.id=uid_();x.title+=' (copy)';R=x;await save();await dashboard();toast('Resume duplicated');return}
  if(a=='del'){if(!t.classList.contains('cf')){t.className='b s cf';t.textContent='Delete?';return}await rmDoc(t.dataset.id);await dashboard();toast('Resume deleted')}});
 $('#c').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;tab='c';if(SEC[k])open.add(k);form();view(false);
- const el=k=='p'?$('#f-p'):k=='sum'?$('[data-d=sum]'):$(`details[data-k=${k}]`);el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400);if(k=='sum')el.focus({preventScroll:true})});
+ const el=k=='p'?$('#f-p'):k=='sum'?$('[data-d=sum]'):$(`details[data-k=${k}]`);el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400);if(k=='sum')el.focus({preventScroll:true})});
 const isText=el=>el?.matches('textarea,input:not([type=range]):not([type=checkbox]):not([type=color])');
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||$('#app').hidden||!$('#auth').hidden)return;const k=e.key.toLowerCase();
  if(k=='s'){e.preventDefault();save()}else if((k=='z'||k=='y')&&!isText(document.activeElement)){e.preventDefault();undo(k=='z'&&!e.shiftKey)}});
 addEventListener('beforeunload',e=>{if(dirty){save();e.preventDefault()}});
-function show(d){$('#dash').hidden=!d;$('#app').hidden=d;document.body.classList.toggle('on-dash',d);scrollTo(0,0);
+function show(d){$('#dash').hidden=!d;$('#bt').textContent='Resumes';$('#app').hidden=d;document.body.classList.toggle('on-dash',d);scrollTo(0,0);
  if(!d){tab='c';open=new Set(R.order.slice(0,4));dirty=false;st('');form();draw();reset();view(false)}}
 /* persistence: REST API (SQLite on the server) */
 let TOKEN=localStorage.getItem('rf_token'),EMAIL=localStorage.getItem('rf_email');
@@ -329,23 +308,30 @@ const ago=t=>{const s=(Date.now()-t)/1000,f=new Intl.RelativeTimeFormat(undefine
 async function dashboard(){if(dirty)await save();await loadAll();show(true);
  const cards=list.map(x=>{let r;try{r=JSON.parse(x.json)}catch(_){return ''}const id=esc(x.id);
   return `<article class=card><button class=pvw data-a=open data-id="${id}" aria-label="Open ${esc(x.title)}">${thumb(r,178)}</button><div class=meta><div><b>${esc(x.title)}</b><small>Edited ${ago(x.updated)}</small></div>${ib('dup','copy','Duplicate',`data-id="${id}"`)}${ib('del','trash','Delete',`data-id="${id}"`)}</div></article>`}).join('');
- $('#dash').innerHTML=`<div class=dh><h2>My resumes</h2><p>${list.length?`${list.length} resume${list.length>1?'s':''}, saved to your account`:'Create your first resume to get started.'}</p></div>
- <div class=grid><button class=newc data-a=new>${ic('plus')}<span>New resume<small>Starts with example content</small></span></button><button class=newc data-a=new data-v=blank>${ic('file')}<span>Blank resume<small>Start from an empty page</small></span></button>${cards}</div>`}
+ $('#dash').innerHTML=`<div class=dnew><button class="b p" data-a=new title="Starts with example content">${ic('plus')}New resume</button><button class=b data-a=new data-v=blank title="Starts from an empty page">Blank resume</button></div><div class=grid>${cards}</div>`}
 /* auth */
 let mode='login';
 function logout(){TOKEN=null;AIC=null;localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');$('#who').textContent='';$('#auth').hidden=false}
 async function boot(){if(!TOKEN){$('#auth').hidden=false;$('#em').focus();return}$('#auth').hidden=true;$('#who').textContent=EMAIL;try{AIC=JSON.parse(localStorage.getItem(aiStore()))}catch(_){AIC=null}form();await loadAll();if(list.length)dashboard()}
 $('#lo').onclick=()=>{if(dirty)save();logout()};
 $('#swap').onclick=e=>{e.preventDefault();mode=mode=='login'?'register':'login';const L=mode=='login';$('#ae').textContent='';
- $('#at').textContent=L?'Welcome back':'Create your account';$('#asub').textContent=L?'Log in to keep editing your resumes.':'Free, and your resumes are saved to your account.';
- $('#ab').textContent=L?'Log in':'Create account';$('#swq').textContent=L?'New here?':'Already have an account?';$('#swap').textContent=L?'Create an account':'Log in';$('#pw').autocomplete=L?'current-password':'new-password'};
-$('#af').onsubmit=async e=>{e.preventDefault();$('#ae').textContent='';const b=$('#ab'),l=b.textContent;b.disabled=true;b.textContent='Please wait…';
+ $('#at').textContent=L?'Log in':'Create an account';
+ $('#ab').textContent=L?'Log in':'Create account';$('#swq').textContent=L?'No account yet?':'Already have an account?';$('#swap').textContent=L?'Create one':'Log in';$('#pw').autocomplete=L?'current-password':'new-password'};
+$('#af').onsubmit=async e=>{e.preventDefault();$('#ae').textContent='';const b=$('#ab'),l=b.textContent;b.disabled=true;b.textContent='Please wait';
  try{const j=await API('POST','/api/auth/'+mode,{email:$('#em').value,password:$('#pw').value});
   TOKEN=j.token;EMAIL=j.email;localStorage.setItem('rf_token',TOKEN);localStorage.setItem('rf_email',EMAIL);$('#pw').value='';await boot()}catch(err){$('#ae').textContent=err.message}
  b.disabled=false;b.textContent=l};
-$('#artpv').innerHTML=thumb(blank(),300);
+/* DSA progress as a resume line, from the same data as the Problems page */
+async function insertDSA(){let P;try{P=await Shell.dsa(TOKEN)}catch(e){toast(e.message,'err');return}
+ const done=SHEET.filter(p=>P[p.slug]?.status=='solved');if(!done.length){toast('No solved problems yet','err');return}
+ const by=d=>done.filter(p=>p.d==d).length,tc={};done.forEach(p=>tc[p.topic]=(tc[p.topic]||0)+1);
+ const tops=Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ const line=`Solved ${done.length} core data structures and algorithms problems (${[['E','easy'],['M','medium'],['H','hard']].filter(([d])=>by(d)).map(([d,n])=>by(d)+' '+n).join(', ')}) across ${tops.length} topic${tops.length>1?'s':''}, including ${tops.slice(0,2).join(' and ')}`;
+ const a=R.secs.ach;if(!a.length)a.push({b:''});a[0].b=bl(a[0].b).filter(x=>!/^Solved \d+ core data structures/.test(x)).concat(line).join('\n');
+ open.add('ach');form();touch(1);toast('Inserted DSA stats')}
+window.resumeCmds=()=>$('#app').hidden?[]:[{label:'Export PDF',hint:'Command',run:pdf},{label:'Insert DSA stats',hint:'Command',run:insertDSA},{label:'Save resume',hint:'Command',run:save}];
 /* text-based PDF export (ATS-readable) */
-function pdf(){const J=window.jspdf;if(!J){toast('PDF library failed to load – check your connection');return}const d=new J.jsPDF({unit:'pt',format:'a4'}),fam=R.font=='serif'?'times':'helvetica',fs=R.fs*K,lh=R.lh,m=R.mg*2.8346,W=595.28-2*m,H=841.89;let y=m;
+function pdf(){const J=window.jspdf;if(!J){toast('PDF library did not load, check your connection','err');return}const d=new J.jsPDF({unit:'pt',format:'a4'}),fam=R.font=='serif'?'times':'helvetica',fs=R.fs*K,lh=R.lh,m=R.mg*2.8346,W=595.28-2*m,H=841.89;let y=m;
  const cl=t=>String(t||'').replace(/[^\x20-\xFF–—‘’“”•]/g,'?'),acc=[1,3,5].map(i=>parseInt(accent(R).slice(i,i+2),16));
  const put=(t,sz,s,x,w,al)=>{d.setFont(fam,s);d.setFontSize(sz);d.splitTextToSize(cl(t),w).forEach(l=>{if(y+sz*lh>H-m){d.addPage();y=m}d.text(l,al=='c'?x+w/2:x,y+sz*(lh/2+.32),{align:al=='c'?'center':'left'});y+=sz*lh})};
  const row=(l,r,s)=>{if(!l&&!r)return;d.setFont(fam,s);d.setFontSize(fs);const rw=r?d.getTextWidth(cl(r)):0,y0=y;put(l,fs,s,m,W-rw-10);if(r){if(y0+fs*lh>H-m)return;d.setFont(fam,s=='bold'?'normal':'italic');d.setFontSize(fs);d.text(cl(r),m+W,Math.min(y0,y-fs*lh)+fs*(lh/2+.32),{align:'right'})}};
@@ -354,6 +340,6 @@ function pdf(){const J=window.jspdf;if(!J){toast('PDF library failed to load –
  const bul=b=>bl(b).forEach(x=>{const y0=y;d.setFont(fam,'normal');d.setFontSize(fs);put(x,fs,'normal',m+14,W-14);d.text('•',m+4,y0+fs*(lh/2+.32))});
  if(R.sum.trim()){head('Summary');put(R.sum,fs,'normal',m,W)}
  R.order.forEach(k=>{const a=live(k);if(!a.length)return;head(SEC[k]);a.forEach(e=>{if(k=='skills'){d.setFont(fam,'bold');d.setFontSize(fs);const lb=e.h?cl(e.h)+': ':'',w0=d.getTextWidth(lb),y0=y;put(e.b,fs,'normal',m+w0,W-w0);if(lb){d.setFont(fam,'bold');d.text(lb,m,y0+fs*(lh/2+.32))}}else{row(e.h,e.d,'bold');row(e.s,e.l,'italic');bul(e.b)}y+=fs*.3})});
- d.save((R.title||'resume').replace(/[^\w\-]+/g,'_')+'.pdf');toast('PDF downloaded')}
+ d.save((R.title||'resume').replace(/[^\w\-]+/g,'_')+'.pdf');toast('Exported')}
 show(false);boot();
 </script></body></html>

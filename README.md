@@ -12,7 +12,8 @@ Node + Express + SQLite backend, single-file vanilla JS frontend (no build step)
 - `server.js` – auth (bcrypt + JWT), resume CRUD (SQLite), bring-your-own-key AI proxy (`/api/ai`, `/api/ai/models`)
 - `public/index.html` – whole UI: editor, live A4 preview, templates, auto-fit, PDF export (jsPDF), dashboard, AI panel
 - `public/dsa.html` + `public/dsa-data.js` – DSA prep: a tracker for ~95 core interview problems (status, notes, topic progress, streak; links to LeetCode) and a LeetCode-style judge for 56 of them. Code runs in a Web Worker in the browser (JavaScript, or Python through Pyodide), with a time limit, visible examples on Run and every test on Submit. Progress and code are saved per user (`/api/dsa`).
-- `public/base.css` – shared tokens, header and buttons
+- `public/base.css` – design tokens (see `DESIGN.md`), sidebar, buttons, command palette
+- `public/shell.js` – shared sidebar, light/dark toggle (dark by default), Ctrl/Cmd+K palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search
 
 ## Adding a judge problem
 Add an entry to `JUDGE` in `public/dsa-data.js` keyed by its LeetCode slug (the slug must also be in `SHEET`): `fn` (method name), `p` (params), `desc`, and `tests` as `[[args], expected]`. Use `any: 1` when the answer array can be in any order, `any: 2` when nested arrays can be too.
