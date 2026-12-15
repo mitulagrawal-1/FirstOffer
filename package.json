@@ -1,20 +1,20 @@
 {
-  "name": "resumeforge-api",
+  "name": "resumeforge",
   "version": "1.0.0",
+  "description": "Full-stack ATS-friendly resume builder",
   "main": "server.js",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13"
   },
   "scripts": {
-    "start": "node server.js",
+    "start": "node --env-file=.env server.js",
     "dev": "node --watch --env-file=.env server.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
     "express": "^4.19.2",
     "express-rate-limit": "^7.4.0",
-    "jsonwebtoken": "^9.0.2",
-    "pg": "^8.12.0"
+    "jsonwebtoken": "^9.0.2"
   }
 }

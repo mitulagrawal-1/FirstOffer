@@ -1,56 +1,31 @@
-# ResumeForge
+# ResumeForge – full-stack resume builder
 
-Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
+Node + Express + SQLite backend, single-file vanilla JS frontend (no build step).
 
-```
-frontend/   index.html, dsa.html, config.js -> Vercel
-backend/    server.js, package.json      -> Render
-render.yaml                              -> Render blueprint (API + database)
-```
+## Run it
+1. Install Node 22.13+ (needed for the built-in `node:sqlite`).
+2. `npm install`
+3. `cp .env.example .env` and set `JWT_SECRET` (e.g. `openssl rand -hex 32`).
+4. `npm start` and open http://localhost:3000
 
-## Run locally
-1. Create a local Postgres database, or use a Render/Neon connection string.
-2. `cd backend && npm install && cp .env.example .env` (Windows: `copy .env.example .env`), then edit `.env`.
-3. `npm run dev` (API on :3000)
-4. In another terminal: `cd frontend && npx serve -l 5173` and open http://localhost:5173
+## Structure
+- `server.js` – auth (bcrypt + JWT), resume CRUD (SQLite), bring-your-own-key AI proxy (`/api/ai`, `/api/ai/models`)
+- `public/index.html` – whole UI: editor, live A4 preview, templates, auto-fit, PDF export (jsPDF), dashboard, AI panel
+- `public/dsa.html` + `public/dsa-data.js` – DSA prep: a tracker for ~95 core interview problems (status, notes, topic progress, streak; links to LeetCode) and a LeetCode-style judge for 56 of them. Code runs in a Web Worker in the browser (JavaScript, or Python through Pyodide), with a time limit, visible examples on Run and every test on Submit. Progress and code are saved per user (`/api/dsa`).
+- `public/base.css` – design tokens (see `DESIGN.md`), sidebar, buttons, command palette
+- `public/shell.js` – shared sidebar, light/dark toggle (dark by default), Ctrl/Cmd+K palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search
 
-## Deploy
-### 1. Push to GitHub
-Create a repo and push this whole folder.
+## Adding a judge problem
+Add an entry to `JUDGE` in `public/dsa-data.js` keyed by its LeetCode slug (the slug must also be in `SHEET`): `fn` (method name), `p` (params), `desc`, and `tests` as `[[args], expected]`. Use `any: 1` when the answer array can be in any order, `any: 2` when nested arrays can be too.
 
-### 2. Backend + database on Render
-- Render dashboard > New > Blueprint > pick the repo. It reads `render.yaml` and creates the web service and the Postgres database, wiring `DATABASE_URL` and a generated `JWT_SECRET`.
-- When prompted, enter `FRONTEND_URL` (you can set a placeholder now and update it after step 3). There is no AI key to set: the server has none.
-- Wait for the deploy, then open `https://<your-service>.onrender.com/health`. You should see `{"ok":true}`.
-- Tables are created automatically on first start.
+## AI: bring your own key
+ResumeForge has no AI key of its own. Each user opens **AI settings** (key icon in the header), picks Google Gemini, xAI Grok or Anthropic Claude, and pastes their own API key. The key is stored only in that browser (per account) and sent with each AI request; the server forwards it to the chosen provider and never stores or logs it. Usage is billed to the user's provider account. Without a key, AI stays off.
 
-### 3. Frontend on Vercel
-- Edit `frontend/config.js`: `window.API_URL = 'https://<your-service>.onrender.com';` and commit.
-- Vercel > Add New Project > import the repo > set **Root Directory** to `frontend`. Framework preset: Other. No build command. Deploy.
-
-### 4. Connect them
-- In Render > your service > Environment, set `FRONTEND_URL` to your Vercel URL (e.g. `https://resumeforge.vercel.app`, no trailing slash). Add your custom domain too if you use one, comma separated. Redeploy.
-
-## Notes
-- Render free web services sleep when idle, so the first request can take ~30-60 seconds. The page pings `/health` on load to wake it early.
-- Free databases have time/size limits that change. Check Render's current terms, or use Neon/Supabase and paste their connection string as `DATABASE_URL`.
-- Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
-
-## DSA prep
-`frontend/dsa.html` (linked as **DSA prep** in the header) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for all of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
-
-**Where things are stored (Postgres):**
-- `problems`: the questions, one row per LeetCode slug: `title`, `difficulty` (E/M/H), `topic`, `ord` (list order), and `judge` (JSONB, null when the problem only links to LeetCode). `GET /api/problems` returns the whole table; the page loads it on open.
-- `dsa`: each student's progress per problem (status, notes, saved code) via `GET/PUT /api/dsa`.
-
-**Adding or editing questions:** edit rows in `problems` directly (e.g. in your database's table editor), or add them to `backend/problems.json`. On every start the server inserts any slug from `problems.json` that is missing from the table, and fills in `judge` for rows where it is empty. It never overwrites existing values, so database edits are kept. To remove a question for good, delete it from both the table and `problems.json`.
-
-`judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
-
-## AI: bring your own key (Google Gemini)
-ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
-
-- **Models:** AI settings lists every Gemini model the key can use. A lighter model is picked for quick tasks (fixing one line) and a stronger one for deep tasks (ATS check, job match); either can be changed.
-- **ATS check tab:** paste or upload (PDF) a job description, or give a target role if there is none. Each suggestion points at one line of the resume and has **Fix with AI**, which rewrites that line (Action–Context–Result) and updates the resume.
-- **Job match tab:** skills that match or are missing, strong points to emphasise, and a recommended order for sections, entries and bullets, which can be applied with one click (undo with Ctrl+Z).
-- **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
+## Good next improvements
+- Split `public/index.html` into modules or move to React/Vite
+- More templates: add a `.tpl-x` CSS block and a matching entry in `pdf()`
+- Password reset / email verification, OAuth (Google, GitHub)
+- Swap SQLite for Postgres when deploying to multiple servers
+- Import from LinkedIn/PDF; cover-letter generator; shareable public links
+- Tests for the API (supertest) and PDF output
+- Deploy behind HTTPS (Render, Railway, Fly.io); set a strong JWT_SECRET

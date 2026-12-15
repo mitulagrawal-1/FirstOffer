@@ -1,0 +1,165 @@
+# Design
+
+A personal study desk for interview prep and the resume it feeds. One person uses it for hours at a time, mostly at night. The interface should be the quietest thing on screen; problems, notes, code and resume text are what you look at.
+
+## Direction
+
+- **Product**: track and solve ~95 core DSA problems, keep notes, and turn the progress into resume lines.
+- **Character**: steady, legible, a little warm.
+- **World**: a desk lamp over a squared notebook. Warm paper, graphite, one green pencil for ticks.
+- **Moment**: the tally strip (below). The only place the accent appears in quantity.
+- **Signature**: the tally strip. Nothing else repeats it.
+
+## Anti-slop rules
+
+These never ship. Checked again at the end with unslop.
+
+- No gradients of any kind, no glassmorphism, no `backdrop-filter`, no glows, no colored shadows
+- No purple or blue-violet. The current `#3a5bd9` / `#8aa4ff` accent goes
+- No emoji anywhere in the UI. Icons are one line set (the existing inline SVGs), 16px, stroke 1.5, text color
+- No rows of identical stat cards. The current 5-card `.stats` grid is replaced by the tally strip and one sentence
+- No hero sections. The login page loses its marketing split ("A clean, one-page resume that...") and is just a form
+- No greetings or filler ("Welcome back", "Track the core interview problems..."). Titles name the place: `Problems`, `Revise`, `Resume`
+- No exclamation marks, no trailing periods on labels or buttons, no hype words
+- No Inter. No uppercase tracked labels (the resume document's own section headings are exempt; that is ATS convention, not UI)
+- No toasts. Saves and results show as quiet inline status text where the action happened
+- No looping or attention-pulling motion. Nothing over 150ms
+- No pills by default. Radius follows size (see Shape)
+- No weights above 600. No colored difficulty badges: difficulty is a muted word
+
+## Color
+
+Dark is the default. Light is a toggle (stored in `localStorage.rf_theme`).
+
+| Token | Role | Dark | Light |
+| --- | --- | --- | --- |
+| `--bg` | page | `#161513` | `#F7F6F2` |
+| `--s1` | sidebar, panels, editor gutter | `#1C1B19` | `#FDFCFA` |
+| `--s2` | raised: hover row, input, selected | `#262421` | `#EEECE6` |
+| `--line` | 1px borders and dividers | `#2E2C29` | `#E3E0D9` |
+| `--tx` | primary text | `#ECE8E1` | `#1C1B19` |
+| `--tx2` | secondary text, body of notes | `#ABA59C` | `#56524B` |
+| `--tx3` | muted: meta, counts, placeholders, icons | `#968F86` | `#6F6A62` |
+| `--ac` | accent: primary action, solved, progress | `#86B3A3` | `#356A5B` |
+| `--ac-tx` | text on accent fill | `#161513` | `#FDFCFA` |
+| `--bad` | errors, failed tests only | `#E08A7C` | `#B0402C` |
+
+The accent is a muted pine green. It means "done or do": the primary button, a solved tick, progress, the tally strip, focus rings. It is never decoration, never a background wash, never on more than a few percent of the screen. Green for "solved" doubles as the success color, so there is no separate `--ok`.
+
+Measured contrast (WCAG 2.1):
+
+| Pair | Dark | Light |
+| --- | --- | --- |
+| `--tx` on `--bg` | 14.9 | 15.9 |
+| `--tx2` on `--bg` | 7.5 | 7.2 |
+| `--tx3` on `--bg` / on `--s2` | 5.7 / 4.8 | 5.0 / 4.5 |
+| `--ac` on `--bg` (as text) | 7.8 | 5.8 |
+| `--ac-tx` on `--ac` (button) | 7.8 | 6.1 |
+| `--bad` on `--bg` | 7.0 | 5.4 |
+
+All text pairs pass AA (4.5:1). `--line` is non-text and only separates.
+
+Depth comes from `--s1` / `--s2` steps and `--line`. No shadows, except the command palette and dialogs, which get `0 0 0 1px var(--line)` plus a flat `rgba(0,0,0,.4)` backdrop.
+
+## Type
+
+- **UI: Atkinson Hyperlegible Next** (Google Fonts, 400 / 500 / 600). Designed for legibility, with distinct `l I 1` and `0 O` shapes and open counters. It has character without being decorative, and long problem statements stay readable at 14 to 15px
+- **Code: Atkinson Hyperlegible Mono** (Google Fonts, 400 / 500). Same family logic, so code and prose sit together without a visual seam. Used for code, test I/O and counts in tabular contexts
+- The resume document and its PDF keep Arial / Times New Roman for ATS parsing. Those are content fonts, not UI
+
+| Use | Size / line | Weight |
+| --- | --- | --- |
+| Meta, counts, keycaps | 12 / 16 | 400 |
+| Secondary, table cells, labels | 13 / 20 | 400 |
+| Body, nav, notes, problem text | 15 / 24 | 400 |
+| Section heading | 15 / 24 | 600 |
+| Problem title | 20 / 28 | 500 |
+| Page title | 24 / 32 | 500 |
+
+Sentence case everywhere. `font-variant-numeric: tabular-nums` on every number. Letter spacing 0. Line length capped at 72ch for problem statements and notes.
+
+## Space
+
+Strict 4px grid, from this scale only: `4 8 12 16 24 32 48 64`.
+
+- Inside controls: 4 to 12
+- Between rows of a list: 0 (rows separated by `--line`)
+- Between groups: 16 to 24
+- Between page sections: 32 to 48
+- Page padding: 32 desktop, 16 mobile
+- Row height: 36 (table rows, nav rows); controls 32; touch targets on mobile 40
+
+## Shape
+
+- Borders: always 1px `--line`. Never 2px, never colored, except the 2px `--ac` focus ring
+- Radius: `4px` for keycaps, tags, checkboxes; `6px` for buttons, inputs, rows; `8px` for panels, dialogs, palette. Nothing round except the 6px status dot
+
+## Motion
+
+- Only for state change: hover/selected background, theme switch, focus mode collapsing the sidebar, palette open
+- `120ms` for color and background, `150ms` max for anything else, one curve `cubic-bezier(.2,0,0,1)`
+- Transition named properties only (`background-color, color, border-color, opacity, transform`)
+- `prefers-reduced-motion: reduce` sets all durations to 0
+
+## The tally strip (signature)
+
+A single row of thin ticks at the top of the Problems view, one per day for the last 26 weeks (182 ticks). Each tick is a 2px-wide, 4px-gap vertical line on a hairline baseline:
+
+- 0 solved: a 2px dot on the baseline in `--line`
+- 1, 2, 3+ solved: a 8 / 16 / 24px tall line in `--ac`
+- Today is the rightmost tick; on narrow screens the oldest days are clipped on the left
+
+To the right, one sentence in `--tx2`, no cards: `12-day streak, 47 of 95 solved, 6 to revise`. Hovering a tick shows its date and count in that same sentence slot (no tooltip). Below it, solved-by-topic as a plain two-column list: topic name and a mono `7/9`, with a 2px `--ac` bar under the name filled to the ratio.
+
+It reads like pencil tallies in a margin: dense, quiet, and only colored where work happened.
+
+## Layout
+
+```
+Desktop (≥ 900px)                         Mobile (< 900px)
+┌────────┬───────────────────────────┐    ┌──────────────────────┐
+│ Prep   │ Problems                  │    │ ≡  Problems     ⌘K   │
+│        │ ||. |  ||| .|  12-day ... │    ├──────────────────────┤
+│Problems│ [search] [topic] [diff]   │    │ ||.|  ||| .|         │
+│Revise 6│ ───────────────────────── │    │ 12-day streak, ...   │
+│Resume  │ ✓ Two Sum       Easy  Arr │    │ [search]             │
+│        │ ○ 3Sum          Med   Two │    │ ✓ Two Sum      Easy  │
+│ ⌘K     │ ...                       │    │ ...                  │
+│ ◐ theme│                           │    └──────────────────────┘
+└────────┴───────────────────────────┘
+
+Problem view                              Problem view, focus mode (F)
+┌────────┬──────────┬────────────────┐    ┌───────────┬──────────────────┐
+│sidebar │statement │ editor         │    │ statement │ editor           │
+│        │──────────│                │    │───────────│                  │
+│        │ notes    │────────────────│    │ notes     │──────────────────│
+│        │          │ results        │    │           │ results          │
+└────────┴──────────┴────────────────┘    └───────────┴──────────────────┘
+```
+
+- Sidebar 232px, `--s1`, 1px right border. Nav rows 36px, 2px apart, icon + label, count right-aligned in `--tx3` mono
+- Content left-aligned, max 1200px for lists. The problem view uses the full width
+- Focus mode removes the sidebar and the problem header; only statement, notes and editor remain. `Esc` or `F` restores
+- Resume: editor left (420px), live A4 preview right on `--s2`, page itself pure white in both themes (it is paper)
+- Below 900px: sidebar becomes a top bar with a menu button; problem view stacks statement, editor, results; resume preview moves below the editor behind a toggle
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| `Ctrl/⌘ K` | command palette (go to problem, page, action) |
+| `J` / `K` | next / previous problem (list and problem view) |
+| `S` | mark solved / unsolved |
+| `R` | add to / remove from revise queue (a flag separate from solved, so a solved problem can still be queued) |
+| `F` | focus mode |
+| `/` | focus search |
+| `Ctrl/⌘ Enter` | run tests; `Ctrl/⌘ Shift Enter` submit |
+| `Ctrl/⌘ S` | save resume |
+
+Single-letter shortcuts are off while typing in an input or the editor. Keycaps render as 12px mono, 4px radius, 1px `--line`, `--s2` fill.
+
+## Copy
+
+- Titles name the place. Buttons say what happens: `Run`, `Submit`, `Mark solved`, `Revise later`, `Export PDF`, `Insert DSA stats`
+- Status is inline and past tense: `Saved`, `3 of 5 passed`, `Exported`
+- Empty states give the next action: `Nothing to revise. Press R on a problem to queue it`
