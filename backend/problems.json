@@ -524,7 +524,332 @@
   "title": "Valid Sudoku",
   "difficulty": "M",
   "topic": "Arrays & Hashing",
-  "judge": null
+  "judge": {
+   "fn": "isValidSudoku",
+   "p": "board",
+   "desc": "Check whether a partly filled 9 × 9 Sudoku <code>board</code> is valid so far: no digit 1–9 may repeat in a row, a column, or one of the nine 3 × 3 boxes. Empty cells are <code>\".\"</code>. The board does not need to be solvable.",
+   "tests": [
+    [
+     [
+      [
+       [
+        "5",
+        "3",
+        ".",
+        ".",
+        "7",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        "6",
+        ".",
+        ".",
+        "1",
+        "9",
+        "5",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        "9",
+        "8",
+        ".",
+        ".",
+        ".",
+        ".",
+        "6",
+        "."
+       ],
+       [
+        "8",
+        ".",
+        ".",
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        "3"
+       ],
+       [
+        "4",
+        ".",
+        ".",
+        "8",
+        ".",
+        "3",
+        ".",
+        ".",
+        "1"
+       ],
+       [
+        "7",
+        ".",
+        ".",
+        ".",
+        "2",
+        ".",
+        ".",
+        ".",
+        "6"
+       ],
+       [
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        ".",
+        "2",
+        "8",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        "4",
+        "1",
+        "9",
+        ".",
+        ".",
+        "5"
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        "8",
+        ".",
+        ".",
+        "7",
+        "9"
+       ]
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        "8",
+        "3",
+        ".",
+        ".",
+        "7",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        "6",
+        ".",
+        ".",
+        "1",
+        "9",
+        "5",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        "9",
+        "8",
+        ".",
+        ".",
+        ".",
+        ".",
+        "6",
+        "."
+       ],
+       [
+        "8",
+        ".",
+        ".",
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        "3"
+       ],
+       [
+        "4",
+        ".",
+        ".",
+        "8",
+        ".",
+        "3",
+        ".",
+        ".",
+        "1"
+       ],
+       [
+        "7",
+        ".",
+        ".",
+        ".",
+        "2",
+        ".",
+        ".",
+        ".",
+        "6"
+       ],
+       [
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        ".",
+        "2",
+        "8",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        "4",
+        "1",
+        "9",
+        ".",
+        ".",
+        "5"
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        "8",
+        ".",
+        ".",
+        "7",
+        "9"
+       ]
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ]
+      ]
+     ],
+     true
+    ]
+   ],
+   "ex": 2
+  }
  },
  {
   "slug": "encode-and-decode-strings",
@@ -532,7 +857,79 @@
   "title": "Encode and Decode Strings",
   "difficulty": "M",
   "topic": "Arrays & Hashing",
-  "judge": null
+  "judge": {
+   "fn": "Codec",
+   "mode": "codec",
+   "m": "encode(strs)|decode(s)",
+   "p": "strs",
+   "desc": "Design <code>encode</code>, which turns a list of strings into one string, and <code>decode</code>, which turns that string back into the original list. Strings may contain any character, including any separator you might pick.",
+   "tests": [
+    [
+     [
+      [
+       "lint",
+       "code",
+       "love",
+       "you"
+      ]
+     ],
+     [
+      "lint",
+      "code",
+      "love",
+      "you"
+     ]
+    ],
+    [
+     [
+      [
+       "we",
+       "say",
+       ":",
+       "yes"
+      ]
+     ],
+     [
+      "we",
+      "say",
+      ":",
+      "yes"
+     ]
+    ],
+    [
+     [
+      [
+       ""
+      ]
+     ],
+     [
+      ""
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       "a#b",
+       "3#x",
+       "",
+       "#"
+      ]
+     ],
+     [
+      "a#b",
+      "3#x",
+      "",
+      "#"
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "valid-palindrome",
@@ -1123,7 +1520,130 @@
   "title": "Min Stack",
   "difficulty": "M",
   "topic": "Stack",
-  "judge": null
+  "judge": {
+   "fn": "MinStack",
+   "mode": "design",
+   "m": "constructor()|push(val)|pop()|top()|getMin()",
+   "p": "operations,arguments",
+   "desc": "Design a stack that supports <code>push</code>, <code>pop</code>, <code>top</code> and <code>getMin</code> (the smallest element in the stack), each in O(1) time.",
+   "tests": [
+    [
+     [
+      [
+       "MinStack",
+       "push",
+       "push",
+       "push",
+       "getMin",
+       "pop",
+       "top",
+       "getMin"
+      ],
+      [
+       [],
+       [
+        -2
+       ],
+       [
+        0
+       ],
+       [
+        -3
+       ],
+       [],
+       [],
+       [],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      -3,
+      null,
+      0,
+      -2
+     ]
+    ],
+    [
+     [
+      [
+       "MinStack",
+       "push",
+       "push",
+       "getMin",
+       "pop",
+       "getMin"
+      ],
+      [
+       [],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [],
+       [],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      1,
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       "MinStack",
+       "push",
+       "push",
+       "push",
+       "getMin",
+       "pop",
+       "getMin",
+       "pop",
+       "getMin"
+      ],
+      [
+       [],
+       [
+        5
+       ],
+       [
+        3
+       ],
+       [
+        7
+       ],
+       [],
+       [],
+       [],
+       [],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      3,
+      null,
+      3,
+      null,
+      5
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "evaluate-reverse-polish-notation",
@@ -1756,7 +2276,60 @@
   "title": "Reverse Linked List",
   "difficulty": "E",
   "topic": "Linked List",
-  "judge": null
+  "judge": {
+   "fn": "reverseList",
+   "p": "head:list",
+   "ret": "list",
+   "desc": "Reverse the singly linked list starting at <code>head</code> and return the new head.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     ],
+     [
+      5,
+      4,
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     [
+      7
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "merge-two-sorted-lists",
@@ -1764,7 +2337,72 @@
   "title": "Merge Two Sorted Lists",
   "difficulty": "E",
   "topic": "Linked List",
-  "judge": null
+  "judge": {
+   "fn": "mergeTwoLists",
+   "p": "list1:list,list2:list",
+   "ret": "list",
+   "desc": "Merge two sorted linked lists into one sorted list made by splicing their nodes together, and return its head.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       4
+      ],
+      [
+       1,
+       3,
+       4
+      ]
+     ],
+     [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4
+     ]
+    ],
+    [
+     [
+      [],
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [],
+      [
+       0
+      ]
+     ],
+     [
+      0
+     ]
+    ],
+    [
+     [
+      [
+       5
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      5
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "linked-list-cycle",
@@ -1772,7 +2410,73 @@
   "title": "Linked List Cycle",
   "difficulty": "E",
   "topic": "Linked List",
-  "judge": null
+  "judge": {
+   "fn": "hasCycle",
+   "p": "head:cycle",
+   "desc": "Return <code>true</code> if the linked list starting at <code>head</code> has a cycle. In the tests, <code>pos</code> is the index the tail links back to (<code>-1</code> for no cycle); your function only receives <code>head</code>. Aim for O(1) extra memory.",
+   "tests": [
+    [
+     [
+      [
+       [
+        3,
+        2,
+        0,
+        -4
+       ],
+       1
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2
+       ],
+       0
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1
+       ],
+       -1
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [],
+       -1
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       -1
+      ]
+     ],
+     false
+    ]
+   ]
+  }
  },
  {
   "slug": "reorder-list",
@@ -1780,7 +2484,70 @@
   "title": "Reorder List",
   "difficulty": "M",
   "topic": "Linked List",
-  "judge": null
+  "judge": {
+   "fn": "reorderList",
+   "p": "head:list",
+   "inplace": 1,
+   "desc": "Reorder the list <code>L0 → L1 → … → Ln</code> into <code>L0 → Ln → L1 → Ln-1 → …</code> by changing the links between nodes, not their values. Return nothing.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     [
+      1,
+      4,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     ],
+     [
+      1,
+      5,
+      2,
+      4,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "remove-nth-node-from-end-of-list",
@@ -1788,7 +2555,65 @@
   "title": "Remove Nth Node From End of List",
   "difficulty": "M",
   "topic": "Linked List",
-  "judge": null
+  "judge": {
+   "fn": "removeNthFromEnd",
+   "p": "head:list,n",
+   "ret": "list",
+   "desc": "Remove the <code>n</code>-th node from the end of the list and return its head. Try to do it in one pass.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     [
+      1,
+      2,
+      3,
+      5
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ],
+      1
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      2
+     ],
+     [
+      2
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "lru-cache",
@@ -1796,7 +2621,175 @@
   "title": "LRU Cache",
   "difficulty": "M",
   "topic": "Linked List",
-  "judge": null
+  "judge": {
+   "fn": "LRUCache",
+   "mode": "design",
+   "m": "constructor(capacity)|get(key)|put(key,value)",
+   "p": "operations,arguments",
+   "desc": "Design a cache with a fixed <code>capacity</code>. <code>get(key)</code> returns the value or <code>-1</code>. <code>put(key, value)</code> inserts or updates; when the cache is over capacity it evicts the least recently used key. Both run in O(1) on average.",
+   "tests": [
+    [
+     [
+      [
+       "LRUCache",
+       "put",
+       "put",
+       "get",
+       "put",
+       "get",
+       "put",
+       "get",
+       "get",
+       "get"
+      ],
+      [
+       [
+        2
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        2
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        1
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      1,
+      null,
+      -1,
+      null,
+      -1,
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      [
+       "LRUCache",
+       "put",
+       "get",
+       "put",
+       "get",
+       "get"
+      ],
+      [
+       [
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      1,
+      null,
+      -1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       "LRUCache",
+       "put",
+       "put",
+       "put",
+       "get",
+       "put",
+       "get",
+       "get"
+      ],
+      [
+       [
+        2
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        1,
+        10
+       ],
+       [
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        2
+       ],
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      10,
+      null,
+      -1,
+      10
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "merge-k-sorted-lists",
@@ -1804,7 +2797,75 @@
   "title": "Merge k Sorted Lists",
   "difficulty": "H",
   "topic": "Linked List",
-  "judge": null
+  "judge": {
+   "fn": "mergeKLists",
+   "p": "lists:lists",
+   "ret": "list",
+   "desc": "Merge <code>k</code> sorted linked lists into one sorted list and return its head.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        4,
+        5
+       ],
+       [
+        1,
+        3,
+        4
+       ],
+       [
+        2,
+        6
+       ]
+      ]
+     ],
+     [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       []
+      ]
+     ],
+     []
+    ],
+    [
+     [
+      [
+       [
+        2
+       ],
+       [],
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "invert-binary-tree",
@@ -1812,7 +2873,69 @@
   "title": "Invert Binary Tree",
   "difficulty": "E",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "invertTree",
+   "p": "root:tree",
+   "ret": "tree",
+   "desc": "Mirror the binary tree (swap every left and right child) and return its root. Trees are written in level order, with <code>null</code> for a missing child.",
+   "tests": [
+    [
+     [
+      [
+       4,
+       2,
+       7,
+       1,
+       3,
+       6,
+       9
+      ]
+     ],
+     [
+      4,
+      7,
+      2,
+      9,
+      6,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       1,
+       3
+      ]
+     ],
+     [
+      2,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      1,
+      null,
+      2
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "maximum-depth-of-binary-tree",
@@ -1820,7 +2943,56 @@
   "title": "Maximum Depth of Binary Tree",
   "difficulty": "E",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "maxDepth",
+   "p": "root:tree",
+   "desc": "Return the number of nodes on the longest path from the root down to a leaf.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       9,
+       20,
+       null,
+       null,
+       15,
+       7
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       null,
+       2
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       null,
+       3,
+       null,
+       4
+      ]
+     ],
+     4
+    ]
+   ]
+  }
  },
  {
   "slug": "same-tree",
@@ -1828,7 +3000,64 @@
   "title": "Same Tree",
   "difficulty": "E",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "isSameTree",
+   "p": "p:tree,q:tree",
+   "desc": "Return <code>true</code> if the two binary trees have the same shape and the same values in every node.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       null,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       1
+      ],
+      [
+       1,
+       1,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [],
+      []
+     ],
+     true
+    ]
+   ]
+  }
  },
  {
   "slug": "subtree-of-another-tree",
@@ -1836,7 +3065,78 @@
   "title": "Subtree of Another Tree",
   "difficulty": "E",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "isSubtree",
+   "p": "root:tree,subRoot:tree",
+   "desc": "Return <code>true</code> if <code>root</code> contains a node whose whole subtree is identical to <code>subRoot</code>.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2
+      ],
+      [
+       4,
+       1,
+       2
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2,
+       null,
+       null,
+       null,
+       null,
+       0
+      ],
+      [
+       4,
+       1,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       1
+      ],
+      [
+       1
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     false
+    ]
+   ]
+  }
  },
  {
   "slug": "lowest-common-ancestor-of-a-binary-search-tree",
@@ -1844,7 +3144,85 @@
   "title": "Lowest Common Ancestor of a BST",
   "difficulty": "M",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "lowestCommonAncestor",
+   "p": "root:tree,p:node,q:node",
+   "ret": "val",
+   "desc": "In a binary search tree, return the lowest node that has both <code>p</code> and <code>q</code> as descendants (a node counts as its own descendant). <code>p</code> and <code>q</code> are nodes in the tree; the tests show their values.",
+   "tests": [
+    [
+     [
+      [
+       6,
+       2,
+       8,
+       0,
+       4,
+       7,
+       9,
+       null,
+       null,
+       3,
+       5
+      ],
+      2,
+      8
+     ],
+     6
+    ],
+    [
+     [
+      [
+       6,
+       2,
+       8,
+       0,
+       4,
+       7,
+       9,
+       null,
+       null,
+       3,
+       5
+      ],
+      2,
+      4
+     ],
+     2
+    ],
+    [
+     [
+      [
+       2,
+       1
+      ],
+      2,
+      1
+     ],
+     2
+    ],
+    [
+     [
+      [
+       6,
+       2,
+       8,
+       0,
+       4,
+       7,
+       9,
+       null,
+       null,
+       3,
+       5
+      ],
+      3,
+      5
+     ],
+     4
+    ]
+   ]
+  }
  },
  {
   "slug": "binary-tree-level-order-traversal",
@@ -1852,7 +3230,83 @@
   "title": "Binary Tree Level Order Traversal",
   "difficulty": "M",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "levelOrder",
+   "p": "root:tree",
+   "desc": "Return the values of the tree level by level, left to right, as a list of lists.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       9,
+       20,
+       null,
+       null,
+       15,
+       7
+      ]
+     ],
+     [
+      [
+       3
+      ],
+      [
+       9,
+       20
+      ],
+      [
+       15,
+       7
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       null,
+       null,
+       5
+      ]
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       5
+      ]
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "validate-binary-search-tree",
@@ -1860,7 +3314,69 @@
   "title": "Validate Binary Search Tree",
   "difficulty": "M",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "isValidBST",
+   "p": "root:tree",
+   "desc": "Return <code>true</code> if the tree is a valid binary search tree: every left subtree holds only smaller values, every right subtree only larger values, at every node.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       1,
+       3
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       5,
+       1,
+       4,
+       null,
+       null,
+       3,
+       6
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       5,
+       4,
+       6,
+       null,
+       null,
+       3,
+       7
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     true
+    ]
+   ]
+  }
  },
  {
   "slug": "kth-smallest-element-in-a-bst",
@@ -1868,7 +3384,67 @@
   "title": "Kth Smallest Element in a BST",
   "difficulty": "M",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "kthSmallest",
+   "p": "root:tree,k",
+   "desc": "Return the <code>k</code>-th smallest value (1-indexed) in the binary search tree.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       1,
+       4,
+       null,
+       2
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       3,
+       6,
+       2,
+       4,
+       null,
+       null,
+       1
+      ],
+      3
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       3,
+       6,
+       2,
+       4,
+       null,
+       null,
+       1
+      ],
+      6
+     ],
+     6
+    ]
+   ]
+  }
  },
  {
   "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
@@ -1876,7 +3452,91 @@
   "title": "Construct Binary Tree from Preorder and Inorder",
   "difficulty": "M",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "buildTree",
+   "p": "preorder,inorder",
+   "ret": "tree",
+   "desc": "Given the preorder and inorder traversals of a binary tree with distinct values, rebuild the tree and return its root.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       9,
+       20,
+       15,
+       7
+      ],
+      [
+       9,
+       3,
+       15,
+       20,
+       7
+      ]
+     ],
+     [
+      3,
+      9,
+      20,
+      null,
+      null,
+      15,
+      7
+     ]
+    ],
+    [
+     [
+      [
+       -1
+      ],
+      [
+       -1
+      ]
+     ],
+     [
+      -1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      1,
+      null,
+      2,
+      null,
+      3
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "binary-tree-maximum-path-sum",
@@ -1884,7 +3544,74 @@
   "title": "Binary Tree Maximum Path Sum",
   "difficulty": "H",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "maxPathSum",
+   "p": "root:tree",
+   "desc": "A path is any sequence of connected nodes, each used at most once; it need not pass through the root. Return the largest sum of values along any non-empty path.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       -10,
+       9,
+       20,
+       null,
+       null,
+       15,
+       7
+      ]
+     ],
+     42
+    ],
+    [
+     [
+      [
+       -3
+      ]
+     ],
+     -3
+    ],
+    [
+     [
+      [
+       2,
+       -1
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       5,
+       4,
+       8,
+       11,
+       null,
+       13,
+       4,
+       7,
+       2,
+       null,
+       null,
+       null,
+       1
+      ]
+     ],
+     48
+    ]
+   ]
+  }
  },
  {
   "slug": "serialize-and-deserialize-binary-tree",
@@ -1892,7 +3619,86 @@
   "title": "Serialize and Deserialize Binary Tree",
   "difficulty": "H",
   "topic": "Trees",
-  "judge": null
+  "judge": {
+   "fn": "Codec",
+   "mode": "codec",
+   "m": "serialize(root)|deserialize(data)",
+   "p": "root:tree",
+   "ret": "tree",
+   "desc": "Design <code>serialize</code>, which turns a binary tree into a string, and <code>deserialize</code>, which rebuilds the same tree from that string. Any string format works.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       null,
+       null,
+       4,
+       5
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      null,
+      null,
+      4,
+      5
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       -1,
+       0,
+       1
+      ]
+     ],
+     [
+      -1,
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       null,
+       2,
+       null,
+       3
+      ]
+     ],
+     [
+      1,
+      null,
+      2,
+      null,
+      3
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "implement-trie-prefix-tree",
@@ -1900,7 +3706,91 @@
   "title": "Implement Trie (Prefix Tree)",
   "difficulty": "M",
   "topic": "Tries",
-  "judge": null
+  "judge": {
+   "fn": "Trie",
+   "mode": "design",
+   "m": "constructor()|insert(word)|search(word)|startsWith(prefix)",
+   "p": "operations,arguments",
+   "desc": "Design a trie: <code>insert(word)</code> adds a word, <code>search(word)</code> says whether that exact word was added, and <code>startsWith(prefix)</code> says whether any added word starts with <code>prefix</code>.",
+   "tests": [
+    [
+     [
+      [
+       "Trie",
+       "insert",
+       "search",
+       "search",
+       "startsWith",
+       "insert",
+       "search"
+      ],
+      [
+       [],
+       [
+        "apple"
+       ],
+       [
+        "apple"
+       ],
+       [
+        "app"
+       ],
+       [
+        "app"
+       ],
+       [
+        "app"
+       ],
+       [
+        "app"
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      true,
+      false,
+      true,
+      null,
+      true
+     ]
+    ],
+    [
+     [
+      [
+       "Trie",
+       "startsWith",
+       "insert",
+       "search",
+       "startsWith"
+      ],
+      [
+       [],
+       [
+        "a"
+       ],
+       [
+        "ab"
+       ],
+       [
+        "a"
+       ],
+       [
+        "a"
+       ]
+      ]
+     ],
+     [
+      null,
+      false,
+      null,
+      false,
+      true
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "design-add-and-search-words-data-structure",
@@ -1908,7 +3798,96 @@
   "title": "Design Add and Search Words",
   "difficulty": "M",
   "topic": "Tries",
-  "judge": null
+  "judge": {
+   "fn": "WordDictionary",
+   "mode": "design",
+   "m": "constructor()|addWord(word)|search(word)",
+   "p": "operations,arguments",
+   "desc": "Design a word store with <code>addWord(word)</code> and <code>search(word)</code>, where <code>\".\"</code> in the search pattern matches any one letter.",
+   "tests": [
+    [
+     [
+      [
+       "WordDictionary",
+       "addWord",
+       "addWord",
+       "addWord",
+       "search",
+       "search",
+       "search",
+       "search"
+      ],
+      [
+       [],
+       [
+        "bad"
+       ],
+       [
+        "dad"
+       ],
+       [
+        "mad"
+       ],
+       [
+        "pad"
+       ],
+       [
+        "bad"
+       ],
+       [
+        ".ad"
+       ],
+       [
+        "b.."
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      false,
+      true,
+      true,
+      true
+     ]
+    ],
+    [
+     [
+      [
+       "WordDictionary",
+       "addWord",
+       "search",
+       "search",
+       "search"
+      ],
+      [
+       [],
+       [
+        "a"
+       ],
+       [
+        "."
+       ],
+       [
+        "a."
+       ],
+       [
+        ".."
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      true,
+      false,
+      false
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "word-search-ii",
@@ -1916,7 +3895,101 @@
   "title": "Word Search II",
   "difficulty": "H",
   "topic": "Tries",
-  "judge": null
+  "judge": {
+   "fn": "findWords",
+   "p": "board,words",
+   "any": 1,
+   "desc": "Return every word from <code>words</code> that can be traced on <code>board</code> through horizontally or vertically adjacent cells, using each cell at most once per word. Any order.",
+   "tests": [
+    [
+     [
+      [
+       [
+        "o",
+        "a",
+        "a",
+        "n"
+       ],
+       [
+        "e",
+        "t",
+        "a",
+        "e"
+       ],
+       [
+        "i",
+        "h",
+        "k",
+        "r"
+       ],
+       [
+        "i",
+        "f",
+        "l",
+        "v"
+       ]
+      ],
+      [
+       "oath",
+       "pea",
+       "eat",
+       "rain"
+      ]
+     ],
+     [
+      "eat",
+      "oath"
+     ]
+    ],
+    [
+     [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "c",
+        "d"
+       ]
+      ],
+      [
+       "abcb"
+      ]
+     ],
+     []
+    ],
+    [
+     [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "c",
+        "d"
+       ]
+      ],
+      [
+       "ab",
+       "bd",
+       "ac",
+       "ca",
+       "abdc",
+       "x"
+      ]
+     ],
+     [
+      "ab",
+      "bd",
+      "ac",
+      "ca",
+      "abdc"
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "kth-largest-element-in-a-stream",
@@ -1924,7 +3997,92 @@
   "title": "Kth Largest Element in a Stream",
   "difficulty": "E",
   "topic": "Heap",
-  "judge": null
+  "judge": {
+   "fn": "KthLargest",
+   "mode": "design",
+   "m": "constructor(k,nums)|add(val)",
+   "p": "operations,arguments",
+   "desc": "Design a class that is created with <code>k</code> and starting numbers <code>nums</code>; each <code>add(val)</code> adds a number and returns the <code>k</code>-th largest number seen so far.",
+   "tests": [
+    [
+     [
+      [
+       "KthLargest",
+       "add",
+       "add",
+       "add",
+       "add",
+       "add"
+      ],
+      [
+       [
+        3,
+        [
+         4,
+         5,
+         8,
+         2
+        ]
+       ],
+       [
+        3
+       ],
+       [
+        5
+       ],
+       [
+        10
+       ],
+       [
+        9
+       ],
+       [
+        4
+       ]
+      ]
+     ],
+     [
+      null,
+      4,
+      5,
+      5,
+      8,
+      8
+     ]
+    ],
+    [
+     [
+      [
+       "KthLargest",
+       "add",
+       "add",
+       "add"
+      ],
+      [
+       [
+        1,
+        []
+       ],
+       [
+        -3
+       ],
+       [
+        -2
+       ],
+       [
+        -4
+       ]
+      ]
+     ],
+     [
+      null,
+      -3,
+      -2,
+      -2
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "last-stone-weight",
@@ -1932,7 +4090,53 @@
   "title": "Last Stone Weight",
   "difficulty": "E",
   "topic": "Heap",
-  "judge": null
+  "judge": {
+   "fn": "lastStoneWeight",
+   "p": "stones",
+   "desc": "Each turn, smash the two heaviest stones. Equal stones both disappear; otherwise the lighter one disappears and the heavier loses that much weight. Return the weight of the last stone, or <code>0</code> if none is left.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       7,
+       4,
+       1,
+       8,
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       2,
+       2
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       3,
+       7,
+       2
+      ]
+     ],
+     2
+    ]
+   ]
+  }
  },
  {
   "slug": "task-scheduler",
@@ -1940,7 +4144,69 @@
   "title": "Task Scheduler",
   "difficulty": "M",
   "topic": "Heap",
-  "judge": null
+  "judge": {
+   "fn": "leastInterval",
+   "p": "tasks,n",
+   "desc": "Each task takes one time unit, and two runs of the same task must be at least <code>n</code> units apart (idle units are allowed). Return the fewest units needed to run every task in <code>tasks</code>.",
+   "tests": [
+    [
+     [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      2
+     ],
+     8
+    ],
+    [
+     [
+      [
+       "A",
+       "C",
+       "A",
+       "B",
+       "D",
+       "B"
+      ],
+      1
+     ],
+     6
+    ],
+    [
+     [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      3
+     ],
+     10
+    ],
+    [
+     [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      0
+     ],
+     6
+    ]
+   ]
+  }
  },
  {
   "slug": "find-median-from-data-stream",
@@ -1948,7 +4214,86 @@
   "title": "Find Median from Data Stream",
   "difficulty": "H",
   "topic": "Heap",
-  "judge": null
+  "judge": {
+   "fn": "MedianFinder",
+   "mode": "design",
+   "m": "constructor()|addNum(num)|findMedian()",
+   "p": "operations,arguments",
+   "desc": "Design a class with <code>addNum(num)</code>, which adds a number, and <code>findMedian()</code>, which returns the median of all numbers added so far (the mean of the two middle ones when the count is even).",
+   "tests": [
+    [
+     [
+      [
+       "MedianFinder",
+       "addNum",
+       "addNum",
+       "findMedian",
+       "addNum",
+       "findMedian"
+      ],
+      [
+       [],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [],
+       [
+        3
+       ],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      1.5,
+      null,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       "MedianFinder",
+       "addNum",
+       "findMedian",
+       "addNum",
+       "findMedian",
+       "addNum",
+       "findMedian"
+      ],
+      [
+       [],
+       [
+        5
+       ],
+       [],
+       [
+        -1
+       ],
+       [],
+       [
+        10
+       ],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      5,
+      null,
+      2,
+      null,
+      5
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "subsets",
@@ -2284,7 +4629,55 @@
   "title": "N-Queens",
   "difficulty": "H",
   "topic": "Backtracking",
-  "judge": null
+  "judge": {
+   "fn": "solveNQueens",
+   "p": "n",
+   "any": 1,
+   "desc": "Return every way to place <code>n</code> queens on an <code>n × n</code> board so that no two attack each other. Each board is a list of rows using <code>\"Q\"</code> and <code>\".\"</code>. Boards in any order.",
+   "tests": [
+    [
+     [
+      4
+     ],
+     [
+      [
+       ".Q..",
+       "...Q",
+       "Q...",
+       "..Q."
+      ],
+      [
+       "..Q.",
+       "Q...",
+       "...Q",
+       ".Q.."
+      ]
+     ]
+    ],
+    [
+     [
+      1
+     ],
+     [
+      [
+       "Q"
+      ]
+     ]
+    ],
+    [
+     [
+      3
+     ],
+     []
+    ],
+    [
+     [
+      2
+     ],
+     []
+    ]
+   ]
+  }
  },
  {
   "slug": "number-of-islands",
@@ -2418,7 +4811,90 @@
   "title": "Clone Graph",
   "difficulty": "M",
   "topic": "Graphs",
-  "judge": null
+  "judge": {
+   "fn": "cloneGraph",
+   "p": "node:graph",
+   "ret": "graph",
+   "desc": "Return a deep copy of a connected undirected graph, given its node with value 1. Each node has <code>val</code> and <code>neighbors</code>. In the tests a graph is an adjacency list: entry <code>i</code> lists the neighbours of node <code>i + 1</code>.",
+   "tests": [
+    [
+     [
+      [
+       [
+        2,
+        4
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     [
+      [
+       2,
+       4
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       []
+      ]
+     ],
+     [
+      []
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       [
+        2
+       ],
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       2
+      ],
+      [
+       1
+      ]
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "rotting-oranges",
@@ -2505,7 +4981,132 @@
   "title": "Pacific Atlantic Water Flow",
   "difficulty": "M",
   "topic": "Graphs",
-  "judge": null
+  "judge": {
+   "fn": "pacificAtlantic",
+   "p": "heights",
+   "any": 1,
+   "desc": "Water flows from a cell to a neighbour (4 directions) with equal or lower height. The Pacific touches the top and left edges, the Atlantic the bottom and right. Return every <code>[row, col]</code> whose water can reach both oceans, in any order.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        2,
+        2,
+        3,
+        5
+       ],
+       [
+        3,
+        2,
+        3,
+        4,
+        4
+       ],
+       [
+        2,
+        4,
+        5,
+        3,
+        1
+       ],
+       [
+        6,
+        7,
+        1,
+        4,
+        5
+       ],
+       [
+        5,
+        1,
+        1,
+        2,
+        4
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "course-schedule",
@@ -2586,7 +5187,88 @@
   "title": "Graph Valid Tree",
   "difficulty": "M",
   "topic": "Graphs",
-  "judge": null
+  "judge": {
+   "fn": "validTree",
+   "p": "n,edges",
+   "desc": "Nodes are labelled <code>0</code> to <code>n - 1</code>. Return <code>true</code> if the undirected <code>edges</code> form a valid tree: everything connected and no cycles.",
+   "tests": [
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      1,
+      []
+     ],
+     true
+    ],
+    [
+     [
+      4,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     false
+    ]
+   ]
+  }
  },
  {
   "slug": "number-of-connected-components-in-an-undirected-graph",
@@ -2594,7 +5276,84 @@
   "title": "Number of Connected Components",
   "difficulty": "M",
   "topic": "Graphs",
-  "judge": null
+  "judge": {
+   "fn": "countComponents",
+   "p": "n,edges",
+   "desc": "Nodes are labelled <code>0</code> to <code>n - 1</code>. Return how many connected components the undirected <code>edges</code> form.",
+   "tests": [
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      3,
+      []
+     ],
+     3
+    ],
+    [
+     [
+      4,
+      [
+       [
+        2,
+        3
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     2
+    ]
+   ]
+  }
  },
  {
   "slug": "word-ladder",
@@ -2602,7 +5361,65 @@
   "title": "Word Ladder",
   "difficulty": "H",
   "topic": "Graphs",
-  "judge": null
+  "judge": {
+   "fn": "ladderLength",
+   "p": "beginWord,endWord,wordList",
+   "desc": "Change <code>beginWord</code> into <code>endWord</code> one letter at a time; every word after the first must be in <code>wordList</code>. Return the number of words in the shortest such sequence, or <code>0</code> if none exists.",
+   "tests": [
+    [
+     [
+      "hit",
+      "cog",
+      [
+       "hot",
+       "dot",
+       "dog",
+       "lot",
+       "log",
+       "cog"
+      ]
+     ],
+     5
+    ],
+    [
+     [
+      "hit",
+      "cog",
+      [
+       "hot",
+       "dot",
+       "dog",
+       "lot",
+       "log"
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      "a",
+      "c",
+      [
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      "hot",
+      "dog",
+      [
+       "hot",
+       "dog"
+      ]
+     ],
+     0
+    ]
+   ]
+  }
  },
  {
   "slug": "climbing-stairs",
@@ -2769,7 +5586,44 @@
   "title": "Longest Palindromic Substring",
   "difficulty": "M",
   "topic": "1-D DP",
-  "judge": null
+  "judge": {
+   "fn": "longestPalindrome",
+   "p": "s",
+   "check": "palindrome",
+   "desc": "Return the longest substring of <code>s</code> that reads the same forwards and backwards. If several have the longest length, return any of them.",
+   "tests": [
+    [
+     [
+      "babad"
+     ],
+     "bab"
+    ],
+    [
+     [
+      "cbbd"
+     ],
+     "bb"
+    ],
+    [
+     [
+      "a"
+     ],
+     "a"
+    ],
+    [
+     [
+      "ac"
+     ],
+     "a"
+    ],
+    [
+     [
+      "forgeeksskeegfor"
+     ],
+     "geeksskeeg"
+    ]
+   ]
+  }
  },
  {
   "slug": "palindromic-substrings",
@@ -3692,7 +6546,81 @@
   "title": "Meeting Rooms II",
   "difficulty": "M",
   "topic": "Intervals",
-  "judge": null
+  "judge": {
+   "fn": "minMeetingRooms",
+   "p": "intervals",
+   "desc": "Given meeting times <code>[start, end]</code>, return the fewest rooms needed so no two meetings in one room overlap. A meeting ending at <code>t</code> frees its room for one starting at <code>t</code>.",
+   "tests": [
+    [
+     [
+      [
+       [
+        0,
+        30
+       ],
+       [
+        5,
+        10
+       ],
+       [
+        15,
+        20
+       ]
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       [
+        7,
+        10
+       ],
+       [
+        2,
+        4
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        5,
+        10
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       [
+        1,
+        10
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        3,
+        8
+       ]
+      ]
+     ],
+     3
+    ]
+   ]
+  }
  },
  {
   "slug": "rotate-image",
@@ -3700,7 +6628,122 @@
   "title": "Rotate Image",
   "difficulty": "M",
   "topic": "Math & Geometry",
-  "judge": null
+  "judge": {
+   "fn": "rotate",
+   "p": "matrix",
+   "inplace": 1,
+   "desc": "Rotate the <code>n × n</code> <code>matrix</code> 90 degrees clockwise in place, without making another matrix. Return nothing.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     [
+      [
+       7,
+       4,
+       1
+      ],
+      [
+       8,
+       5,
+       2
+      ],
+      [
+       9,
+       6,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        5,
+        1,
+        9,
+        11
+       ],
+       [
+        2,
+        4,
+        8,
+        10
+       ],
+       [
+        13,
+        3,
+        6,
+        7
+       ],
+       [
+        15,
+        14,
+        12,
+        16
+       ]
+      ]
+     ],
+     [
+      [
+       15,
+       13,
+       2,
+       5
+      ],
+      [
+       14,
+       3,
+       4,
+       1
+      ],
+      [
+       12,
+       6,
+       8,
+       9
+      ],
+      [
+       16,
+       7,
+       10,
+       11
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "spiral-matrix",
@@ -3804,7 +6847,110 @@
   "title": "Set Matrix Zeroes",
   "difficulty": "M",
   "topic": "Math & Geometry",
-  "judge": null
+  "judge": {
+   "fn": "setZeroes",
+   "p": "matrix",
+   "inplace": 1,
+   "desc": "Wherever <code>matrix</code> has a <code>0</code>, set that whole row and column to <code>0</code>, in place. Return nothing. Try for O(1) extra memory.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        0,
+        1,
+        2,
+        0
+       ],
+       [
+        3,
+        4,
+        5,
+        2
+       ],
+       [
+        1,
+        3,
+        1,
+        5
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       4,
+       5,
+       0
+      ],
+      [
+       0,
+       3,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ]
+   ]
+  }
  },
  {
   "slug": "number-of-1-bits",

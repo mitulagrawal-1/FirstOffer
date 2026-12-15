@@ -150,7 +150,9 @@ def run1(ns, s, args):
             raise TypeError(f'{enc} must return a string')
         return out(s['ret'], getattr(ns[fn](), dec)(text), ctx)
     r = getattr(ns['Solution'](), fn)(*built)
-    return out(s['ret'], built[0] if s['inplace'] else r, ctx)
+    if s['inplace']:  # judge the changed first argument
+        return out(s['types'][0], built[0], ctx)
+    return out(s['ret'], r, ctx)
 
 
 def _judge():

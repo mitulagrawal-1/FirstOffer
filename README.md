@@ -37,13 +37,13 @@ Create a repo and push this whole folder.
 - Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
 
 ## DSA prep
-`frontend/dsa.html` (linked as **DSA prep** in the header) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
+`frontend/dsa.html` (linked as **DSA prep** in the header) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for all of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
 
 **Where things are stored (Postgres):**
 - `problems`: the questions, one row per LeetCode slug: `title`, `difficulty` (E/M/H), `topic`, `ord` (list order), and `judge` (JSONB, null when the problem only links to LeetCode). `GET /api/problems` returns the whole table; the page loads it on open.
 - `dsa`: each student's progress per problem (status, notes, saved code) via `GET/PUT /api/dsa`.
 
-**Adding or editing questions:** edit rows in `problems` directly (e.g. in your database's table editor), or add them to `backend/problems.json`. On every start the server inserts any slug from `problems.json` that is missing from the table and never overwrites existing rows, so database edits are kept. To remove a question for good, delete it from both the table and `problems.json`.
+**Adding or editing questions:** edit rows in `problems` directly (e.g. in your database's table editor), or add them to `backend/problems.json`. On every start the server inserts any slug from `problems.json` that is missing from the table, and fills in `judge` for rows where it is empty. It never overwrites existing values, so database edits are kept. To remove a question for good, delete it from both the table and `problems.json`.
 
 `judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
 

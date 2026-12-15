@@ -85,7 +85,7 @@ function run1(C, s, args) {
     return out(s.ret, new C()[dec](str), ctx);
   }
   const r = C(...built);
-  return out(s.ret, s.inplace ? built[0] : r, ctx);
+  return s.inplace ? out(s.types[0], built[0], ctx) : out(s.ret, r, ctx); // in place: judge the changed first argument
 }
 
 function runAll({ code, tests, spec }) {
