@@ -74,9 +74,10 @@ body.drag{user-select:none}body.drag iframe,body.drag #cm{pointer-events:none}
 .io{font-size:12px;line-height:16px;color:var(--tx3);margin-top:12px}.io pre{margin:4px 0 0;padding:8px 12px;background:var(--s1);border:1px solid var(--line);border-radius:6px;color:var(--tx);white-space:pre-wrap;word-break:break-all;font-size:13px;line-height:20px}
 .io pre.err{color:var(--bad)}
 .sk{font-size:12px;color:var(--tx3);display:flex;gap:12px;margin-right:8px}
+@media(max-width:359px){td:nth-child(4),th:nth-child(4){display:none}}
 @media(max-width:899px){
  .wrap{padding:24px 16px}.topics{grid-template-columns:1fr 1fr;gap:0 16px}.tally{flex-direction:column;align-items:stretch;gap:8px}#sum{text-align:left;min-width:0}
- td:nth-child(3),.keys,.sk,.ph .k{display:none}
+ td:nth-child(3),th:nth-child(3),.keys,.sk,.ph .k{display:none}
  #ide{grid-template-columns:1fr;height:auto}#ide>section{min-height:0}.gut{display:none}
  .dsc{padding:16px}#work{grid-template-rows:48px 60vh 0 auto}#work.nj{grid-template-rows:48px 60vh}}
 </style></head><body class=shell>
