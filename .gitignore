@@ -1,5 +1,6 @@
 node_modules
 .env
+.vercel
 *.db
 *.db-*
 .claude/

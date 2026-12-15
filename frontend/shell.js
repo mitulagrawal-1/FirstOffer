@@ -24,7 +24,7 @@ const Shell = (() => {
     document.body.insertAdjacentHTML('afterbegin', `<nav id=side aria-label=Main>
       <a class=wm href="dsa.html#/">ResumeForge</a>
       <button class="b g i" id=mnu aria-label=Menu aria-expanded=false>${ic('menu')}</button>
-      ${nav('dsa.html#/', 'problems', 'list', 'Problems')}${nav('dsa.html#/revise', 'revise', 'mark', 'Revise')}${nav('/', 'resume', 'file', 'Resume')}
+      ${nav('dsa.html#/', 'problems', 'list', 'Problems')}${nav('dsa.html#/revise', 'revise', 'mark', 'Revise')}${nav('./', 'resume', 'file', 'Resume')}
       <span class=side-sp></span>
       <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
       <button class=nv id=theme>${ic('moon')}Theme</button>
@@ -44,9 +44,10 @@ const Shell = (() => {
     const go = h => () => { location.href = h };
     const base = [
       { label: 'Problems', hint: 'Page', run: go('dsa.html#/') }, { label: 'Revise', hint: 'Page', run: go('dsa.html#/revise') },
-      { label: 'Resume', hint: 'Page', run: go('/') }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+      { label: 'Resume', hint: 'Page', run: go('./') }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
-    const probs = typeof SHEET != 'undefined' ? SHEET.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) })) : [];
+    const list = typeof SHEET != 'undefined' && SHEET.length ? SHEET : loaded || [];
+    const probs = list.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) }));
     return [...extra(), ...base, ...probs];
   }
   function draw() {
@@ -60,6 +61,7 @@ const Shell = (() => {
     const d = document.getElementById('pal'), q = document.getElementById('palq');
     if (d.open) return d.close();
     q.value = ''; sel = 0; draw(); d.showModal(); q.focus();
+    if (!loaded && typeof SHEET == 'undefined') problems().then(draw, () => { });
   }
   function pick(i) { const x = items[i]; if (!x) return; document.getElementById('pal').close(); x.run() }
   document.addEventListener('input', e => { if (e.target.id == 'palq') { sel = 0; draw() } });
@@ -76,7 +78,7 @@ const Shell = (() => {
 
   /* DSA progress, shared by the problems page and the resume's "Insert DSA stats" */
   async function dsa(token) {
-    const r = await fetch('/api/dsa', { headers: { Authorization: 'Bearer ' + token } });
+    const r = await fetch((window.API_URL || '') + '/api/dsa', { headers: { Authorization: 'Bearer ' + token } });
     if (!r.ok) throw Object.assign(new Error('Could not load progress'), { status: r.status });
     const P = {};
     for (const row of await r.json()) {
@@ -89,7 +91,15 @@ const Shell = (() => {
     }
     return P;
   }
+  /* the question list (public, no login), for pages that do not load it themselves */
+  let loaded = null;
+  async function problems() {
+    if (loaded) return loaded;
+    const r = await fetch((window.API_URL || '') + '/api/problems');
+    if (!r.ok) throw new Error('Could not load the problems');
+    return loaded = (await r.json()).map(q => ({ slug: q.slug, t: q.title, d: q.difficulty, topic: q.topic }));
+  }
   const count = n => { const e = document.getElementById('revn'); if (e) e.textContent = n || '' };
 
-  return { init, typing, dsa, count, mod, theme };
+  return { init, typing, dsa, problems, count, mod, theme };
 })();

@@ -1,0 +1,7131 @@
+[
+ {
+  "slug": "two-sum",
+  "ord": 0,
+  "title": "Two Sum",
+  "difficulty": "E",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "twoSum",
+   "p": "nums,target",
+   "any": 1,
+   "desc": "Given an integer array <code>nums</code> and an integer <code>target</code>, return the indices of the two numbers that add up to <code>target</code>. Exactly one valid pair exists, and you may not use the same element twice. Return the indices in any order.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       7,
+       11,
+       15
+      ],
+      9
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       3,
+       2,
+       4
+      ],
+      6
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       3,
+       3
+      ],
+      6
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       -3,
+       4,
+       3,
+       90
+      ],
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       4,
+       3,
+       0
+      ],
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       5,
+       75,
+       25
+      ],
+      100
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "contains-duplicate",
+  "ord": 1,
+  "title": "Contains Duplicate",
+  "difficulty": "E",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "containsDuplicate",
+   "p": "nums",
+   "desc": "Return <code>true</code> if any value appears at least twice in <code>nums</code>, and <code>false</code> if every element is distinct.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       1
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       1,
+       3,
+       3,
+       4,
+       3,
+       2,
+       4,
+       2
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       -1,
+       -1
+      ]
+     ],
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "valid-anagram",
+  "ord": 2,
+  "title": "Valid Anagram",
+  "difficulty": "E",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "isAnagram",
+   "p": "s,t",
+   "desc": "Return <code>true</code> if <code>t</code> is an anagram of <code>s</code>: it uses exactly the same letters, the same number of times, in any order.",
+   "tests": [
+    [
+     [
+      "anagram",
+      "nagaram"
+     ],
+     true
+    ],
+    [
+     [
+      "rat",
+      "car"
+     ],
+     false
+    ],
+    [
+     [
+      "a",
+      "ab"
+     ],
+     false
+    ],
+    [
+     [
+      "aacc",
+      "ccac"
+     ],
+     false
+    ],
+    [
+     [
+      "listen",
+      "silent"
+     ],
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "group-anagrams",
+  "ord": 3,
+  "title": "Group Anagrams",
+  "difficulty": "M",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "groupAnagrams",
+   "p": "strs",
+   "any": 2,
+   "desc": "Group the strings in <code>strs</code> that are anagrams of each other. Return the groups in any order.",
+   "tests": [
+    [
+     [
+      [
+       "eat",
+       "tea",
+       "tan",
+       "ate",
+       "nat",
+       "bat"
+      ]
+     ],
+     [
+      [
+       "bat"
+      ],
+      [
+       "nat",
+       "tan"
+      ],
+      [
+       "ate",
+       "eat",
+       "tea"
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       ""
+      ]
+     ],
+     [
+      [
+       ""
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       "a"
+      ]
+     ],
+     [
+      [
+       "a"
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       "ab",
+       "ba",
+       "abc",
+       "cab",
+       "x"
+      ]
+     ],
+     [
+      [
+       "ab",
+       "ba"
+      ],
+      [
+       "abc",
+       "cab"
+      ],
+      [
+       "x"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "top-k-frequent-elements",
+  "ord": 4,
+  "title": "Top K Frequent Elements",
+  "difficulty": "M",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "topKFrequent",
+   "p": "nums,k",
+   "any": 1,
+   "desc": "Return the <code>k</code> most frequent elements of <code>nums</code>, in any order. The answer is guaranteed to be unique.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       1,
+       1,
+       2,
+       2,
+       3
+      ],
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ],
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       4,
+       1,
+       -1,
+       2,
+       -1,
+       2,
+       3
+      ],
+      2
+     ],
+     [
+      -1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       6,
+       6,
+       6,
+       7
+      ],
+      1
+     ],
+     [
+      6
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "product-of-array-except-self",
+  "ord": 5,
+  "title": "Product of Array Except Self",
+  "difficulty": "M",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "productExceptSelf",
+   "p": "nums",
+   "desc": "Return an array <code>answer</code> where <code>answer[i]</code> is the product of every element of <code>nums</code> except <code>nums[i]</code>. Solve it in O(n) without using division.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     [
+      24,
+      12,
+      8,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       -1,
+       1,
+       0,
+       -3,
+       3
+      ]
+     ],
+     [
+      0,
+      0,
+      9,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       3
+      ]
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       0
+      ]
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "longest-consecutive-sequence",
+  "ord": 6,
+  "title": "Longest Consecutive Sequence",
+  "difficulty": "M",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "longestConsecutive",
+   "p": "nums",
+   "desc": "Given an unsorted array <code>nums</code>, return the length of the longest run of consecutive integers it contains. Aim for O(n).",
+   "tests": [
+    [
+     [
+      [
+       100,
+       4,
+       200,
+       1,
+       3,
+       2
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       0,
+       3,
+       7,
+       2,
+       5,
+       8,
+       4,
+       6,
+       0,
+       1
+      ]
+     ],
+     9
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       0,
+       1,
+       2
+      ]
+     ],
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "valid-sudoku",
+  "ord": 7,
+  "title": "Valid Sudoku",
+  "difficulty": "M",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "isValidSudoku",
+   "p": "board",
+   "desc": "Check whether a partly filled 9 × 9 Sudoku <code>board</code> is valid so far: no digit 1–9 may repeat in a row, a column, or one of the nine 3 × 3 boxes. Empty cells are <code>\".\"</code>. The board does not need to be solvable.",
+   "tests": [
+    [
+     [
+      [
+       [
+        "5",
+        "3",
+        ".",
+        ".",
+        "7",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        "6",
+        ".",
+        ".",
+        "1",
+        "9",
+        "5",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        "9",
+        "8",
+        ".",
+        ".",
+        ".",
+        ".",
+        "6",
+        "."
+       ],
+       [
+        "8",
+        ".",
+        ".",
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        "3"
+       ],
+       [
+        "4",
+        ".",
+        ".",
+        "8",
+        ".",
+        "3",
+        ".",
+        ".",
+        "1"
+       ],
+       [
+        "7",
+        ".",
+        ".",
+        ".",
+        "2",
+        ".",
+        ".",
+        ".",
+        "6"
+       ],
+       [
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        ".",
+        "2",
+        "8",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        "4",
+        "1",
+        "9",
+        ".",
+        ".",
+        "5"
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        "8",
+        ".",
+        ".",
+        "7",
+        "9"
+       ]
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        "8",
+        "3",
+        ".",
+        ".",
+        "7",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        "6",
+        ".",
+        ".",
+        "1",
+        "9",
+        "5",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        "9",
+        "8",
+        ".",
+        ".",
+        ".",
+        ".",
+        "6",
+        "."
+       ],
+       [
+        "8",
+        ".",
+        ".",
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        "3"
+       ],
+       [
+        "4",
+        ".",
+        ".",
+        "8",
+        ".",
+        "3",
+        ".",
+        ".",
+        "1"
+       ],
+       [
+        "7",
+        ".",
+        ".",
+        ".",
+        "2",
+        ".",
+        ".",
+        ".",
+        "6"
+       ],
+       [
+        ".",
+        "6",
+        ".",
+        ".",
+        ".",
+        ".",
+        "2",
+        "8",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        "4",
+        "1",
+        "9",
+        ".",
+        ".",
+        "5"
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        "8",
+        ".",
+        ".",
+        "7",
+        "9"
+       ]
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ],
+       [
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        ".",
+        "."
+       ]
+      ]
+     ],
+     true
+    ]
+   ],
+   "ex": 2
+  }
+ },
+ {
+  "slug": "encode-and-decode-strings",
+  "ord": 8,
+  "title": "Encode and Decode Strings",
+  "difficulty": "M",
+  "topic": "Arrays & Hashing",
+  "judge": {
+   "fn": "Codec",
+   "mode": "codec",
+   "m": "encode(strs)|decode(s)",
+   "p": "strs",
+   "desc": "Design <code>encode</code>, which turns a list of strings into one string, and <code>decode</code>, which turns that string back into the original list. Strings may contain any character, including any separator you might pick.",
+   "tests": [
+    [
+     [
+      [
+       "lint",
+       "code",
+       "love",
+       "you"
+      ]
+     ],
+     [
+      "lint",
+      "code",
+      "love",
+      "you"
+     ]
+    ],
+    [
+     [
+      [
+       "we",
+       "say",
+       ":",
+       "yes"
+      ]
+     ],
+     [
+      "we",
+      "say",
+      ":",
+      "yes"
+     ]
+    ],
+    [
+     [
+      [
+       ""
+      ]
+     ],
+     [
+      ""
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       "a#b",
+       "3#x",
+       "",
+       "#"
+      ]
+     ],
+     [
+      "a#b",
+      "3#x",
+      "",
+      "#"
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "valid-palindrome",
+  "ord": 9,
+  "title": "Valid Palindrome",
+  "difficulty": "E",
+  "topic": "Two Pointers",
+  "judge": {
+   "fn": "isPalindrome",
+   "p": "s",
+   "desc": "After lower-casing <code>s</code> and removing every non-alphanumeric character, does it read the same forwards and backwards? Return <code>true</code> or <code>false</code>.",
+   "tests": [
+    [
+     [
+      "A man, a plan, a canal: Panama"
+     ],
+     true
+    ],
+    [
+     [
+      "race a car"
+     ],
+     false
+    ],
+    [
+     [
+      " "
+     ],
+     true
+    ],
+    [
+     [
+      "0P"
+     ],
+     false
+    ],
+    [
+     [
+      "ab_a"
+     ],
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "3sum",
+  "ord": 10,
+  "title": "3Sum",
+  "difficulty": "M",
+  "topic": "Two Pointers",
+  "judge": {
+   "fn": "threeSum",
+   "p": "nums",
+   "any": 2,
+   "desc": "Return every unique triplet <code>[a, b, c]</code> of elements at distinct positions in <code>nums</code> with <code>a + b + c == 0</code>. Triplets and their elements may be in any order, but no triplet may repeat.",
+   "tests": [
+    [
+     [
+      [
+       -1,
+       0,
+       1,
+       2,
+       -1,
+       -4
+      ]
+     ],
+     [
+      [
+       -1,
+       -1,
+       2
+      ],
+      [
+       -1,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       1,
+       1
+      ]
+     ],
+     []
+    ],
+    [
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       -2,
+       0,
+       1,
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       -2,
+       0,
+       2
+      ],
+      [
+       -2,
+       1,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "container-with-most-water",
+  "ord": 11,
+  "title": "Container With Most Water",
+  "difficulty": "M",
+  "topic": "Two Pointers",
+  "judge": {
+   "fn": "maxArea",
+   "p": "height",
+   "desc": "Vertical lines stand at each index <code>i</code> with height <code>height[i]</code>. Pick two lines that, together with the x-axis, hold the most water, and return that amount.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       8,
+       6,
+       2,
+       5,
+       4,
+       8,
+       3,
+       7
+      ]
+     ],
+     49
+    ],
+    [
+     [
+      [
+       1,
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       4,
+       3,
+       2,
+       1,
+       4
+      ]
+     ],
+     16
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       1
+      ]
+     ],
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "trapping-rain-water",
+  "ord": 12,
+  "title": "Trapping Rain Water",
+  "difficulty": "H",
+  "topic": "Two Pointers",
+  "judge": {
+   "fn": "trap",
+   "p": "height",
+   "desc": "<code>height</code> is an elevation map where every bar has width 1. Return how many units of rain water are trapped between the bars.",
+   "tests": [
+    [
+     [
+      [
+       0,
+       1,
+       0,
+       2,
+       1,
+       0,
+       1,
+       3,
+       2,
+       1,
+       2,
+       1
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       4,
+       2,
+       0,
+       3,
+       2,
+       5
+      ]
+     ],
+     9
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       4,
+       1,
+       2
+      ]
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "best-time-to-buy-and-sell-stock",
+  "ord": 13,
+  "title": "Best Time to Buy and Sell Stock",
+  "difficulty": "E",
+  "topic": "Sliding Window",
+  "judge": {
+   "fn": "maxProfit",
+   "p": "prices",
+   "desc": "<code>prices[i]</code> is a stock price on day <code>i</code>. Buy on one day and sell on a later day. Return the maximum profit, or <code>0</code> if no profit is possible.",
+   "tests": [
+    [
+     [
+      [
+       7,
+       1,
+       5,
+       3,
+       6,
+       4
+      ]
+     ],
+     5
+    ],
+    [
+     [
+      [
+       7,
+       6,
+       4,
+       3,
+       1
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       1
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       3,
+       2,
+       6,
+       5,
+       0,
+       3
+      ]
+     ],
+     4
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "longest-substring-without-repeating-characters",
+  "ord": 14,
+  "title": "Longest Substring Without Repeating Characters",
+  "difficulty": "M",
+  "topic": "Sliding Window",
+  "judge": {
+   "fn": "lengthOfLongestSubstring",
+   "p": "s",
+   "desc": "Return the length of the longest substring of <code>s</code> in which no character repeats.",
+   "tests": [
+    [
+     [
+      "abcabcbb"
+     ],
+     3
+    ],
+    [
+     [
+      "bbbbb"
+     ],
+     1
+    ],
+    [
+     [
+      "pwwkew"
+     ],
+     3
+    ],
+    [
+     [
+      ""
+     ],
+     0
+    ],
+    [
+     [
+      "dvdf"
+     ],
+     3
+    ],
+    [
+     [
+      " "
+     ],
+     1
+    ],
+    [
+     [
+      "abba"
+     ],
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "longest-repeating-character-replacement",
+  "ord": 15,
+  "title": "Longest Repeating Character Replacement",
+  "difficulty": "M",
+  "topic": "Sliding Window",
+  "judge": {
+   "fn": "characterReplacement",
+   "p": "s,k",
+   "desc": "<code>s</code> holds uppercase letters. You may change at most <code>k</code> characters to any other uppercase letter. Return the length of the longest substring of one repeated letter you can get.",
+   "tests": [
+    [
+     [
+      "ABAB",
+      2
+     ],
+     4
+    ],
+    [
+     [
+      "AABABBA",
+      1
+     ],
+     4
+    ],
+    [
+     [
+      "A",
+      0
+     ],
+     1
+    ],
+    [
+     [
+      "AAAA",
+      0
+     ],
+     4
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "permutation-in-string",
+  "ord": 16,
+  "title": "Permutation in String",
+  "difficulty": "M",
+  "topic": "Sliding Window",
+  "judge": {
+   "fn": "checkInclusion",
+   "p": "s1,s2",
+   "desc": "Return <code>true</code> if some permutation of <code>s1</code> appears as a contiguous substring of <code>s2</code>.",
+   "tests": [
+    [
+     [
+      "ab",
+      "eidbaooo"
+     ],
+     true
+    ],
+    [
+     [
+      "ab",
+      "eidboaoo"
+     ],
+     false
+    ],
+    [
+     [
+      "adc",
+      "dcda"
+     ],
+     true
+    ],
+    [
+     [
+      "abc",
+      "ab"
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "minimum-window-substring",
+  "ord": 17,
+  "title": "Minimum Window Substring",
+  "difficulty": "H",
+  "topic": "Sliding Window",
+  "judge": {
+   "fn": "minWindow",
+   "p": "s,t",
+   "desc": "Return the shortest substring of <code>s</code> that contains every character of <code>t</code> (duplicates included). Return <code>\"\"</code> if there is none. The answer is unique.",
+   "tests": [
+    [
+     [
+      "ADOBECODEBANC",
+      "ABC"
+     ],
+     "BANC"
+    ],
+    [
+     [
+      "a",
+      "a"
+     ],
+     "a"
+    ],
+    [
+     [
+      "a",
+      "aa"
+     ],
+     ""
+    ],
+    [
+     [
+      "ab",
+      "b"
+     ],
+     "b"
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "valid-parentheses",
+  "ord": 18,
+  "title": "Valid Parentheses",
+  "difficulty": "E",
+  "topic": "Stack",
+  "judge": {
+   "fn": "isValid",
+   "p": "s",
+   "desc": "<code>s</code> contains only <code>()[]{}</code>. Return <code>true</code> if every bracket is closed by the same type, in the correct order.",
+   "tests": [
+    [
+     [
+      "()"
+     ],
+     true
+    ],
+    [
+     [
+      "()[]{}"
+     ],
+     true
+    ],
+    [
+     [
+      "(]"
+     ],
+     false
+    ],
+    [
+     [
+      "([)]"
+     ],
+     false
+    ],
+    [
+     [
+      "{[]}"
+     ],
+     true
+    ],
+    [
+     [
+      "("
+     ],
+     false
+    ],
+    [
+     [
+      "]"
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "min-stack",
+  "ord": 19,
+  "title": "Min Stack",
+  "difficulty": "M",
+  "topic": "Stack",
+  "judge": {
+   "fn": "MinStack",
+   "mode": "design",
+   "m": "constructor()|push(val)|pop()|top()|getMin()",
+   "p": "operations,arguments",
+   "desc": "Design a stack that supports <code>push</code>, <code>pop</code>, <code>top</code> and <code>getMin</code> (the smallest element in the stack), each in O(1) time.",
+   "tests": [
+    [
+     [
+      [
+       "MinStack",
+       "push",
+       "push",
+       "push",
+       "getMin",
+       "pop",
+       "top",
+       "getMin"
+      ],
+      [
+       [],
+       [
+        -2
+       ],
+       [
+        0
+       ],
+       [
+        -3
+       ],
+       [],
+       [],
+       [],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      -3,
+      null,
+      0,
+      -2
+     ]
+    ],
+    [
+     [
+      [
+       "MinStack",
+       "push",
+       "push",
+       "getMin",
+       "pop",
+       "getMin"
+      ],
+      [
+       [],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [],
+       [],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      1,
+      null,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       "MinStack",
+       "push",
+       "push",
+       "push",
+       "getMin",
+       "pop",
+       "getMin",
+       "pop",
+       "getMin"
+      ],
+      [
+       [],
+       [
+        5
+       ],
+       [
+        3
+       ],
+       [
+        7
+       ],
+       [],
+       [],
+       [],
+       [],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      3,
+      null,
+      3,
+      null,
+      5
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "evaluate-reverse-polish-notation",
+  "ord": 20,
+  "title": "Evaluate Reverse Polish Notation",
+  "difficulty": "M",
+  "topic": "Stack",
+  "judge": {
+   "fn": "evalRPN",
+   "p": "tokens",
+   "desc": "Evaluate an arithmetic expression given in Reverse Polish Notation. Operators are <code>+ - * /</code>; division truncates toward zero.",
+   "tests": [
+    [
+     [
+      [
+       "2",
+       "1",
+       "+",
+       "3",
+       "*"
+      ]
+     ],
+     9
+    ],
+    [
+     [
+      [
+       "4",
+       "13",
+       "5",
+       "/",
+       "+"
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       "10",
+       "6",
+       "9",
+       "3",
+       "+",
+       "-11",
+       "*",
+       "/",
+       "*",
+       "17",
+       "+",
+       "5",
+       "+"
+      ]
+     ],
+     22
+    ],
+    [
+     [
+      [
+       "3",
+       "-2",
+       "/"
+      ]
+     ],
+     -1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "daily-temperatures",
+  "ord": 21,
+  "title": "Daily Temperatures",
+  "difficulty": "M",
+  "topic": "Stack",
+  "judge": {
+   "fn": "dailyTemperatures",
+   "p": "temperatures",
+   "desc": "For each day, return how many days you must wait for a warmer temperature, or <code>0</code> if no warmer day comes.",
+   "tests": [
+    [
+     [
+      [
+       73,
+       74,
+       75,
+       71,
+       69,
+       72,
+       76,
+       73
+      ]
+     ],
+     [
+      1,
+      1,
+      4,
+      2,
+      1,
+      1,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      [
+       30,
+       40,
+       50,
+       60
+      ]
+     ],
+     [
+      1,
+      1,
+      1,
+      0
+     ]
+    ],
+    [
+     [
+      [
+       30,
+       60,
+       90
+      ]
+     ],
+     [
+      1,
+      1,
+      0
+     ]
+    ],
+    [
+     [
+      [
+       50
+      ]
+     ],
+     [
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "largest-rectangle-in-histogram",
+  "ord": 22,
+  "title": "Largest Rectangle in Histogram",
+  "difficulty": "H",
+  "topic": "Stack",
+  "judge": {
+   "fn": "largestRectangleArea",
+   "p": "heights",
+   "desc": "<code>heights</code> describes a histogram whose bars have width 1. Return the area of the largest rectangle that fits inside it.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       1,
+       5,
+       6,
+       2,
+       3
+      ]
+     ],
+     10
+    ],
+    [
+     [
+      [
+       2,
+       4
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       2,
+       1,
+       2
+      ]
+     ],
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "binary-search",
+  "ord": 23,
+  "title": "Binary Search",
+  "difficulty": "E",
+  "topic": "Binary Search",
+  "judge": {
+   "fn": "search",
+   "p": "nums,target",
+   "desc": "<code>nums</code> is sorted ascending with distinct values. Return the index of <code>target</code>, or <code>-1</code> if it is absent. Your solution must run in O(log n).",
+   "tests": [
+    [
+     [
+      [
+       -1,
+       0,
+       3,
+       5,
+       9,
+       12
+      ],
+      9
+     ],
+     4
+    ],
+    [
+     [
+      [
+       -1,
+       0,
+       3,
+       5,
+       9,
+       12
+      ],
+      2
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       5
+      ],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       5
+      ],
+      0
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       2,
+       5
+      ],
+      5
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "search-a-2d-matrix",
+  "ord": 24,
+  "title": "Search a 2D Matrix",
+  "difficulty": "M",
+  "topic": "Binary Search",
+  "judge": {
+   "fn": "searchMatrix",
+   "p": "matrix,target",
+   "desc": "Every row of <code>matrix</code> is sorted, and each row starts after the previous row ends. Return whether <code>target</code> is in the matrix, in O(log(m·n)).",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        3,
+        5,
+        7
+       ],
+       [
+        10,
+        11,
+        16,
+        20
+       ],
+       [
+        23,
+        30,
+        34,
+        60
+       ]
+      ],
+      3
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1,
+        3,
+        5,
+        7
+       ],
+       [
+        10,
+        11,
+        16,
+        20
+       ],
+       [
+        23,
+        30,
+        34,
+        60
+       ]
+      ],
+      13
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ],
+      1
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1,
+        3
+       ]
+      ],
+      3
+     ],
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "koko-eating-bananas",
+  "ord": 25,
+  "title": "Koko Eating Bananas",
+  "difficulty": "M",
+  "topic": "Binary Search",
+  "judge": {
+   "fn": "minEatingSpeed",
+   "p": "piles,h",
+   "desc": "Koko eats up to <code>k</code> bananas from one pile per hour (a smaller pile still takes a full hour). Return the smallest <code>k</code> that lets her finish every pile within <code>h</code> hours.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       6,
+       7,
+       11
+      ],
+      8
+     ],
+     4
+    ],
+    [
+     [
+      [
+       30,
+       11,
+       23,
+       4,
+       20
+      ],
+      5
+     ],
+     30
+    ],
+    [
+     [
+      [
+       30,
+       11,
+       23,
+       4,
+       20
+      ],
+      6
+     ],
+     23
+    ],
+    [
+     [
+      [
+       312884470
+      ],
+      312884469
+     ],
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "find-minimum-in-rotated-sorted-array",
+  "ord": 26,
+  "title": "Find Minimum in Rotated Sorted Array",
+  "difficulty": "M",
+  "topic": "Binary Search",
+  "judge": {
+   "fn": "findMin",
+   "p": "nums",
+   "desc": "A sorted array of distinct values was rotated some number of times. Return its minimum element in O(log n).",
+   "tests": [
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       11,
+       13,
+       15,
+       17
+      ]
+     ],
+     11
+    ],
+    [
+     [
+      [
+       2,
+       1
+      ]
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "search-in-rotated-sorted-array",
+  "ord": 27,
+  "title": "Search in Rotated Sorted Array",
+  "difficulty": "M",
+  "topic": "Binary Search",
+  "judge": {
+   "fn": "search",
+   "p": "nums,target",
+   "desc": "A sorted array of distinct values was rotated at an unknown pivot. Return the index of <code>target</code>, or <code>-1</code>, in O(log n).",
+   "tests": [
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      0
+     ],
+     4
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      3
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       1
+      ],
+      0
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       1,
+       3
+      ],
+      5
+     ],
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "median-of-two-sorted-arrays",
+  "ord": 28,
+  "title": "Median of Two Sorted Arrays",
+  "difficulty": "H",
+  "topic": "Binary Search",
+  "judge": {
+   "fn": "findMedianSortedArrays",
+   "p": "nums1,nums2",
+   "desc": "Return the median of the two sorted arrays taken together. Aim for O(log(m+n)).",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3
+      ],
+      [
+       2
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     2.5
+    ],
+    [
+     [
+      [],
+      [
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2
+      ],
+      []
+     ],
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "reverse-linked-list",
+  "ord": 29,
+  "title": "Reverse Linked List",
+  "difficulty": "E",
+  "topic": "Linked List",
+  "judge": {
+   "fn": "reverseList",
+   "p": "head:list",
+   "ret": "list",
+   "desc": "Reverse the singly linked list starting at <code>head</code> and return the new head.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     ],
+     [
+      5,
+      4,
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     [
+      7
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "merge-two-sorted-lists",
+  "ord": 30,
+  "title": "Merge Two Sorted Lists",
+  "difficulty": "E",
+  "topic": "Linked List",
+  "judge": {
+   "fn": "mergeTwoLists",
+   "p": "list1:list,list2:list",
+   "ret": "list",
+   "desc": "Merge two sorted linked lists into one sorted list made by splicing their nodes together, and return its head.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       4
+      ],
+      [
+       1,
+       3,
+       4
+      ]
+     ],
+     [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4
+     ]
+    ],
+    [
+     [
+      [],
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [],
+      [
+       0
+      ]
+     ],
+     [
+      0
+     ]
+    ],
+    [
+     [
+      [
+       5
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      5
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "linked-list-cycle",
+  "ord": 31,
+  "title": "Linked List Cycle",
+  "difficulty": "E",
+  "topic": "Linked List",
+  "judge": {
+   "fn": "hasCycle",
+   "p": "head:cycle",
+   "desc": "Return <code>true</code> if the linked list starting at <code>head</code> has a cycle. In the tests, <code>pos</code> is the index the tail links back to (<code>-1</code> for no cycle); your function only receives <code>head</code>. Aim for O(1) extra memory.",
+   "tests": [
+    [
+     [
+      [
+       [
+        3,
+        2,
+        0,
+        -4
+       ],
+       1
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2
+       ],
+       0
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1
+       ],
+       -1
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [],
+       -1
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       -1
+      ]
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "reorder-list",
+  "ord": 32,
+  "title": "Reorder List",
+  "difficulty": "M",
+  "topic": "Linked List",
+  "judge": {
+   "fn": "reorderList",
+   "p": "head:list",
+   "inplace": 1,
+   "desc": "Reorder the list <code>L0 → L1 → … → Ln</code> into <code>L0 → Ln → L1 → Ln-1 → …</code> by changing the links between nodes, not their values. Return nothing.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     [
+      1,
+      4,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     ],
+     [
+      1,
+      5,
+      2,
+      4,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "remove-nth-node-from-end-of-list",
+  "ord": 33,
+  "title": "Remove Nth Node From End of List",
+  "difficulty": "M",
+  "topic": "Linked List",
+  "judge": {
+   "fn": "removeNthFromEnd",
+   "p": "head:list,n",
+   "ret": "list",
+   "desc": "Remove the <code>n</code>-th node from the end of the list and return its head. Try to do it in one pass.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2
+     ],
+     [
+      1,
+      2,
+      3,
+      5
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ],
+      1
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      2
+     ],
+     [
+      2
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "lru-cache",
+  "ord": 34,
+  "title": "LRU Cache",
+  "difficulty": "M",
+  "topic": "Linked List",
+  "judge": {
+   "fn": "LRUCache",
+   "mode": "design",
+   "m": "constructor(capacity)|get(key)|put(key,value)",
+   "p": "operations,arguments",
+   "desc": "Design a cache with a fixed <code>capacity</code>. <code>get(key)</code> returns the value or <code>-1</code>. <code>put(key, value)</code> inserts or updates; when the cache is over capacity it evicts the least recently used key. Both run in O(1) on average.",
+   "tests": [
+    [
+     [
+      [
+       "LRUCache",
+       "put",
+       "put",
+       "get",
+       "put",
+       "get",
+       "put",
+       "get",
+       "get",
+       "get"
+      ],
+      [
+       [
+        2
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        2
+       ],
+       [
+        4,
+        4
+       ],
+       [
+        1
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      1,
+      null,
+      -1,
+      null,
+      -1,
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      [
+       "LRUCache",
+       "put",
+       "get",
+       "put",
+       "get",
+       "get"
+      ],
+      [
+       [
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      1,
+      null,
+      -1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       "LRUCache",
+       "put",
+       "put",
+       "put",
+       "get",
+       "put",
+       "get",
+       "get"
+      ],
+      [
+       [
+        2
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        1,
+        10
+       ],
+       [
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        2
+       ],
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      10,
+      null,
+      -1,
+      10
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "merge-k-sorted-lists",
+  "ord": 35,
+  "title": "Merge k Sorted Lists",
+  "difficulty": "H",
+  "topic": "Linked List",
+  "judge": {
+   "fn": "mergeKLists",
+   "p": "lists:lists",
+   "ret": "list",
+   "desc": "Merge <code>k</code> sorted linked lists into one sorted list and return its head.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        4,
+        5
+       ],
+       [
+        1,
+        3,
+        4
+       ],
+       [
+        2,
+        6
+       ]
+      ]
+     ],
+     [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       []
+      ]
+     ],
+     []
+    ],
+    [
+     [
+      [
+       [
+        2
+       ],
+       [],
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "invert-binary-tree",
+  "ord": 36,
+  "title": "Invert Binary Tree",
+  "difficulty": "E",
+  "topic": "Trees",
+  "judge": {
+   "fn": "invertTree",
+   "p": "root:tree",
+   "ret": "tree",
+   "desc": "Mirror the binary tree (swap every left and right child) and return its root. Trees are written in level order, with <code>null</code> for a missing child.",
+   "tests": [
+    [
+     [
+      [
+       4,
+       2,
+       7,
+       1,
+       3,
+       6,
+       9
+      ]
+     ],
+     [
+      4,
+      7,
+      2,
+      9,
+      6,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       1,
+       3
+      ]
+     ],
+     [
+      2,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      1,
+      null,
+      2
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "maximum-depth-of-binary-tree",
+  "ord": 37,
+  "title": "Maximum Depth of Binary Tree",
+  "difficulty": "E",
+  "topic": "Trees",
+  "judge": {
+   "fn": "maxDepth",
+   "p": "root:tree",
+   "desc": "Return the number of nodes on the longest path from the root down to a leaf.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       9,
+       20,
+       null,
+       null,
+       15,
+       7
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       null,
+       2
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       null,
+       3,
+       null,
+       4
+      ]
+     ],
+     4
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "same-tree",
+  "ord": 38,
+  "title": "Same Tree",
+  "difficulty": "E",
+  "topic": "Trees",
+  "judge": {
+   "fn": "isSameTree",
+   "p": "p:tree,q:tree",
+   "desc": "Return <code>true</code> if the two binary trees have the same shape and the same values in every node.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       null,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       1
+      ],
+      [
+       1,
+       1,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [],
+      []
+     ],
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "subtree-of-another-tree",
+  "ord": 39,
+  "title": "Subtree of Another Tree",
+  "difficulty": "E",
+  "topic": "Trees",
+  "judge": {
+   "fn": "isSubtree",
+   "p": "root:tree,subRoot:tree",
+   "desc": "Return <code>true</code> if <code>root</code> contains a node whose whole subtree is identical to <code>subRoot</code>.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2
+      ],
+      [
+       4,
+       1,
+       2
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2,
+       null,
+       null,
+       null,
+       null,
+       0
+      ],
+      [
+       4,
+       1,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       1
+      ],
+      [
+       1
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "lowest-common-ancestor-of-a-binary-search-tree",
+  "ord": 40,
+  "title": "Lowest Common Ancestor of a BST",
+  "difficulty": "M",
+  "topic": "Trees",
+  "judge": {
+   "fn": "lowestCommonAncestor",
+   "p": "root:tree,p:node,q:node",
+   "ret": "val",
+   "desc": "In a binary search tree, return the lowest node that has both <code>p</code> and <code>q</code> as descendants (a node counts as its own descendant). <code>p</code> and <code>q</code> are nodes in the tree; the tests show their values.",
+   "tests": [
+    [
+     [
+      [
+       6,
+       2,
+       8,
+       0,
+       4,
+       7,
+       9,
+       null,
+       null,
+       3,
+       5
+      ],
+      2,
+      8
+     ],
+     6
+    ],
+    [
+     [
+      [
+       6,
+       2,
+       8,
+       0,
+       4,
+       7,
+       9,
+       null,
+       null,
+       3,
+       5
+      ],
+      2,
+      4
+     ],
+     2
+    ],
+    [
+     [
+      [
+       2,
+       1
+      ],
+      2,
+      1
+     ],
+     2
+    ],
+    [
+     [
+      [
+       6,
+       2,
+       8,
+       0,
+       4,
+       7,
+       9,
+       null,
+       null,
+       3,
+       5
+      ],
+      3,
+      5
+     ],
+     4
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "binary-tree-level-order-traversal",
+  "ord": 41,
+  "title": "Binary Tree Level Order Traversal",
+  "difficulty": "M",
+  "topic": "Trees",
+  "judge": {
+   "fn": "levelOrder",
+   "p": "root:tree",
+   "desc": "Return the values of the tree level by level, left to right, as a list of lists.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       9,
+       20,
+       null,
+       null,
+       15,
+       7
+      ]
+     ],
+     [
+      [
+       3
+      ],
+      [
+       9,
+       20
+      ],
+      [
+       15,
+       7
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       null,
+       null,
+       5
+      ]
+     ],
+     [
+      [
+       1
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       5
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "validate-binary-search-tree",
+  "ord": 42,
+  "title": "Validate Binary Search Tree",
+  "difficulty": "M",
+  "topic": "Trees",
+  "judge": {
+   "fn": "isValidBST",
+   "p": "root:tree",
+   "desc": "Return <code>true</code> if the tree is a valid binary search tree: every left subtree holds only smaller values, every right subtree only larger values, at every node.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       1,
+       3
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       5,
+       1,
+       4,
+       null,
+       null,
+       3,
+       6
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       5,
+       4,
+       6,
+       null,
+       null,
+       3,
+       7
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "kth-smallest-element-in-a-bst",
+  "ord": 43,
+  "title": "Kth Smallest Element in a BST",
+  "difficulty": "M",
+  "topic": "Trees",
+  "judge": {
+   "fn": "kthSmallest",
+   "p": "root:tree,k",
+   "desc": "Return the <code>k</code>-th smallest value (1-indexed) in the binary search tree.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       1,
+       4,
+       null,
+       2
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       3,
+       6,
+       2,
+       4,
+       null,
+       null,
+       1
+      ],
+      3
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       3,
+       6,
+       2,
+       4,
+       null,
+       null,
+       1
+      ],
+      6
+     ],
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+  "ord": 44,
+  "title": "Construct Binary Tree from Preorder and Inorder",
+  "difficulty": "M",
+  "topic": "Trees",
+  "judge": {
+   "fn": "buildTree",
+   "p": "preorder,inorder",
+   "ret": "tree",
+   "desc": "Given the preorder and inorder traversals of a binary tree with distinct values, rebuild the tree and return its root.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       9,
+       20,
+       15,
+       7
+      ],
+      [
+       9,
+       3,
+       15,
+       20,
+       7
+      ]
+     ],
+     [
+      3,
+      9,
+      20,
+      null,
+      null,
+      15,
+      7
+     ]
+    ],
+    [
+     [
+      [
+       -1
+      ],
+      [
+       -1
+      ]
+     ],
+     [
+      -1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      1,
+      null,
+      2,
+      null,
+      3
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "binary-tree-maximum-path-sum",
+  "ord": 45,
+  "title": "Binary Tree Maximum Path Sum",
+  "difficulty": "H",
+  "topic": "Trees",
+  "judge": {
+   "fn": "maxPathSum",
+   "p": "root:tree",
+   "desc": "A path is any sequence of connected nodes, each used at most once; it need not pass through the root. Return the largest sum of values along any non-empty path.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       -10,
+       9,
+       20,
+       null,
+       null,
+       15,
+       7
+      ]
+     ],
+     42
+    ],
+    [
+     [
+      [
+       -3
+      ]
+     ],
+     -3
+    ],
+    [
+     [
+      [
+       2,
+       -1
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       5,
+       4,
+       8,
+       11,
+       null,
+       13,
+       4,
+       7,
+       2,
+       null,
+       null,
+       null,
+       1
+      ]
+     ],
+     48
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "serialize-and-deserialize-binary-tree",
+  "ord": 46,
+  "title": "Serialize and Deserialize Binary Tree",
+  "difficulty": "H",
+  "topic": "Trees",
+  "judge": {
+   "fn": "Codec",
+   "mode": "codec",
+   "m": "serialize(root)|deserialize(data)",
+   "p": "root:tree",
+   "ret": "tree",
+   "desc": "Design <code>serialize</code>, which turns a binary tree into a string, and <code>deserialize</code>, which rebuilds the same tree from that string. Any string format works.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       null,
+       null,
+       4,
+       5
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      null,
+      null,
+      4,
+      5
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       -1,
+       0,
+       1
+      ]
+     ],
+     [
+      -1,
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       null,
+       2,
+       null,
+       3
+      ]
+     ],
+     [
+      1,
+      null,
+      2,
+      null,
+      3
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "implement-trie-prefix-tree",
+  "ord": 47,
+  "title": "Implement Trie (Prefix Tree)",
+  "difficulty": "M",
+  "topic": "Tries",
+  "judge": {
+   "fn": "Trie",
+   "mode": "design",
+   "m": "constructor()|insert(word)|search(word)|startsWith(prefix)",
+   "p": "operations,arguments",
+   "desc": "Design a trie: <code>insert(word)</code> adds a word, <code>search(word)</code> says whether that exact word was added, and <code>startsWith(prefix)</code> says whether any added word starts with <code>prefix</code>.",
+   "tests": [
+    [
+     [
+      [
+       "Trie",
+       "insert",
+       "search",
+       "search",
+       "startsWith",
+       "insert",
+       "search"
+      ],
+      [
+       [],
+       [
+        "apple"
+       ],
+       [
+        "apple"
+       ],
+       [
+        "app"
+       ],
+       [
+        "app"
+       ],
+       [
+        "app"
+       ],
+       [
+        "app"
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      true,
+      false,
+      true,
+      null,
+      true
+     ]
+    ],
+    [
+     [
+      [
+       "Trie",
+       "startsWith",
+       "insert",
+       "search",
+       "startsWith"
+      ],
+      [
+       [],
+       [
+        "a"
+       ],
+       [
+        "ab"
+       ],
+       [
+        "a"
+       ],
+       [
+        "a"
+       ]
+      ]
+     ],
+     [
+      null,
+      false,
+      null,
+      false,
+      true
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "design-add-and-search-words-data-structure",
+  "ord": 48,
+  "title": "Design Add and Search Words",
+  "difficulty": "M",
+  "topic": "Tries",
+  "judge": {
+   "fn": "WordDictionary",
+   "mode": "design",
+   "m": "constructor()|addWord(word)|search(word)",
+   "p": "operations,arguments",
+   "desc": "Design a word store with <code>addWord(word)</code> and <code>search(word)</code>, where <code>\".\"</code> in the search pattern matches any one letter.",
+   "tests": [
+    [
+     [
+      [
+       "WordDictionary",
+       "addWord",
+       "addWord",
+       "addWord",
+       "search",
+       "search",
+       "search",
+       "search"
+      ],
+      [
+       [],
+       [
+        "bad"
+       ],
+       [
+        "dad"
+       ],
+       [
+        "mad"
+       ],
+       [
+        "pad"
+       ],
+       [
+        "bad"
+       ],
+       [
+        ".ad"
+       ],
+       [
+        "b.."
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      null,
+      false,
+      true,
+      true,
+      true
+     ]
+    ],
+    [
+     [
+      [
+       "WordDictionary",
+       "addWord",
+       "search",
+       "search",
+       "search"
+      ],
+      [
+       [],
+       [
+        "a"
+       ],
+       [
+        "."
+       ],
+       [
+        "a."
+       ],
+       [
+        ".."
+       ]
+      ]
+     ],
+     [
+      null,
+      null,
+      true,
+      false,
+      false
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "word-search-ii",
+  "ord": 49,
+  "title": "Word Search II",
+  "difficulty": "H",
+  "topic": "Tries",
+  "judge": {
+   "fn": "findWords",
+   "p": "board,words",
+   "any": 1,
+   "desc": "Return every word from <code>words</code> that can be traced on <code>board</code> through horizontally or vertically adjacent cells, using each cell at most once per word. Any order.",
+   "tests": [
+    [
+     [
+      [
+       [
+        "o",
+        "a",
+        "a",
+        "n"
+       ],
+       [
+        "e",
+        "t",
+        "a",
+        "e"
+       ],
+       [
+        "i",
+        "h",
+        "k",
+        "r"
+       ],
+       [
+        "i",
+        "f",
+        "l",
+        "v"
+       ]
+      ],
+      [
+       "oath",
+       "pea",
+       "eat",
+       "rain"
+      ]
+     ],
+     [
+      "eat",
+      "oath"
+     ]
+    ],
+    [
+     [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "c",
+        "d"
+       ]
+      ],
+      [
+       "abcb"
+      ]
+     ],
+     []
+    ],
+    [
+     [
+      [
+       [
+        "a",
+        "b"
+       ],
+       [
+        "c",
+        "d"
+       ]
+      ],
+      [
+       "ab",
+       "bd",
+       "ac",
+       "ca",
+       "abdc",
+       "x"
+      ]
+     ],
+     [
+      "ab",
+      "bd",
+      "ac",
+      "ca",
+      "abdc"
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "kth-largest-element-in-a-stream",
+  "ord": 50,
+  "title": "Kth Largest Element in a Stream",
+  "difficulty": "E",
+  "topic": "Heap",
+  "judge": {
+   "fn": "KthLargest",
+   "mode": "design",
+   "m": "constructor(k,nums)|add(val)",
+   "p": "operations,arguments",
+   "desc": "Design a class that is created with <code>k</code> and starting numbers <code>nums</code>; each <code>add(val)</code> adds a number and returns the <code>k</code>-th largest number seen so far.",
+   "tests": [
+    [
+     [
+      [
+       "KthLargest",
+       "add",
+       "add",
+       "add",
+       "add",
+       "add"
+      ],
+      [
+       [
+        3,
+        [
+         4,
+         5,
+         8,
+         2
+        ]
+       ],
+       [
+        3
+       ],
+       [
+        5
+       ],
+       [
+        10
+       ],
+       [
+        9
+       ],
+       [
+        4
+       ]
+      ]
+     ],
+     [
+      null,
+      4,
+      5,
+      5,
+      8,
+      8
+     ]
+    ],
+    [
+     [
+      [
+       "KthLargest",
+       "add",
+       "add",
+       "add"
+      ],
+      [
+       [
+        1,
+        []
+       ],
+       [
+        -3
+       ],
+       [
+        -2
+       ],
+       [
+        -4
+       ]
+      ]
+     ],
+     [
+      null,
+      -3,
+      -2,
+      -2
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "last-stone-weight",
+  "ord": 51,
+  "title": "Last Stone Weight",
+  "difficulty": "E",
+  "topic": "Heap",
+  "judge": {
+   "fn": "lastStoneWeight",
+   "p": "stones",
+   "desc": "Each turn, smash the two heaviest stones. Equal stones both disappear; otherwise the lighter one disappears and the heavier loses that much weight. Return the weight of the last stone, or <code>0</code> if none is left.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       7,
+       4,
+       1,
+       8,
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       2,
+       2
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       3,
+       7,
+       2
+      ]
+     ],
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "task-scheduler",
+  "ord": 52,
+  "title": "Task Scheduler",
+  "difficulty": "M",
+  "topic": "Heap",
+  "judge": {
+   "fn": "leastInterval",
+   "p": "tasks,n",
+   "desc": "Each task takes one time unit, and two runs of the same task must be at least <code>n</code> units apart (idle units are allowed). Return the fewest units needed to run every task in <code>tasks</code>.",
+   "tests": [
+    [
+     [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      2
+     ],
+     8
+    ],
+    [
+     [
+      [
+       "A",
+       "C",
+       "A",
+       "B",
+       "D",
+       "B"
+      ],
+      1
+     ],
+     6
+    ],
+    [
+     [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      3
+     ],
+     10
+    ],
+    [
+     [
+      [
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       "B"
+      ],
+      0
+     ],
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "find-median-from-data-stream",
+  "ord": 53,
+  "title": "Find Median from Data Stream",
+  "difficulty": "H",
+  "topic": "Heap",
+  "judge": {
+   "fn": "MedianFinder",
+   "mode": "design",
+   "m": "constructor()|addNum(num)|findMedian()",
+   "p": "operations,arguments",
+   "desc": "Design a class with <code>addNum(num)</code>, which adds a number, and <code>findMedian()</code>, which returns the median of all numbers added so far (the mean of the two middle ones when the count is even).",
+   "tests": [
+    [
+     [
+      [
+       "MedianFinder",
+       "addNum",
+       "addNum",
+       "findMedian",
+       "addNum",
+       "findMedian"
+      ],
+      [
+       [],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [],
+       [
+        3
+       ],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      null,
+      1.5,
+      null,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       "MedianFinder",
+       "addNum",
+       "findMedian",
+       "addNum",
+       "findMedian",
+       "addNum",
+       "findMedian"
+      ],
+      [
+       [],
+       [
+        5
+       ],
+       [],
+       [
+        -1
+       ],
+       [],
+       [
+        10
+       ],
+       []
+      ]
+     ],
+     [
+      null,
+      null,
+      5,
+      null,
+      2,
+      null,
+      5
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "subsets",
+  "ord": 54,
+  "title": "Subsets",
+  "difficulty": "M",
+  "topic": "Backtracking",
+  "judge": {
+   "fn": "subsets",
+   "p": "nums",
+   "any": 2,
+   "desc": "Return every subset (the power set) of <code>nums</code>, whose elements are distinct. No duplicates; any order.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      [],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       0
+      ]
+     ],
+     [
+      [],
+      [
+       0
+      ]
+     ]
+    ]
+   ],
+   "ex": 2
+  }
+ },
+ {
+  "slug": "combination-sum",
+  "ord": 55,
+  "title": "Combination Sum",
+  "difficulty": "M",
+  "topic": "Backtracking",
+  "judge": {
+   "fn": "combinationSum",
+   "p": "candidates,target",
+   "any": 2,
+   "desc": "Return all unique combinations of <code>candidates</code> (distinct numbers, each usable any number of times) that sum to <code>target</code>, in any order.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       3,
+       6,
+       7
+      ],
+      7
+     ],
+     [
+      [
+       2,
+       2,
+       3
+      ],
+      [
+       7
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       3,
+       5
+      ],
+      8
+     ],
+     [
+      [
+       2,
+       2,
+       2,
+       2
+      ],
+      [
+       2,
+       3,
+       3
+      ],
+      [
+       3,
+       5
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       2
+      ],
+      1
+     ],
+     []
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "permutations",
+  "ord": 56,
+  "title": "Permutations",
+  "difficulty": "M",
+  "topic": "Backtracking",
+  "judge": {
+   "fn": "permute",
+   "p": "nums",
+   "any": 1,
+   "desc": "Return every permutation of the distinct integers in <code>nums</code>, in any order.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       3,
+       2
+      ],
+      [
+       2,
+       1,
+       3
+      ],
+      [
+       2,
+       3,
+       1
+      ],
+      [
+       3,
+       1,
+       2
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "word-search",
+  "ord": 57,
+  "title": "Word Search",
+  "difficulty": "M",
+  "topic": "Backtracking",
+  "judge": {
+   "fn": "exist",
+   "p": "board,word",
+   "desc": "Return <code>true</code> if <code>word</code> can be traced on the grid <code>board</code> through horizontally or vertically adjacent cells, using each cell at most once.",
+   "tests": [
+    [
+     [
+      [
+       [
+        "A",
+        "B",
+        "C",
+        "E"
+       ],
+       [
+        "S",
+        "F",
+        "C",
+        "S"
+       ],
+       [
+        "A",
+        "D",
+        "E",
+        "E"
+       ]
+      ],
+      "ABCCED"
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        "A",
+        "B",
+        "C",
+        "E"
+       ],
+       [
+        "S",
+        "F",
+        "C",
+        "S"
+       ],
+       [
+        "A",
+        "D",
+        "E",
+        "E"
+       ]
+      ],
+      "SEE"
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        "A",
+        "B",
+        "C",
+        "E"
+       ],
+       [
+        "S",
+        "F",
+        "C",
+        "S"
+       ],
+       [
+        "A",
+        "D",
+        "E",
+        "E"
+       ]
+      ],
+      "ABCB"
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [
+        "a"
+       ]
+      ],
+      "a"
+     ],
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "n-queens",
+  "ord": 58,
+  "title": "N-Queens",
+  "difficulty": "H",
+  "topic": "Backtracking",
+  "judge": {
+   "fn": "solveNQueens",
+   "p": "n",
+   "any": 1,
+   "desc": "Return every way to place <code>n</code> queens on an <code>n × n</code> board so that no two attack each other. Each board is a list of rows using <code>\"Q\"</code> and <code>\".\"</code>. Boards in any order.",
+   "tests": [
+    [
+     [
+      4
+     ],
+     [
+      [
+       ".Q..",
+       "...Q",
+       "Q...",
+       "..Q."
+      ],
+      [
+       "..Q.",
+       "Q...",
+       "...Q",
+       ".Q.."
+      ]
+     ]
+    ],
+    [
+     [
+      1
+     ],
+     [
+      [
+       "Q"
+      ]
+     ]
+    ],
+    [
+     [
+      3
+     ],
+     []
+    ],
+    [
+     [
+      2
+     ],
+     []
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "number-of-islands",
+  "ord": 59,
+  "title": "Number of Islands",
+  "difficulty": "M",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "numIslands",
+   "p": "grid",
+   "desc": "In a grid of <code>\"1\"</code> (land) and <code>\"0\"</code> (water), return the number of islands. An island is land connected horizontally or vertically.",
+   "tests": [
+    [
+     [
+      [
+       [
+        "1",
+        "1",
+        "1",
+        "1",
+        "0"
+       ],
+       [
+        "1",
+        "1",
+        "0",
+        "1",
+        "0"
+       ],
+       [
+        "1",
+        "1",
+        "0",
+        "0",
+        "0"
+       ],
+       [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       [
+        "1",
+        "1",
+        "0",
+        "0",
+        "0"
+       ],
+       [
+        "1",
+        "1",
+        "0",
+        "0",
+        "0"
+       ],
+       [
+        "0",
+        "0",
+        "1",
+        "0",
+        "0"
+       ],
+       [
+        "0",
+        "0",
+        "0",
+        "1",
+        "1"
+       ]
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       [
+        "1"
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       [
+        "0"
+       ]
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       [
+        "1",
+        "0",
+        "1"
+       ],
+       [
+        "0",
+        "1",
+        "0"
+       ],
+       [
+        "1",
+        "0",
+        "1"
+       ]
+      ]
+     ],
+     5
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "clone-graph",
+  "ord": 60,
+  "title": "Clone Graph",
+  "difficulty": "M",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "cloneGraph",
+   "p": "node:graph",
+   "ret": "graph",
+   "desc": "Return a deep copy of a connected undirected graph, given its node with value 1. Each node has <code>val</code> and <code>neighbors</code>. In the tests a graph is an adjacency list: entry <code>i</code> lists the neighbours of node <code>i + 1</code>.",
+   "tests": [
+    [
+     [
+      [
+       [
+        2,
+        4
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     [
+      [
+       2,
+       4
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       []
+      ]
+     ],
+     [
+      []
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       [
+        2
+       ],
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       2
+      ],
+      [
+       1
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "rotting-oranges",
+  "ord": 61,
+  "title": "Rotting Oranges",
+  "difficulty": "M",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "orangesRotting",
+   "p": "grid",
+   "desc": "Cells are <code>0</code> empty, <code>1</code> fresh orange, <code>2</code> rotten orange. Each minute, fresh oranges next to a rotten one (4 directions) rot. Return the minutes until none are fresh, or <code>-1</code> if that never happens.",
+   "tests": [
+    [
+     [
+      [
+       [
+        2,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       [
+        2,
+        1,
+        1
+       ],
+       [
+        0,
+        1,
+        1
+       ],
+       [
+        1,
+        0,
+        1
+       ]
+      ]
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     -1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "pacific-atlantic-water-flow",
+  "ord": 62,
+  "title": "Pacific Atlantic Water Flow",
+  "difficulty": "M",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "pacificAtlantic",
+   "p": "heights",
+   "any": 1,
+   "desc": "Water flows from a cell to a neighbour (4 directions) with equal or lower height. The Pacific touches the top and left edges, the Atlantic the bottom and right. Return every <code>[row, col]</code> whose water can reach both oceans, in any order.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        2,
+        2,
+        3,
+        5
+       ],
+       [
+        3,
+        2,
+        3,
+        4,
+        4
+       ],
+       [
+        2,
+        4,
+        5,
+        3,
+        1
+       ],
+       [
+        6,
+        7,
+        1,
+        4,
+        5
+       ],
+       [
+        5,
+        1,
+        1,
+        2,
+        4
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "course-schedule",
+  "ord": 63,
+  "title": "Course Schedule",
+  "difficulty": "M",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "canFinish",
+   "p": "numCourses,prerequisites",
+   "desc": "<code>prerequisites[i] = [a, b]</code> means course <code>b</code> must be taken before <code>a</code>. Return whether all <code>numCourses</code> courses can be finished.",
+   "tests": [
+    [
+     [
+      2,
+      [
+       [
+        1,
+        0
+       ]
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      2,
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      3,
+      []
+     ],
+     true
+    ],
+    [
+     [
+      4,
+      [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "graph-valid-tree",
+  "ord": 64,
+  "title": "Graph Valid Tree",
+  "difficulty": "M",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "validTree",
+   "p": "n,edges",
+   "desc": "Nodes are labelled <code>0</code> to <code>n - 1</code>. Return <code>true</code> if the undirected <code>edges</code> form a valid tree: everything connected and no cycles.",
+   "tests": [
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      1,
+      []
+     ],
+     true
+    ],
+    [
+     [
+      4,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "number-of-connected-components-in-an-undirected-graph",
+  "ord": 65,
+  "title": "Number of Connected Components",
+  "difficulty": "M",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "countComponents",
+   "p": "n,edges",
+   "desc": "Nodes are labelled <code>0</code> to <code>n - 1</code>. Return how many connected components the undirected <code>edges</code> form.",
+   "tests": [
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      5,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      3,
+      []
+     ],
+     3
+    ],
+    [
+     [
+      4,
+      [
+       [
+        2,
+        3
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "word-ladder",
+  "ord": 66,
+  "title": "Word Ladder",
+  "difficulty": "H",
+  "topic": "Graphs",
+  "judge": {
+   "fn": "ladderLength",
+   "p": "beginWord,endWord,wordList",
+   "desc": "Change <code>beginWord</code> into <code>endWord</code> one letter at a time; every word after the first must be in <code>wordList</code>. Return the number of words in the shortest such sequence, or <code>0</code> if none exists.",
+   "tests": [
+    [
+     [
+      "hit",
+      "cog",
+      [
+       "hot",
+       "dot",
+       "dog",
+       "lot",
+       "log",
+       "cog"
+      ]
+     ],
+     5
+    ],
+    [
+     [
+      "hit",
+      "cog",
+      [
+       "hot",
+       "dot",
+       "dog",
+       "lot",
+       "log"
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      "a",
+      "c",
+      [
+       "a",
+       "b",
+       "c"
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      "hot",
+      "dog",
+      [
+       "hot",
+       "dog"
+      ]
+     ],
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "climbing-stairs",
+  "ord": 67,
+  "title": "Climbing Stairs",
+  "difficulty": "E",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "climbStairs",
+   "p": "n",
+   "desc": "You climb a staircase of <code>n</code> steps, 1 or 2 steps at a time. In how many distinct ways can you reach the top?",
+   "tests": [
+    [
+     [
+      2
+     ],
+     2
+    ],
+    [
+     [
+      3
+     ],
+     3
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ],
+    [
+     [
+      5
+     ],
+     8
+    ],
+    [
+     [
+      10
+     ],
+     89
+    ],
+    [
+     [
+      45
+     ],
+     1836311903
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "house-robber",
+  "ord": 68,
+  "title": "House Robber",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "rob",
+   "p": "nums",
+   "desc": "<code>nums[i]</code> is the money in house <code>i</code> on a street. You cannot rob two adjacent houses. Return the most money you can rob.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       1
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       2,
+       7,
+       9,
+       3,
+       1
+      ]
+     ],
+     12
+    ],
+    [
+     [
+      [
+       2,
+       1,
+       1,
+       2
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       0
+      ]
+     ],
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "house-robber-ii",
+  "ord": 69,
+  "title": "House Robber II",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "rob",
+   "p": "nums",
+   "desc": "Same as House Robber, but the houses stand in a circle: the first and last houses are adjacent.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       3,
+       2
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       1
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "longest-palindromic-substring",
+  "ord": 70,
+  "title": "Longest Palindromic Substring",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "longestPalindrome",
+   "p": "s",
+   "check": "palindrome",
+   "desc": "Return the longest substring of <code>s</code> that reads the same forwards and backwards. If several have the longest length, return any of them.",
+   "tests": [
+    [
+     [
+      "babad"
+     ],
+     "bab"
+    ],
+    [
+     [
+      "cbbd"
+     ],
+     "bb"
+    ],
+    [
+     [
+      "a"
+     ],
+     "a"
+    ],
+    [
+     [
+      "ac"
+     ],
+     "a"
+    ],
+    [
+     [
+      "forgeeksskeegfor"
+     ],
+     "geeksskeeg"
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "palindromic-substrings",
+  "ord": 71,
+  "title": "Palindromic Substrings",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "countSubstrings",
+   "p": "s",
+   "desc": "Return how many substrings of <code>s</code> are palindromes. Substrings at different positions count separately.",
+   "tests": [
+    [
+     [
+      "abc"
+     ],
+     3
+    ],
+    [
+     [
+      "aaa"
+     ],
+     6
+    ],
+    [
+     [
+      "a"
+     ],
+     1
+    ],
+    [
+     [
+      "abba"
+     ],
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "decode-ways",
+  "ord": 72,
+  "title": "Decode Ways",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "numDecodings",
+   "p": "s",
+   "desc": "Letters map to numbers <code>A=1 … Z=26</code>. Return how many ways the digit string <code>s</code> can be decoded back into letters.",
+   "tests": [
+    [
+     [
+      "12"
+     ],
+     2
+    ],
+    [
+     [
+      "226"
+     ],
+     3
+    ],
+    [
+     [
+      "06"
+     ],
+     0
+    ],
+    [
+     [
+      "11106"
+     ],
+     2
+    ],
+    [
+     [
+      "10"
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "coin-change",
+  "ord": 73,
+  "title": "Coin Change",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "coinChange",
+   "p": "coins,amount",
+   "desc": "Return the fewest coins (unlimited supply of each denomination in <code>coins</code>) that add up to <code>amount</code>, or <code>-1</code> if it cannot be made.",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       5
+      ],
+      11
+     ],
+     3
+    ],
+    [
+     [
+      [
+       2
+      ],
+      3
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       1
+      ],
+      0
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       5,
+       10,
+       1
+      ],
+      27
+     ],
+     4
+    ],
+    [
+     [
+      [
+       186,
+       419,
+       83,
+       408
+      ],
+      6249
+     ],
+     20
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "maximum-product-subarray",
+  "ord": 74,
+  "title": "Maximum Product Subarray",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "maxProduct",
+   "p": "nums",
+   "desc": "Return the largest product of any non-empty contiguous subarray of <code>nums</code>.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       3,
+       -2,
+       4
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       -2,
+       0,
+       -1
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       -2,
+       3,
+       -4
+      ]
+     ],
+     24
+    ],
+    [
+     [
+      [
+       -2
+      ]
+     ],
+     -2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "word-break",
+  "ord": 75,
+  "title": "Word Break",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "wordBreak",
+   "p": "s,wordDict",
+   "desc": "Return <code>true</code> if <code>s</code> can be split into a sequence of words from <code>wordDict</code> (words may be reused).",
+   "tests": [
+    [
+     [
+      "leetcode",
+      [
+       "leet",
+       "code"
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      "applepenapple",
+      [
+       "apple",
+       "pen"
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      "catsandog",
+      [
+       "cats",
+       "dog",
+       "sand",
+       "and",
+       "cat"
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      "a",
+      [
+       "b"
+      ]
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "longest-increasing-subsequence",
+  "ord": 76,
+  "title": "Longest Increasing Subsequence",
+  "difficulty": "M",
+  "topic": "1-D DP",
+  "judge": {
+   "fn": "lengthOfLIS",
+   "p": "nums",
+   "desc": "Return the length of the longest strictly increasing subsequence of <code>nums</code>.",
+   "tests": [
+    [
+     [
+      [
+       10,
+       9,
+       2,
+       5,
+       3,
+       7,
+       101,
+       18
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       0,
+       1,
+       0,
+       3,
+       2,
+       3
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       7,
+       7,
+       7,
+       7
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       4,
+       10,
+       4,
+       3,
+       8,
+       9
+      ]
+     ],
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "unique-paths",
+  "ord": 77,
+  "title": "Unique Paths",
+  "difficulty": "M",
+  "topic": "2-D DP",
+  "judge": {
+   "fn": "uniquePaths",
+   "p": "m,n",
+   "desc": "A robot starts at the top-left of an <code>m × n</code> grid and moves only right or down. How many distinct paths reach the bottom-right corner?",
+   "tests": [
+    [
+     [
+      3,
+      7
+     ],
+     28
+    ],
+    [
+     [
+      3,
+      2
+     ],
+     3
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     1
+    ],
+    [
+     [
+      10,
+      10
+     ],
+     48620
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "longest-common-subsequence",
+  "ord": 78,
+  "title": "Longest Common Subsequence",
+  "difficulty": "M",
+  "topic": "2-D DP",
+  "judge": {
+   "fn": "longestCommonSubsequence",
+   "p": "text1,text2",
+   "desc": "Return the length of the longest subsequence shared by <code>text1</code> and <code>text2</code>, or <code>0</code> if there is none.",
+   "tests": [
+    [
+     [
+      "abcde",
+      "ace"
+     ],
+     3
+    ],
+    [
+     [
+      "abc",
+      "abc"
+     ],
+     3
+    ],
+    [
+     [
+      "abc",
+      "def"
+     ],
+     0
+    ],
+    [
+     [
+      "bsbininm",
+      "jmjkbkjkv"
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "edit-distance",
+  "ord": 79,
+  "title": "Edit Distance",
+  "difficulty": "M",
+  "topic": "2-D DP",
+  "judge": {
+   "fn": "minDistance",
+   "p": "word1,word2",
+   "desc": "Return the minimum number of single-character inserts, deletes and replacements that turn <code>word1</code> into <code>word2</code>.",
+   "tests": [
+    [
+     [
+      "horse",
+      "ros"
+     ],
+     3
+    ],
+    [
+     [
+      "intention",
+      "execution"
+     ],
+     5
+    ],
+    [
+     [
+      "",
+      "a"
+     ],
+     1
+    ],
+    [
+     [
+      "abc",
+      "abc"
+     ],
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "maximum-subarray",
+  "ord": 80,
+  "title": "Maximum Subarray",
+  "difficulty": "M",
+  "topic": "Greedy",
+  "judge": {
+   "fn": "maxSubArray",
+   "p": "nums",
+   "desc": "Return the largest sum of any non-empty contiguous subarray of <code>nums</code>.",
+   "tests": [
+    [
+     [
+      [
+       -2,
+       1,
+       -3,
+       4,
+       -1,
+       2,
+       1,
+       -5,
+       4
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       4,
+       -1,
+       7,
+       8
+      ]
+     ],
+     23
+    ],
+    [
+     [
+      [
+       -3,
+       -1,
+       -2
+      ]
+     ],
+     -1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "jump-game",
+  "ord": 81,
+  "title": "Jump Game",
+  "difficulty": "M",
+  "topic": "Greedy",
+  "judge": {
+   "fn": "canJump",
+   "p": "nums",
+   "desc": "You start at index 0; <code>nums[i]</code> is the longest jump you can make from <code>i</code>. Return whether you can reach the last index.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       3,
+       1,
+       1,
+       4
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       3,
+       2,
+       1,
+       0,
+       4
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      [
+       0
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       2,
+       0,
+       0
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       0,
+       1
+      ]
+     ],
+     false
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "jump-game-ii",
+  "ord": 82,
+  "title": "Jump Game II",
+  "difficulty": "M",
+  "topic": "Greedy",
+  "judge": {
+   "fn": "jump",
+   "p": "nums",
+   "desc": "As in Jump Game, but the last index is always reachable. Return the fewest jumps needed to reach it.",
+   "tests": [
+    [
+     [
+      [
+       2,
+       3,
+       1,
+       1,
+       4
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       2,
+       3,
+       0,
+       1,
+       4
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       0
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "insert-interval",
+  "ord": 83,
+  "title": "Insert Interval",
+  "difficulty": "M",
+  "topic": "Intervals",
+  "judge": {
+   "fn": "insert",
+   "p": "intervals,newInterval",
+   "desc": "<code>intervals</code> are non-overlapping and sorted by start. Insert <code>newInterval</code>, merging where needed, and return the sorted result.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        3
+       ],
+       [
+        6,
+        9
+       ]
+      ],
+      [
+       2,
+       5
+      ]
+     ],
+     [
+      [
+       1,
+       5
+      ],
+      [
+       6,
+       9
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        8,
+        10
+       ],
+       [
+        12,
+        16
+       ]
+      ],
+      [
+       4,
+       8
+      ]
+     ],
+     [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       12,
+       16
+      ]
+     ]
+    ],
+    [
+     [
+      [],
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "merge-intervals",
+  "ord": 84,
+  "title": "Merge Intervals",
+  "difficulty": "M",
+  "topic": "Intervals",
+  "judge": {
+   "fn": "merge",
+   "p": "intervals",
+   "any": 1,
+   "desc": "Merge all overlapping intervals and return the non-overlapping intervals that cover every input interval.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        8,
+        10
+       ],
+       [
+        15,
+        18
+       ]
+      ]
+     ],
+     [
+      [
+       1,
+       6
+      ],
+      [
+       8,
+       10
+      ],
+      [
+       15,
+       18
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1,
+        4
+       ],
+       [
+        4,
+        5
+       ]
+      ]
+     ],
+     [
+      [
+       1,
+       5
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1,
+        4
+       ],
+       [
+        0,
+        4
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     [
+      [
+       1,
+       4
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "non-overlapping-intervals",
+  "ord": 85,
+  "title": "Non-overlapping Intervals",
+  "difficulty": "M",
+  "topic": "Intervals",
+  "judge": {
+   "fn": "eraseOverlapIntervals",
+   "p": "intervals",
+   "desc": "Return the fewest intervals to remove so the rest do not overlap. Intervals that only touch, like <code>[1,2]</code> and <code>[2,3]</code>, do not overlap.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "meeting-rooms-ii",
+  "ord": 86,
+  "title": "Meeting Rooms II",
+  "difficulty": "M",
+  "topic": "Intervals",
+  "judge": {
+   "fn": "minMeetingRooms",
+   "p": "intervals",
+   "desc": "Given meeting times <code>[start, end]</code>, return the fewest rooms needed so no two meetings in one room overlap. A meeting ending at <code>t</code> frees its room for one starting at <code>t</code>.",
+   "tests": [
+    [
+     [
+      [
+       [
+        0,
+        30
+       ],
+       [
+        5,
+        10
+       ],
+       [
+        15,
+        20
+       ]
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       [
+        7,
+        10
+       ],
+       [
+        2,
+        4
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        5,
+        10
+       ]
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       [
+        1,
+        10
+       ],
+       [
+        2,
+        9
+       ],
+       [
+        3,
+        8
+       ]
+      ]
+     ],
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "rotate-image",
+  "ord": 87,
+  "title": "Rotate Image",
+  "difficulty": "M",
+  "topic": "Math & Geometry",
+  "judge": {
+   "fn": "rotate",
+   "p": "matrix",
+   "inplace": 1,
+   "desc": "Rotate the <code>n × n</code> <code>matrix</code> 90 degrees clockwise in place, without making another matrix. Return nothing.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     [
+      [
+       7,
+       4,
+       1
+      ],
+      [
+       8,
+       5,
+       2
+      ],
+      [
+       9,
+       6,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        5,
+        1,
+        9,
+        11
+       ],
+       [
+        2,
+        4,
+        8,
+        10
+       ],
+       [
+        13,
+        3,
+        6,
+        7
+       ],
+       [
+        15,
+        14,
+        12,
+        16
+       ]
+      ]
+     ],
+     [
+      [
+       15,
+       13,
+       2,
+       5
+      ],
+      [
+       14,
+       3,
+       4,
+       1
+      ],
+      [
+       12,
+       6,
+       8,
+       9
+      ],
+      [
+       16,
+       7,
+       10,
+       11
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "spiral-matrix",
+  "ord": 88,
+  "title": "Spiral Matrix",
+  "difficulty": "M",
+  "topic": "Math & Geometry",
+  "judge": {
+   "fn": "spiralOrder",
+   "p": "matrix",
+   "desc": "Return all elements of <code>matrix</code> in clockwise spiral order, starting at the top-left.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      6,
+      9,
+      8,
+      7,
+      4,
+      5
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2,
+        3,
+        4
+       ],
+       [
+        5,
+        6,
+        7,
+        8
+       ],
+       [
+        9,
+        10,
+        11,
+        12
+       ]
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      8,
+      12,
+      11,
+      10,
+      9,
+      5,
+      6,
+      7
+     ]
+    ],
+    [
+     [
+      [
+       [
+        7
+       ]
+      ]
+     ],
+     [
+      7
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "set-matrix-zeroes",
+  "ord": 89,
+  "title": "Set Matrix Zeroes",
+  "difficulty": "M",
+  "topic": "Math & Geometry",
+  "judge": {
+   "fn": "setZeroes",
+   "p": "matrix",
+   "inplace": 1,
+   "desc": "Wherever <code>matrix</code> has a <code>0</code>, set that whole row and column to <code>0</code>, in place. Return nothing. Try for O(1) extra memory.",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        0,
+        1,
+        2,
+        0
+       ],
+       [
+        3,
+        4,
+        5,
+        2
+       ],
+       [
+        1,
+        3,
+        1,
+        5
+       ]
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       4,
+       5,
+       0
+      ],
+      [
+       0,
+       3,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       [
+        1
+       ]
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "number-of-1-bits",
+  "ord": 90,
+  "title": "Number of 1 Bits",
+  "difficulty": "E",
+  "topic": "Bit Manipulation",
+  "judge": {
+   "fn": "hammingWeight",
+   "p": "n",
+   "desc": "Return the number of set bits (1s) in the binary form of the positive integer <code>n</code>.",
+   "tests": [
+    [
+     [
+      11
+     ],
+     3
+    ],
+    [
+     [
+      128
+     ],
+     1
+    ],
+    [
+     [
+      2147483645
+     ],
+     30
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "counting-bits",
+  "ord": 91,
+  "title": "Counting Bits",
+  "difficulty": "E",
+  "topic": "Bit Manipulation",
+  "judge": {
+   "fn": "countBits",
+   "p": "n",
+   "desc": "Return an array <code>ans</code> of length <code>n + 1</code> where <code>ans[i]</code> is the number of 1 bits in <code>i</code>.",
+   "tests": [
+    [
+     [
+      2
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ],
+    [
+     [
+      5
+     ],
+     [
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "missing-number",
+  "ord": 92,
+  "title": "Missing Number",
+  "difficulty": "E",
+  "topic": "Bit Manipulation",
+  "judge": {
+   "fn": "missingNumber",
+   "p": "nums",
+   "desc": "<code>nums</code> holds <code>n</code> distinct numbers from the range <code>[0, n]</code>. Return the one number in the range that is missing.",
+   "tests": [
+    [
+     [
+      [
+       3,
+       0,
+       1
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       9,
+       6,
+       4,
+       2,
+       3,
+       5,
+       7,
+       0,
+       1
+      ]
+     ],
+     8
+    ],
+    [
+     [
+      [
+       0
+      ]
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "slug": "sum-of-two-integers",
+  "ord": 93,
+  "title": "Sum of Two Integers",
+  "difficulty": "M",
+  "topic": "Bit Manipulation",
+  "judge": {
+   "fn": "getSum",
+   "p": "a,b",
+   "desc": "Return <code>a + b</code> without using the <code>+</code> or <code>-</code> operators. Inputs are 32-bit signed integers.",
+   "tests": [
+    [
+     [
+      1,
+      2
+     ],
+     3
+    ],
+    [
+     [
+      2,
+      3
+     ],
+     5
+    ],
+    [
+     [
+      -1,
+      1
+     ],
+     0
+    ],
+    [
+     [
+      -5,
+      -7
+     ],
+     -12
+    ]
+   ]
+  }
+ }
+]

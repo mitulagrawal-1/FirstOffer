@@ -6,7 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
 <link rel="stylesheet" href="base.css">
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
-<script src="dsa-data.js"></script><script src="shell.js"></script>
+<script src="config.js"></script><script src="shell.js"></script>
 <style>
 .muted{color:var(--tx3)}
 
@@ -107,34 +107,6 @@ body.drag{user-select:none}body.drag iframe,body.drag #cm{pointer-events:none}
   <div class=res id=res></div>
  </section>
 </main>
-<script type="text/python" id=harness>
-import json, sys, io, time, traceback
-def _judge():
-    ns = {}
-    exec("from typing import *\nimport collections, heapq, math, bisect, itertools, functools, string\nfrom collections import *\nfrom heapq import *\nfrom functools import *\nfrom itertools import *\nfrom bisect import *", ns)
-    try:
-        exec(compile(SRC, 'solution.py', 'exec'), ns)
-    except SyntaxError as e:
-        return {'ce': f'SyntaxError: {e.msg} (line {e.lineno})'}
-    except Exception as e:
-        return {'ce': f'{type(e).__name__}: {e}'}
-    if 'Solution' not in ns or not hasattr(ns['Solution'], FN):
-        return {'ce': f'Define class Solution with a method {FN}'}
-    out = []
-    for args, _ in json.loads(TESTS):
-        buf = io.StringIO(); sys.stdout = buf
-        t = time.perf_counter()
-        try:
-            r = getattr(ns['Solution'](), FN)(*args)
-            out.append({'r': json.dumps(r), 'ms': (time.perf_counter() - t) * 1000, 'log': buf.getvalue()})
-        except Exception as e:
-            where = [f'line {f.lineno} in {f.name}' for f in traceback.extract_tb(e.__traceback__) if f.filename == 'solution.py']
-            out.append({'err': f'{type(e).__name__}: {e}' + (f" ({where[-1]})" if where else ''), 'log': buf.getvalue()})
-        finally:
-            sys.stdout = sys.__stdout__
-    return {'out': out}
-json.dumps(_judge())
-</script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={left:'m15 6-6 6 6 6',circle:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',check:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6',mark:'M6 4h12v16l-6-4-6 4z',note:'M5 4h14v12l-4 4H5zM9 9h6M9 13h4',ext:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'};
@@ -142,13 +114,14 @@ const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${I[n]}
 $$('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
 $('#kk').textContent=Shell.mod+' K';$('#kr').textContent=Shell.mod+' Enter';$('#ks').textContent=Shell.mod+' Shift Enter';
 const DN={E:'Easy',M:'Medium',H:'Hard'};
-const BY=Object.fromEntries(SHEET.map(p=>[p.slug,p])),LC=s=>`https://leetcode.com/problems/${s}/`;
+// questions come from the problems table (GET /api/problems) on load
+let SHEET=[],JUDGE={},BY={};const LC=s=>`https://leetcode.com/problems/${s}/`;
 let TOKEN=localStorage.getItem('rf_token');
-if(!TOKEN)location.replace('/');
+if(!TOKEN)location.replace('./');
 let P={};const pr=s=>P[s]||={status:'todo',notes:'',code:{}},stOf=s=>P[s]?.status||'todo',revOf=s=>!!P[s]?.rev;
 
 /* persistence: one row per problem, saved shortly after each change */
-async function API(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:b?JSON.stringify(b):undefined});
+async function API(m,u,b){const r=await fetch((window.API_URL||'')+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:b?JSON.stringify(b):undefined});
  const j=await r.json().catch(()=>({}));if(r.status==401)logout();if(!r.ok)throw new Error(j.error||'Request failed');return j}
 const pend=new Set();let stT=0;
 function st(m,c){$('#st').textContent=m;$('#st').className='status '+(c||'')}
@@ -192,30 +165,27 @@ $('#pick').onclick=()=>{const a=filtered().filter(p=>stOf(p.slug)!='solved'),b=a
 
 /* judge: code runs in a Web Worker in this browser (JS directly, Python through Pyodide), killed on timeout */
 const PYO='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
-const JS_W=`postMessage({ready:1});
-onmessage=({data})=>{const tests=JSON.parse(data.tests),logs=[],out=[];
- const show=x=>{if(typeof x=='string')return x;try{return JSON.stringify(x)}catch(_){return String(x)}};
- console.log=console.info=console.warn=console.error=(...a)=>logs.push(a.map(show).join(' '));
- let f;try{f=new Function(data.code+'\\n;return typeof '+data.fn+'=="function"?'+data.fn+':null')()}catch(e){return postMessage({ce:String(e)})}
- if(!f)return postMessage({ce:'Define a function named '+data.fn});
- for(const[args]of tests){logs.length=0;const t=performance.now();
-  try{const r=f(...args);out.push({r:JSON.stringify(r===undefined?null:r),ms:performance.now()-t,log:logs.join('\\n')})}
-  catch(e){const l=/<anonymous>:(\\d+):\\d+/.exec(e&&e.stack||'');out.push({err:String(e)+(l?' (line '+(l[1]-2)+')':''),log:logs.join('\\n')})}}
- postMessage({out})}`;
 const PY_W=`try{importScripts('${PYO}pyodide.js')}catch(e){postMessage({fail:1})}
 loadPyodide({indexURL:'${PYO}'}).then(py=>{self.py=py;postMessage({ready:1})},()=>postMessage({fail:1}));
-onmessage=({data})=>{try{py.globals.set('SRC',data.code);py.globals.set('FN',data.fn);py.globals.set('TESTS',data.tests);postMessage(JSON.parse(py.runPython(data.h)))}
+onmessage=({data})=>{try{py.globals.set('SRC',data.code);py.globals.set('SPEC',JSON.stringify(data.spec));py.globals.set('TESTS',data.tests);postMessage(JSON.parse(py.runPython(data.h)))}
  catch(e){postMessage({ce:String(e.message||e).trim().split('\\n').pop()})}}`;
 const W={},LIMIT={js:5000,py:10000};
-function worker(l){if(W[l])return W[l];const w=new Worker(URL.createObjectURL(new Blob([l=='js'?JS_W:PY_W],{type:'text/javascript'})));
+function worker(l){if(W[l])return W[l];const w=l=='js'?new Worker('judge-worker.js'):new Worker(URL.createObjectURL(new Blob([PY_W],{type:'text/javascript'})));
  const ready=new Promise((ok,no)=>{w.onmessage=e=>e.data.ready?ok():no();w.onerror=()=>no()});return W[l]={w,ready}}
-async function execute(l,code,fn,tests){const x=worker(l);
+const HARNESS=fetch('judge.py').then(r=>r.text());
+async function execute(l,code,spec,tests){const x=worker(l),h=l=='py'?await HARNESS.catch(()=>''):'';
  try{await x.ready}catch(_){x.w.terminate();delete W[l];return{ce:'Could not load the Python runtime. Check your internet connection and try again.'}}
  return new Promise(ok=>{const t=setTimeout(()=>{x.w.terminate();delete W[l];ok({tle:1})},LIMIT[l]);
-  x.w.onmessage=e=>{clearTimeout(t);ok(e.data)};x.w.postMessage({code,fn,tests:JSON.stringify(tests),h:$('#harness').textContent})})}
+  x.w.onmessage=e=>{clearTimeout(t);ok(e.data)};x.w.postMessage({code,spec,tests:JSON.stringify(tests),h})})}
 // any=1: outer array order doesn't matter; any=2: nested arrays too
 const canon=(v,any)=>!Array.isArray(v)||!any?JSON.stringify(v):'['+v.map(x=>any>1?canon(x,any):JSON.stringify(x)).sort().join(',')+']';
 const parse=s=>{try{return JSON.parse(s)}catch(_){return s}};
+// problems with more than one right answer get their own check
+const CHECK={palindrome:(args,v,exp)=>typeof v=='string'&&v.length==exp.length&&args[0].includes(v)&&v==[...v].reverse().join('')};
+const same=(j,args,v,exp)=>j.check?CHECK[j.check](args,v,exp):canon(v,j.any)==canon(exp,j.any);
+// p: "name" or "name:type" per param; m: "method(args)|…" for class problems (design: constructor first; codec: [encode, decode])
+const prm=j=>j.p.split(',').filter(Boolean).map(x=>x.split(':')),sigs=j=>j.m.split('|').map(x=>{const[,n,a]=x.match(/(\w+)\((.*)\)/);return[n,a?a.split(','):[]]});
+const specOf=j=>({fn:j.fn,types:prm(j).map(x=>x[1]||null),ret:j.ret||null,mode:j.mode||null,inplace:!!j.inplace,methods:j.m&&j.mode=='codec'?sigs(j).map(x=>x[0]):null});
 
 /* editor: Monaco (the VS Code editor), one model per problem and language so undo history survives switching */
 const MONACO='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
@@ -260,10 +230,17 @@ splitter($('#gh'),'rh',e=>{const r=$('#work').getBoundingClientRect();return(r.b
 
 /* problem view: statement and notes on the left, editor on the right; problems without a judge entry keep a free-form solution */
 let cur,J,lang=localStorage.getItem('rf_dsa_lang')=='py'?'py':'js',busy=false;
-const starter=(j,l)=>{if(!j)return l=='js'?`// My solution for ${BY[cur].t}\n// Solve it on LeetCode and keep your final code here.\n\n`:`# My solution for ${BY[cur].t}\n# Solve it on LeetCode and keep your final code here.\n\n`;
- const a=j.p.split(',');return l=='js'?`/**\n${a.map(x=>` * @param ${x}`).join('\n')}\n */\nvar ${j.fn} = function(${a.join(', ')}) {\n    \n};\n`
- :`class Solution:\n    def ${j.fn}(self, ${a.join(', ')}):\n        pass\n`};
-const fmtIn=(j,args)=>j.p.split(',').map((n,i)=>`${n} = ${JSON.stringify(args[i])}`).join('\n');
+const NODES={list:['ListNode','val, next'],tree:['TreeNode','val, left, right'],graph:['_Node','val, neighbors','Node']};
+function starter(j,l){if(!j)return l=='js'?`// My solution for ${BY[cur].t}\n// Solve it on LeetCode and keep your final code here.\n\n`:`# My solution for ${BY[cur].t}\n# Solve it on LeetCode and keep your final code here.\n\n`;
+ const ts=new Set([...prm(j).map(x=>x[1]),j.ret].map(t=>t=='lists'||t=='cycle'?'list':t=='node'||t=='val'?'tree':t)),js=l=='js';
+ const hdr=Object.entries(NODES).filter(([t])=>ts.has(t)).map(([,[n,f,py]])=>js?`// ${n}: new ${n}(${f}) – provided, no need to define it\n`:`# ${py||n}(${f}) is provided, no need to define it\n`).join('');
+ if(j.m)return hdr+(js?`class ${j.fn} {\n${sigs(j).map(([n,a])=>`    ${n}(${a.join(', ')}) {\n        \n    }`).join('\n\n')}\n}\n`
+  :`class ${j.fn}:\n${sigs(j).map(([n,a])=>`    def ${n=='constructor'?'__init__':n}(self${a.map(x=>', '+x).join('')}):\n        pass`).join('\n\n')}\n`);
+ const a=prm(j).map(x=>x[0]);return hdr+(js?`/**\n${a.map(x=>` * @param ${x}`).join('\n')}\n */\nvar ${j.fn} = function(${a.join(', ')}) {\n    \n};\n`
+  :`class Solution:\n    def ${j.fn}(self, ${a.join(', ')}):\n        pass\n`)}
+const fmtIn=(j,args)=>prm(j).map(([n,t],i)=>t=='cycle'?`${n} = ${JSON.stringify(args[i][0])}, pos = ${args[i][1]}`:`${n} = ${JSON.stringify(args[i])}`).join('\n');
+const HOW={design:'Each test creates the object with the first call, then calls the listed methods in order. The output lists what each call returns (null when it returns nothing).',
+ codec:'Each test encodes the input with one object and decodes it with another; the decoded result must equal the input.'};
 function renderHead(){const s=stOf(cur)=='solved',r=revOf(cur);
  $('#tsol').classList.toggle('on',s);$('#tsol').setAttribute('aria-pressed',s);$('#tsol').textContent=s?'Solved':'Mark solved';
  $('#trev').classList.toggle('on',r);$('#trev').setAttribute('aria-pressed',r);
@@ -271,7 +248,7 @@ function renderHead(){const s=stOf(cur)=='solved',r=revOf(cur);
  const m=$('#meta');if(m)m.innerHTML=`<span>${DN[BY[cur].d]}</span><span>${esc(BY[cur].topic)}</span>${s?'<span class=ok>Solved</span>':''}`}
 function renderDesc(){const p=BY[cur];
  let h=`<h1>${esc(p.t)}</h1><div class=meta id=meta></div>`;
- h+=J?`<p>${J.desc}</p>`+J.tests.slice(0,J.ex||3).map(([a,e],i)=>`<div class=ex><b>Example ${i+1}</b><pre>Input:  ${esc(fmtIn(J,a).replace(/\n/g,', '))}\nOutput: ${esc(JSON.stringify(e))}</pre></div>`).join('')+
+ h+=J?`<p>${J.desc}</p>${J.mode?`<p class=hintk>${HOW[J.mode]}</p>`:''}${J.inplace?`<p class=hintk>Change the input in place; the judge checks it after your function returns</p>`:''}`+J.tests.slice(0,J.ex||3).map(([a,e],i)=>`<div class=ex><b>Example ${i+1}</b><pre>Input:  ${esc(fmtIn(J,a).replace(/\n/g,', '))}\nOutput: ${esc(JSON.stringify(e))}</pre></div>`).join('')+
   `<p class=hintk>${J.tests.length} test cases. Run checks the examples, Submit checks all of them.</p>`
   :`<p class=hintk>This problem has no built-in judge. Read and submit it on <a href="${LC(cur)}" target=_blank rel=noopener>LeetCode</a>, then keep your solution in the editor.</p>`;
  h+=`<h2 id=nh>Notes</h2><textarea id=pn aria-labelledby=nh placeholder="Approach, complexity, edge cases">${esc(P[cur]?.notes||'')}</textarea>`;
@@ -292,11 +269,11 @@ $('#run').onclick=()=>judge(false);$('#sub').onclick=()=>judge(true);
 async function judge(all){if(busy||!ed||!J)return;busy=true;$('#run').disabled=$('#sub').disabled=true;
  const tests=all?J.tests:J.tests.slice(0,J.ex||3),slug=cur;
  $('#res').innerHTML=`<p class=hintk>${lang=='py'&&!W.py?'Loading Python, the first run downloads about 10 MB':all?'Judging':'Running'}</p>`;
- const r=await execute(lang,ed.getValue(),J.fn,tests);busy=false;$('#run').disabled=$('#sub').disabled=false;if(slug!=cur)return;
+ const r=await execute(lang,ed.getValue(),specOf(J),tests);busy=false;$('#run').disabled=$('#sub').disabled=false;if(slug!=cur)return;
  const R=$('#res'),head=(t,ok,sm='')=>`<div class="verdict ${ok?'ok':'bad'}">${t}<small>${sm}</small></div>`;
  if(r.tle){R.innerHTML=head('Time limit exceeded',0,`over ${LIMIT[lang]/1000}s, look for an infinite loop or a slower approach than needed`);return}
  if(r.ce){mark(r.ce);R.innerHTML=head(lang=='py'?'Error':'Compile error',0)+`<div class=io><pre class=err>${esc(r.ce)}</pre></div>`;return}
- const res=r.out.map((o,i)=>({...o,ok:!o.err&&canon(parse(o.r),J.any)==canon(tests[i][1],J.any)})),pass=res.filter(x=>x.ok).length,ms=res.reduce((s,x)=>s+(x.ms||0),0);
+ const res=r.out.map((o,i)=>({...o,ok:!o.err&&same(J,tests[i][0],parse(o.r),tests[i][1])})),pass=res.filter(x=>x.ok).length,ms=res.reduce((s,x)=>s+(x.ms||0),0);
  const caseView=(i,x)=>`<div class=io>Input<pre>${esc(fmtIn(J,tests[i][0]))}</pre></div>`+(x.err?`<div class=io>Error<pre class=err>${esc(x.err)}</pre></div>`:`<div class=io>Output<pre>${esc(x.r)}</pre></div>`)+
   `<div class=io>Expected<pre>${esc(JSON.stringify(tests[i][1]))}</pre></div>`+(x.log?`<div class=io>Stdout<pre>${esc(x.log)}</pre></div>`:'');
  if(all){if(pass==res.length){R.innerHTML=head('Accepted',1,`${pass} of ${res.length} passed in ${ms.toFixed(1)} ms`);
@@ -325,8 +302,14 @@ function route(){const m=location.hash.match(/^#\/p\/([\w-]+)/);if(m)return open
  $('#ide').hidden=true;$('#list').hidden=false;$('#lst').append($('#st'));document.title=(mode=='rev'?'Revise':'Problems')+' – ResumeForge';renderList();
  if(cur){const i=ROWS.findIndex(p=>p.slug==cur);if(i>=0)select(i)}}
 addEventListener('hashchange',()=>{flush();route()});
-function logout(){localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('/')}
+function logout(){localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')}
 $('#lo').onclick=async()=>{await flush();logout()};
 $('#lst').innerHTML='<span class=status id=st></span>';
-(async()=>{try{P=await Shell.dsa(TOKEN)}catch(e){if(e.status==401)return logout();st('Could not load progress','err')}Shell.count(SHEET.filter(p=>revOf(p.slug)).length);route()})();
+(async()=>{$('#rows').innerHTML='<tr><td colspan=5 class=empty>Loading problems</td></tr>';
+ const[qs,pg]=await Promise.allSettled([API('GET','/api/problems'),Shell.dsa(TOKEN)]);
+ if(qs.status=='rejected'){$('#rows').innerHTML='<tr><td colspan=5 class=empty>Could not load the problems. Check your connection and reload</td></tr>';return}
+ SHEET=qs.value.map(q=>({slug:q.slug,t:q.title,d:q.difficulty,topic:q.topic}));BY=Object.fromEntries(SHEET.map(p=>[p.slug,p]));
+ JUDGE=Object.fromEntries(qs.value.filter(q=>q.judge).map(q=>[q.slug,q.judge]));
+ if(pg.status=='fulfilled')P=pg.value;else if(pg.reason?.status==401)return logout();else st('Could not load progress','err');
+ Shell.count(SHEET.filter(p=>revOf(p.slug)).length);route()})();
 </script></body></html>
