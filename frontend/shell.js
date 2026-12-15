@@ -1,8 +1,8 @@
 /* Shared app shell: sidebar, theme toggle, Ctrl/Cmd+K command palette.
-   Usage: Shell.init('problems'|'revise'|'resume', () => [{label, hint, run}]) after <body class=shell> starts. */
+   Usage: Shell.init('home'|'dsa'|'resume', () => [{label, hint, run}]) after <body class=shell> starts. */
 const Shell = (() => {
   const I = {
-    list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', mark: 'M6 4h12v16l-6-4-6 4z', file: 'M14 3H6v18h12V7zM14 3v4h4',
+    home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', mark: 'M6 4h12v16l-6-4-6 4z', file: 'M14 3H6v18h12V7zM14 3v4h4',
     find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
     out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', menu: 'M4 7h16M4 12h16M4 17h16'
   };
@@ -20,11 +20,11 @@ const Shell = (() => {
 
   function init(page, cmds) {
     if (cmds) extra = cmds;
-    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'revise' ? '<span class=n id=revn></span>' : ''}</a>`;
+    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'dsa' ? '<span class=n id=revn title="To revise"></span>' : ''}</a>`;
     document.body.insertAdjacentHTML('afterbegin', `<nav id=side aria-label=Main>
-      <a class=wm href="dsa.html#/">ResumeForge</a>
+      <a class=wm href="./">ResumeForge</a>
       <button class="b g i" id=mnu aria-label=Menu aria-expanded=false>${ic('menu')}</button>
-      ${nav('dsa.html#/', 'problems', 'list', 'Problems')}${nav('dsa.html#/revise', 'revise', 'mark', 'Revise')}${nav('./', 'resume', 'file', 'Resume')}
+      ${nav('./', 'home', 'home', 'Home')}${nav('dsa.html', 'dsa', 'list', 'DSA')}${nav('resume.html', 'resume', 'file', 'Resume')}
       <span class=side-sp></span>
       <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
       <button class=nv id=theme>${ic('moon')}Theme</button>
@@ -43,8 +43,8 @@ const Shell = (() => {
   function all() {
     const go = h => () => { location.href = h };
     const base = [
-      { label: 'Problems', hint: 'Page', run: go('dsa.html#/') }, { label: 'Revise', hint: 'Page', run: go('dsa.html#/revise') },
-      { label: 'Resume', hint: 'Page', run: go('./') }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+      { label: 'Home', hint: 'Page', run: go('./') }, { label: 'DSA', hint: 'Page', run: go('dsa.html') },
+      { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
     const list = typeof SHEET != 'undefined' && SHEET.length ? SHEET : loaded || [];
     const probs = list.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) }));
@@ -99,7 +99,16 @@ const Shell = (() => {
     if (!r.ok) throw new Error('Could not load the problems');
     return loaded = (await r.json()).map(q => ({ slug: q.slug, t: q.title, d: q.difficulty, topic: q.topic }));
   }
+  /* one resume line from DSA progress (P: progress by slug, Q: problem list); '' when nothing is solved */
+  function dsaLine(P, Q) {
+    const done = Q.filter(p => P[p.slug]?.status == 'solved'); if (!done.length) return '';
+    const by = d => done.filter(p => p.d == d).length, tc = {}; done.forEach(p => tc[p.topic] = (tc[p.topic] || 0) + 1);
+    const tops = Object.entries(tc).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const mix = [['E', 'easy'], ['M', 'medium'], ['H', 'hard']].filter(([d]) => by(d)).map(([d, n]) => by(d) + ' ' + n).join(', ');
+    return `Solved ${done.length} core data structures and algorithms problems (${mix}) across ${tops.length} topic${tops.length > 1 ? 's' : ''}, including ${tops.slice(0, 2).join(' and ')}`;
+  }
+  const ago = t => { const s = (Date.now() - t) / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); for (const [u, n] of [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return f.format(-Math.floor(s / n), u); return 'just now' };
   const count = n => { const e = document.getElementById('revn'); if (e) e.textContent = n || '' };
 
-  return { init, typing, dsa, problems, count, mod, theme };
+  return { init, typing, dsa, problems, dsaLine, ago, count, mod, theme };
 })();

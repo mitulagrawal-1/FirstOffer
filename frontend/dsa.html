@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Problems – ResumeForge</title>
+<html lang="en"><head><meta charset="utf-8"><title>DSA – ResumeForge</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
@@ -37,6 +37,8 @@ td a{text-decoration:none}td a:hover{text-decoration:underline;text-underline-of
 .stb:hover{background:var(--s2);color:var(--tx)}.stb.on{color:var(--ac)}
 .stb.on .ic{stroke-width:2}
 .empty{padding:48px 12px;text-align:center;color:var(--tx3)}
+.grp{margin-bottom:48px}.grp h2{font-size:15px;line-height:24px;font-weight:600;margin:0 0 12px}.grp h2 .n{margin-left:8px;font:12px/24px var(--mono);color:var(--tx3);font-weight:400}
+#rrows td:first-child{box-shadow:none}
 .keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:24px 0 0;font-size:12px;line-height:16px;color:var(--tx3)}
 .keys kbd{margin-right:4px}
 
@@ -78,17 +80,21 @@ body.drag{user-select:none}body.drag iframe,body.drag #cm{pointer-events:none}
  #ide{grid-template-columns:1fr;height:auto}#ide>section{min-height:0}.gut{display:none}
  .dsc{padding:16px}#work{grid-template-rows:48px 60vh 0 auto}#work.nj{grid-template-rows:48px 60vh}}
 </style></head><body class=shell>
-<script>Shell.init('problems')</script>
+<script>Shell.init('dsa')</script>
 <main id=list>
- <div class=bar><h1 id=lt>Problems</h1><span class=sp></span><span id=lst></span><button class="b" id=pick>Pick one</button></div>
+ <div class=bar><h1>DSA</h1><span class=sp></span><span id=lst></span><button class="b" id=pick>Pick one</button></div>
  <div class=wrap>
   <section class=tally id=tally aria-label="Problems solved per day, last 26 weeks"><div class=ticks id=ticks></div><p id=sum aria-live=polite></p></section>
+  <section class=grp aria-labelledby=rvh><h2 id=rvh>Revise later<span class=n id=rvn></span></h2>
+   <table><tbody id=rrows></tbody></table></section>
+  <section class=grp aria-labelledby=prh><h2 id=prh>Practice</h2>
   <ul class=topics id=topics aria-label="Filter by topic"></ul>
   <div class=flt><input type=search id=q placeholder="Search" aria-label="Search problems">
    <select id=fd aria-label=Difficulty><option value="">Any difficulty</option><option value=E>Easy</option><option value=M>Medium</option><option value=H>Hard</option></select>
    <select id=fs aria-label=Status><option value="">Any status</option><option value=todo>Todo</option><option value=solved>Solved</option></select>
    <label class=chk><input type=checkbox id=fj>Has built-in judge</label></div>
   <table><thead><tr><th><span class=muted>Solved</span></th><th>Title</th><th>Topic</th><th>Difficulty</th><th>Revise</th></tr></thead><tbody id=rows></tbody></table>
+  </section>
   <p class=keys><span><kbd>J</kbd><kbd>K</kbd>move</span><span><kbd>Enter</kbd>open</span><span><kbd>S</kbd>solved</span><span><kbd>R</kbd>revise later</span><span><kbd>/</kbd>search</span><span><kbd id=kk></kbd>go to</span></p>
  </div>
 </main>
@@ -135,11 +141,11 @@ function toggleRev(s){const p=pr(s);p.rev=!p.rev;queue(s);refresh()}
 function refresh(){Shell.count(SHEET.filter(p=>revOf(p.slug)).length);if(cur&&!$('#ide').hidden)renderHead();else renderList()}
 
 /* list */
-const F={q:'',d:'',s:'',topic:'',j:false};let mode='all',ROWS=[],sel=-1;
+const F={q:'',d:'',s:'',topic:'',j:false};let ROWS=[],sel=-1;
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function solvedDays(){const m={};for(const p of Object.values(P))if(p.status=='solved'&&p.solvedAt){const k=dkey(p.solvedAt);m[k]=(m[k]||0)+1}return m}
 function streak(m){let n=0;const d=new Date();if(!m[dkey(d)])d.setDate(d.getDate()-1);while(m[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
-const filtered=()=>{const q=F.q.toLowerCase();return SHEET.filter(p=>(mode!='rev'||revOf(p.slug))&&(!q||p.t.toLowerCase().includes(q))&&(!F.d||p.d==F.d)&&(!F.s||stOf(p.slug)==F.s)&&(!F.topic||p.topic==F.topic)&&(!F.j||JUDGE[p.slug]))};
+const filtered=()=>{const q=F.q.toLowerCase();return SHEET.filter(p=>(!q||p.t.toLowerCase().includes(q))&&(!F.d||p.d==F.d)&&(!F.s||stOf(p.slug)==F.s)&&(!F.topic||p.topic==F.topic)&&(!F.j||JUDGE[p.slug]))};
 let summary='';
 function renderTally(){const m=solvedDays(),solved=SHEET.filter(p=>stOf(p.slug)=='solved').length,rev=SHEET.filter(p=>revOf(p.slug)).length,s=streak(m),fmt=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});
  let h='';const d=new Date();d.setDate(d.getDate()-181);
@@ -150,17 +156,19 @@ function renderTally(){const m=solvedDays(),solved=SHEET.filter(p=>stOf(p.slug)=
   return `<li><button data-t="${esc(t)}" aria-pressed=${F.topic==t}><b>${esc(t)}<span>${n}/${a.length}</span></b><s><i style="width:${n/a.length*100}%"></i></s></button></li>`}).join('')}
 $('#ticks').onmouseover=e=>{if(e.target.dataset.t)$('#sum').textContent=e.target.dataset.t};
 $('#ticks').onmouseleave=()=>$('#sum').textContent=summary;
-function renderList(){$('#tally').hidden=$('#topics').hidden=mode=='rev';if(mode!='rev')renderTally();
- ROWS=filtered();if(sel>=ROWS.length)sel=ROWS.length-1;
- $('#rows').innerHTML=ROWS.map((p,i)=>{const s=stOf(p.slug)=='solved',r=revOf(p.slug),n=P[p.slug]?.notes?.trim();
-  return `<tr${i==sel?' class=sel':''} data-i=${i}><td><button class="stb${s?' on':''}" data-st="${p.slug}" aria-pressed=${s} aria-label="Solved: ${esc(p.t)}" title="${s?'Solved':'Mark solved'} (S)">${ic(s?'check':'circle')}</button></td>
+const row=(p,i,on)=>{const s=stOf(p.slug)=='solved',r=revOf(p.slug),n=P[p.slug]?.notes?.trim();
+  return `<tr${on?' class=sel':''}${i>=0?` data-i=${i}`:''}><td><button class="stb${s?' on':''}" data-st="${p.slug}" aria-pressed=${s} aria-label="Solved: ${esc(p.t)}" title="${s?'Solved':'Mark solved'} (S)">${ic(s?'check':'circle')}</button></td>
   <td><a href="#/p/${p.slug}">${esc(p.t)}</a>${n?`<span class=nt title="Has notes" aria-label="Has notes">${ic('note')}</span>`:''}</td><td>${esc(p.topic)}</td><td>${DN[p.d]}</td>
-  <td><button class="stb${r?' on':''}" data-rv="${p.slug}" aria-pressed=${r} aria-label="Revise later: ${esc(p.t)}" title="Revise later (R)">${ic('mark')}</button></td></tr>`}).join('')||
-  `<tr><td colspan=5 class=empty>${mode=='rev'&&!F.q&&!F.d&&!F.s&&!F.topic?'Nothing to revise. Press R on a problem to queue it':'No problems match these filters'}</td></tr>`}
+  <td><button class="stb${r?' on':''}" data-rv="${p.slug}" aria-pressed=${r} aria-label="Revise later: ${esc(p.t)}" title="Revise later (R)">${ic('mark')}</button></td></tr>`};
+function renderList(){renderTally();
+ const rv=SHEET.filter(p=>revOf(p.slug));$('#rvn').textContent=rv.length||'';
+ $('#rrows').innerHTML=rv.map(p=>row(p,-1)).join('')||'<tr><td colspan=5 class=empty>Nothing to revise. Press R on a problem to queue it</td></tr>';
+ ROWS=filtered();if(sel>=ROWS.length)sel=ROWS.length-1;
+ $('#rows').innerHTML=ROWS.map((p,i)=>row(p,i,i==sel)).join('')||'<tr><td colspan=5 class=empty>No problems match these filters</td></tr>'}
 function select(i){sel=Math.max(0,Math.min(ROWS.length-1,i));$$('#rows tr').forEach(r=>r.classList.toggle('sel',+r.dataset.i==sel));$('#rows tr.sel')?.scrollIntoView({block:'nearest'})}
 $('#topics').onclick=e=>{const b=e.target.closest('[data-t]');if(b){F.topic=F.topic==b.dataset.t?'':b.dataset.t;renderList()}};
 $('#q').oninput=e=>{F.q=e.target.value;renderList()};$('#fd').onchange=e=>{F.d=e.target.value;renderList()};$('#fs').onchange=e=>{F.s=e.target.value;renderList()};$('#fj').onchange=e=>{F.j=e.target.checked;renderList()};
-$('#rows').onclick=e=>{const b=e.target.closest('[data-st],[data-rv]');if(!b)return;b.dataset.st?toggleSolved(b.dataset.st):toggleRev(b.dataset.rv)};
+$('#list').onclick=e=>{const b=e.target.closest('[data-st],[data-rv]');if(!b)return;b.dataset.st?toggleSolved(b.dataset.st):toggleRev(b.dataset.rv)};
 $('#pick').onclick=()=>{const a=filtered().filter(p=>stOf(p.slug)!='solved'),b=a.length?a:SHEET;location.hash='#/p/'+b[Math.random()*b.length|0].slug};
 
 /* judge: code runs in a Web Worker in this browser (JS directly, Python through Pyodide), killed on timeout */
@@ -253,14 +261,14 @@ function renderDesc(){const p=BY[cur];
   :`<p class=hintk>This problem has no built-in judge. Read and submit it on <a href="${LC(cur)}" target=_blank rel=noopener>LeetCode</a>, then keep your solution in the editor.</p>`;
  h+=`<h2 id=nh>Notes</h2><textarea id=pn aria-labelledby=nh placeholder="Approach, complexity, edge cases">${esc(P[cur]?.notes||'')}</textarea>`;
  $('#desc').innerHTML=h;$('#desc').scrollTop=0;$('#pn').oninput=e=>{pr(cur).notes=e.target.value;queue(cur)};renderHead()}
-function openIde(s){if(!BY[s]){location.hash='#/';return}cur=s;J=JUDGE[s]||null;$('#list').hidden=true;$('#ide').hidden=false;$('#ist').append($('#st'));document.title=BY[s].t+' – ResumeForge';
+function openIde(s){if(!BY[s]){location.hash='#/';return}cur=s;J=JUDGE[s]||null;localStorage.setItem('rf_last:'+localStorage.getItem('rf_email'),s);$('#list').hidden=true;$('#ide').hidden=false;$('#ist').append($('#st'));document.title=BY[s].t+' – ResumeForge';
  $('#work').classList.toggle('nj',!J);$('#ext').href=LC(s);$('#lang').value=lang;renderDesc();$('#res').innerHTML='<p class=hintk>Run your code to see results here</p>';loadCode()}
 async function loadCode(){try{await editor()}catch(_){$('#cm').innerHTML='<p class=ld>The editor could not load. Check your connection and reload</p>';return}
  const k=cur+':'+lang;models[k]||=monaco.editor.createModel(P[cur]?.code?.[lang]||starter(J,lang),lang=='js'?'javascript':'python');
  quiet=true;ed.setModel(models[k]);quiet=false}
 $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('rf_dsa_lang',lang);loadCode()};
 $('#reset').onclick=()=>{if(!ed)return;ed.executeEdits('reset',[{range:ed.getModel().getFullModelRange(),text:starter(J,lang)}]);ed.pushUndoStop();ed.focus();$('#res').innerHTML='<p class=hintk>Reset to the starter code. Press Ctrl+Z to undo</p>'};
-$('#back').onclick=()=>location.hash=mode=='rev'?'#/revise':'#/';
+$('#back').onclick=()=>location.hash='#/';
 $('#tsol').onclick=()=>toggleSolved(cur);$('#trev').onclick=()=>toggleRev(cur);
 const focusMode=on=>{document.body.classList.toggle('focus',on);renderHead()};
 $('#tfoc').onclick=()=>focusMode(!document.body.classList.contains('focus'));
@@ -297,9 +305,9 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;
 
 /* routing, auth */
 function route(){const m=location.hash.match(/^#\/p\/([\w-]+)/);if(m)return openIde(m[1]);
- focusMode(false);mode=location.hash=='#/revise'?'rev':'all';$('#lt').textContent=mode=='rev'?'Revise':'Problems';
- $$('#side a.nv').forEach(a=>{const on=a.getAttribute('href')==(mode=='rev'?'dsa.html#/revise':'dsa.html#/');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
- $('#ide').hidden=true;$('#list').hidden=false;$('#lst').append($('#st'));document.title=(mode=='rev'?'Revise':'Problems')+' – ResumeForge';renderList();
+ focusMode(false);
+ $('#ide').hidden=true;$('#list').hidden=false;$('#lst').append($('#st'));document.title='DSA – ResumeForge';renderList();
+ if(location.hash=='#/revise')$('#rvh').scrollIntoView();
  if(cur){const i=ROWS.findIndex(p=>p.slug==cur);if(i>=0)select(i)}}
 addEventListener('hashchange',()=>{flush();route()});
 function logout(){localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')}

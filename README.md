@@ -3,7 +3,7 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html, dsa.html, shell.js, base.css, config.js -> Vercel
+frontend/   index.html (home + login), resume.html, dsa.html, shell.js, base.css, config.js -> Vercel
 backend/    server.js, package.json      -> Render
 render.yaml                              -> Render blueprint (API + database)
 ```
@@ -37,7 +37,7 @@ Create a repo and push this whole folder.
 - Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
 
 ## DSA prep
-`frontend/dsa.html` (**Problems** and **Revise** in the sidebar) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for all of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
+`frontend/dsa.html` (**DSA** in the sidebar; practice list and revise queue on one page) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for all of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
 
 **Where things are stored (Postgres):**
 - `problems`: the questions, one row per LeetCode slug: `title`, `difficulty` (E/M/H), `topic`, `ord` (list order), and `judge` (JSONB, null when the problem only links to LeetCode). `GET /api/problems` returns the whole table; the page loads it on open.
@@ -56,4 +56,4 @@ ResumeForge has no AI of its own and never uses a built-in or shared key. AI fea
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
 
 ## Interface
-The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).
+Pages: **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).

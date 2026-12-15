@@ -19,7 +19,7 @@ These never ship. Checked again at the end with unslop.
 - No emoji anywhere in the UI. Icons are one line set (the existing inline SVGs), 16px, stroke 1.5, text color
 - No rows of identical stat cards. The current 5-card `.stats` grid is replaced by the tally strip and one sentence
 - No hero sections. The login page loses its marketing split ("A clean, one-page resume that...") and is just a form
-- No greetings or filler ("Welcome back", "Track the core interview problems..."). Titles name the place: `Problems`, `Revise`, `Resume`
+- No greetings or filler ("Welcome back", "Track the core interview problems..."). Titles name the place: `Home`, `DSA`, `Resume`
 - No exclamation marks, no trailing periods on labels or buttons, no hype words
 - No Inter. No uppercase tracked labels (the resume document's own section headings are exempt; that is ATS convention, not UI)
 - No toasts. Saves and results show as quiet inline status text where the action happened
@@ -115,13 +115,15 @@ It reads like pencil tallies in a margin: dense, quiet, and only colored where w
 
 ## Layout
 
+Three pages in the sidebar: Home, DSA, Resume. Home is two plain columns (DSA: next problem and revise queue; Resume: recent resumes and the DSA line), lists not cards, and no tally strip (that stays on DSA). The DSA page holds the revise queue above the practice list; there is no separate Revise view.
+
 ```
 Desktop (≥ 900px)                         Mobile (< 900px)
 ┌────────┬───────────────────────────┐    ┌──────────────────────┐
 │ Prep   │ Problems                  │    │ ≡  Problems     ⌘K   │
 │        │ ||. |  ||| .|  12-day ... │    ├──────────────────────┤
-│Problems│ [search] [topic] [diff]   │    │ ||.|  ||| .|         │
-│Revise 6│ ───────────────────────── │    │ 12-day streak, ...   │
+│Home    │ [search] [topic] [diff]   │    │ ||.|  ||| .|         │
+│DSA    6│ ───────────────────────── │    │ 12-day streak, ...   │
 │Resume  │ ✓ Two Sum       Easy  Arr │    │ [search]             │
 │        │ ○ 3Sum          Med   Two │    │ ✓ Two Sum      Easy  │
 │ ⌘K     │ ...                       │    │ ...                  │
