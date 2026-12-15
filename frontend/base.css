@@ -59,6 +59,18 @@ button.status{cursor:pointer}button.status:hover{background:var(--s2)}.status:em
 
 /* dialogs and command palette */
 dialog{padding:0;border:1px solid var(--line);border-radius:8px;background:var(--s1);color:var(--tx)}
+/* AI settings dialog (shell.js) */
+#aid{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px)}
+#aid form{padding:24px}#aid h2{font-size:20px;line-height:28px;margin:0}
+#aid label{display:block;font-size:13px;line-height:20px;color:var(--tx2);margin-top:12px}
+#aid label small{display:block;font-size:12px;line-height:16px;color:var(--tx3)}
+#aid input,#aid select{display:block;width:100%;margin-top:4px}#aid input{padding:4px 8px;font-size:15px;line-height:24px}
+#aid .byok{margin:12px 0 4px;font-size:13px;line-height:20px;color:var(--tx2)}
+#aid .hint{font-size:12px;line-height:16px;color:var(--tx3);margin:4px 0 0}
+#aid .krow{display:flex;gap:8px;align-items:end}#aid .krow label{flex:1}#aid .krow .b{height:34px}
+#aid #aitest{margin-top:12px}#aiget{color:var(--tx)}
+#aires{font-size:13px;min-height:20px;margin-top:8px}#aires.ok{color:var(--ac)}#aires.err{color:var(--bad)}
+#aid .dfoot{display:flex;gap:8px;align-items:center;margin-top:24px}#aid .dfoot .sp{flex:1}
 dialog::backdrop{background:rgba(0,0,0,.4)}
 #pal{width:min(560px,calc(100vw - 32px));margin-top:12vh}
 #pal input{width:100%;height:48px;border:0;border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;padding:0 16px;font-size:15px;background:none}

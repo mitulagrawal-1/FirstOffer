@@ -4,7 +4,7 @@ const Shell = (() => {
   const I = {
     home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', mark: 'M6 4h12v16l-6-4-6 4z', file: 'M14 3H6v18h12V7zM14 3v4h4',
     find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
-    out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', menu: 'M4 7h16M4 12h16M4 17h16'
+    out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', key: 'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3', menu: 'M4 7h16M4 12h16M4 17h16'
   };
   const ic = n => `<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${I[n]}"/></svg>`;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform), mod = mac ? '⌘' : 'Ctrl';
@@ -27,12 +27,14 @@ const Shell = (() => {
       ${nav('./', 'home', 'home', 'Home')}${nav('dsa.html', 'dsa', 'list', 'DSA')}${nav('resume.html', 'resume', 'file', 'Resume')}
       <span class=side-sp></span>
       <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
+      <button class=nv id=aib>${ic('key')}AI settings</button>
       <button class=nv id=theme>${ic('moon')}Theme</button>
       <button class=nv id=lo>${ic('out')}Log out</button>
       <div class=side-who id=who></div></nav>
       <dialog id=pal aria-label="Command palette"><input id=palq placeholder="Go to a problem or run a command" aria-label=Command autocomplete=off spellcheck=false><ul id=pall role=listbox></ul></dialog>`);
     document.getElementById('who').textContent = localStorage.getItem('rf_email') || '';
     document.getElementById('theme').onclick = theme;
+    document.getElementById('aib').onclick = () => aiSettings();
     document.getElementById('palb').onclick = palette;
     const side = document.getElementById('side'), mnu = document.getElementById('mnu');
     mnu.onclick = () => mnu.setAttribute('aria-expanded', side.classList.toggle('open'));
@@ -44,7 +46,7 @@ const Shell = (() => {
     const go = h => () => { location.href = h };
     const base = [
       { label: 'Home', hint: 'Page', run: go('./') }, { label: 'DSA', hint: 'Page', run: go('dsa.html') },
-      { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+      { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
     const list = typeof SHEET != 'undefined' && SHEET.length ? SHEET : loaded || [];
     const probs = list.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) }));
@@ -108,7 +110,70 @@ const Shell = (() => {
     return `Solved ${done.length} core data structures and algorithms problems (${mix}) across ${tops.length} topic${tops.length > 1 ? 's' : ''}, including ${tops.slice(0, 2).join(' and ')}`;
   }
   const ago = t => { const s = (Date.now() - t) / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); for (const [u, n] of [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return f.format(-Math.floor(s / n), u); return 'just now' };
+  /* AI settings: one Gemini key and a model per feature, saved per account in this browser. Pages read Shell.ai() and listen for 'aichange' */
+  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'DSA hints', 'The Hint button on a problem']];
+  const aiStore = () => 'rf_ai_' + localStorage.getItem('rf_email');
+  function ai() {
+    let c; try { c = JSON.parse(localStorage.getItem(aiStore())) } catch (_) { }
+    if (c && !c.quick) c = c.provider == 'google' && c.model ? { key: c.key, quick: c.model, deep: c.model } : null; // keys saved before Gemini-only
+    if (c && !c.hint) c.hint = 'gemini-2.5-flash';
+    return c?.key ? c : null;
+  }
+  // Auto-pick per feature: Flash-Lite for quick fixes, Pro for analysis, Flash for hints (gemini-2.5-flash when the key has it); newest stable first
+  const mrank = (m, u) => {
+    if (/tts|image|audio|live|embed|vision|robotics|computer|learnlm|gemma|aqa/i.test(m)) return -1;
+    const v = parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
+    const f = /pro/.test(m) ? (u == 'deep' ? 3 : 0) : /lite/.test(m) ? (u == 'quick' ? 3 : 0) : /flash/.test(m) ? (u == 'deep' ? 1 : u == 'hint' ? 3 : 2) : 0;
+    return f * 100 + v * 10 + (/preview|exp/.test(m) ? 0 : 1);
+  };
+  let MODELS = [], loadedFor = '';
+  const best = u => u == 'hint' && MODELS.includes('gemini-2.5-flash') ? 'gemini-2.5-flash' : MODELS.reduce((b, m) => mrank(m, u) > mrank(b, u) ? m : b, MODELS[0] || '');
+  const $i = id => document.getElementById(id), ar = (m, c) => { $i('aires').textContent = m; $i('aires').className = c || '' };
+  function fillModels(cur) {
+    const o = MODELS.map(m => `<option>${esc(m)}</option>`).join('');
+    for (const [u] of USES) { const s = $i('ai-' + u); s.innerHTML = o; s.value = MODELS.includes(cur?.[u]) ? cur[u] : best(u) }
+  }
+  const picked = () => Object.fromEntries(USES.map(([u]) => [u, $i('ai-' + u).value]));
+  async function loadModels() {
+    const key = $i('aik').value.trim(); if (!key) { ar('Paste your API key first', 'err'); return false }
+    ar('Checking your key with Google…');
+    try {
+      const cur = picked(), r = await fetch((window.API_URL || '') + '/api/ai/models', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('rf_token') }, body: JSON.stringify({ key }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Could not check the key');
+      MODELS = j.models.sort().reverse(); if (!MODELS.length) throw new Error('This key has no Gemini models available');
+      loadedFor = key; fillModels(cur); ar(`Key works · ${MODELS.length} Gemini models available`, 'ok'); return true;
+    } catch (e) { ar(e.message, 'err'); return false }
+  }
+  function aiSettings(msg, cls) {
+    if (!$i('aid')) {
+      document.body.insertAdjacentHTML('beforeend', `<dialog id=aid aria-labelledby=aih><form id=aif novalidate>
+ <h2 id=aih>AI settings</h2>
+ <p class=byok>AI features use only the Gemini API key you enter here, and every request runs on your own Google account. There is no built-in or shared key. Without a key, AI stays off.</p>
+ <div class=krow><label>Your Gemini API key<input id=aik type=password autocomplete=off spellcheck=false placeholder="Paste your API key"></label><button type=button class="b" id=aishow aria-label="Show key">Show</button></div>
+ <p class=hint>No key yet? <a id=aiget href="https://aistudio.google.com/apikey" target=_blank rel="noopener noreferrer">Get an API key from Google AI Studio</a></p>
+ <button type=button class="b" id=aitest>Load my models</button>
+ <div id=aires role=status></div>
+ ${USES.map(([u, n, d]) => `<label>${n}<small>${d}</small><select id=ai-${u}></select></label>`).join('')}
+ <p class=hint>Every Gemini model your key can use is listed, with a sensible one picked for each feature; change any of them.</p>
+ <p class=hint>Your key is saved only in this browser, for this ResumeForge account. Each AI request sends it through this app's server straight to Google; the server never stores or logs it.</p>
+ <div class=dfoot><button type=button class="b g d" id=airm>Remove key</button><span class=sp></span><button type=button class=b id=aicancel>Cancel</button><button class="b p">Save</button></div>
+</form></dialog>`);
+      $i('aishow').onclick = () => { const k = $i('aik'), s = k.type == 'password'; k.type = s ? 'text' : 'password'; $i('aishow').textContent = s ? 'Hide' : 'Show' };
+      $i('aicancel').onclick = () => $i('aid').close();
+      $i('aitest').onclick = loadModels;
+      $i('aif').onsubmit = async e => {
+        e.preventDefault(); const key = $i('aik').value.trim();
+        if (loadedFor != key && !await loadModels()) return;
+        localStorage.setItem(aiStore(), JSON.stringify({ key, ...picked() })); $i('aid').close(); dispatchEvent(new Event('aichange'));
+      };
+      $i('airm').onclick = () => { localStorage.removeItem(aiStore()); $i('aid').close(); dispatchEvent(new Event('aichange')) };
+    }
+    const c = ai();
+    $i('aik').value = c?.key || ''; $i('aik').type = 'password'; $i('aishow').textContent = 'Show'; ar(msg || '', cls);
+    MODELS = c ? [...new Set(USES.map(([u]) => c[u]))] : []; loadedFor = ''; fillModels(c); $i('airm').hidden = !c;
+    $i('aid').showModal(); if (c) loadModels();
+  }
   const count = n => { const e = document.getElementById('revn'); if (e) e.textContent = n || '' };
 
-  return { init, typing, dsa, problems, dsaLine, ago, count, mod, theme };
+  return { init, typing, dsa, problems, dsaLine, ago, count, mod, theme, ai, aiSettings };
 })();

@@ -22,7 +22,7 @@
 .gh{font-size:15px;font-weight:600;margin:24px 0 4px}
 .hint{font-size:12px;line-height:16px;color:var(--tx3);margin:4px 0 0}
 label{display:block;font-size:13px;line-height:20px;color:var(--tx2);margin-top:12px}
-#fm input:not([type=range]):not([type=checkbox]):not([type=color]),#fm textarea,#aid input{display:block;width:100%;margin-top:4px;padding:4px 8px;font-size:15px;line-height:24px}
+#fm input:not([type=range]):not([type=checkbox]):not([type=color]),#fm textarea{display:block;width:100%;margin-top:4px;padding:4px 8px;font-size:15px;line-height:24px}
 textarea{resize:vertical}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 #f-p,.sec,[data-d=sum]{scroll-margin-top:56px}
@@ -95,19 +95,16 @@ input[type=range]{display:block;width:100%;padding:0;border:0;min-height:0;accen
 
 
 /* AI settings dialog */
-#aid,#imd{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px)}
-#aid form,#imd form{padding:24px}#aid h2,#imd h2{font-size:20px;line-height:28px}
+#imd{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px)}
+#imd form{padding:24px}#imd h2{font-size:20px;line-height:28px}
 .byok{margin:12px 0 4px;font-size:13px;line-height:20px;color:var(--tx2)}
 .krow{display:flex;gap:8px;align-items:end}.krow label{flex:1}.krow .b{height:34px}
-#aiget{color:var(--tx)}
-#aires,#imres{font-size:13px;min-height:20px;margin-top:8px}#aires.ok,#imres.ok{color:var(--ac)}#aires.err,#imres.err{color:var(--bad)}
+#imres{font-size:13px;min-height:20px;margin-top:8px}#imres.ok{color:var(--ac)}#imres.err{color:var(--bad)}
 .dfoot{display:flex;gap:8px;align-items:center;margin-top:24px}.dfoot .sp{flex:1}
 .aion{display:flex;gap:8px;align-items:center;padding:8px 12px;margin-top:16px;border:1px solid var(--line);border-radius:6px;font-size:13px}
 .aion div{flex:1;min-width:0}.aion b{display:block;font-weight:500}.aion span{color:var(--tx3)}
 .aioff{padding:32px 0 8px}.aioff h3{margin:0 0 4px;font-size:15px;font-weight:600}.aioff p{color:var(--tx2);font-size:13px;line-height:20px;margin:0 0 16px;max-width:44ch}
 
-#aid label small{display:block;font-size:12px;line-height:16px;color:var(--tx3)}
-#aid select{display:block;width:100%;margin-top:4px}
 .jdrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .upl{display:inline-flex;gap:8px;align-items:center;margin:0;color:var(--tx);flex:none}
 .fchip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:0 4px 0 8px;font-size:13px}
@@ -140,7 +137,7 @@ input[type=range]{display:block;width:100%;padding:0;border:0;min-height:0;accen
  <button class="b g i ed-only" id=un data-a=undo data-ic=undo title="Undo (Ctrl+Z)" aria-label=Undo></button>
  <button class="b g i ed-only" id=re data-a=redo data-ic=redo title="Redo (Ctrl+Y)" aria-label=Redo></button>
  <span class="sep ed-only"></span>
- <button class="b g i" data-a=aiset data-ic=key title="AI settings (your own API key)" aria-label="AI settings"></button>
+ 
  <button class="b p ed-only" data-a=pdf data-ic=dl><span class=lbl>Export PDF</span></button>
 </div>
 <div id=dash hidden></div>
@@ -148,18 +145,6 @@ input[type=range]{display:block;width:100%;padding:0;border:0;min-height:0;accen
 <div id=ed><div id=fm></div>
 <div id=pvbox><div class=pvbar><span id=fitnote role=status></span></div><div id=sc><div id=pg class=page><div id=c class=doc></div></div></div></div></div></div>
 </main>
-<dialog id=aid aria-labelledby=aih><form id=aif novalidate>
- <h2 id=aih>AI settings</h2>
- <p class=byok>AI features use only the Gemini API key you enter here, and every request runs on your own Google account. There is no built-in or shared key. Without a key, AI stays off.</p>
- <div class=krow><label>Your Gemini API key<input id=aik type=password autocomplete=off spellcheck=false placeholder="Paste your API key"></label><button type=button class="b" id=aishow aria-label="Show key">Show</button></div>
- <p class=hint>No key yet? <a id=aiget href="https://aistudio.google.com/apikey" target=_blank rel="noopener noreferrer">Get an API key from Google AI Studio</a></p>
- <button type=button class="b" id=aitest>Load my models</button>
- <div id=aires role=status></div>
- <div class=g2><label>Quick tasks model<small>Fixing or rewriting one line</small><select id=aiq></select></label><label>Deep tasks model<small>ATS check and job match</small><select id=aidp></select></label></div>
- <p class=hint>Every Gemini model your key can use is listed. A lighter, faster model is picked for quick tasks and a stronger one for deep tasks; change either if you like.</p>
- <p class=hint>Your key is saved only in this browser, for this ResumeForge account. Each AI request sends it through this app's server straight to the provider; the server never stores or logs it.</p>
- <div class=dfoot><button type=button class="b g d" id=airm>Remove key</button><span class=sp></span><button type=button class=b id=aicancel>Cancel</button><button class="b p">Save</button></div>
-</form></dialog>
 <dialog id=imd aria-labelledby=imh><form id=imf novalidate>
  <h2 id=imh>Import a resume</h2>
  <p class=hint>Your own Gemini key reads your resume and fills in a new one here that you can edit as usual. Nothing is rewritten, but check the result: AI can misread details.</p>
@@ -332,7 +317,7 @@ document.addEventListener('change',async e=>{const id=e.target.id,f=e.target.fil
 /* Import: a resume PDF or LaTeX source -> AI (deep model) -> a new, normal editable resume */
 let IM={};const imDlg=$('#imd'),im=(m,c)=>{$('#imres').textContent=m;$('#imres').className=c||''};
 function imMode(m){IM.mode=m;$$('#imseg button').forEach(b=>{b.classList.toggle('on',b.dataset.m==m);b.setAttribute('aria-pressed',b.dataset.m==m)});$('#im-pdf').hidden=m!='pdf';$('#im-tex').hidden=m!='tex';im('')}
-function openImport(){if(!aiOn()){openAI();ar('Importing a resume uses AI, so it needs your own Gemini API key. Add it here first.','err');return}
+function openImport(){if(!aiOn()){Shell.aiSettings('Importing a resume uses AI, so it needs your own Gemini API key. Add it here first.','err');return}
  IM={};$('#imname').textContent='';$('#imtex').value='';imMode('pdf');$('#imgo').disabled=false;imDlg.showModal()}
 $('#imseg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)imMode(b.dataset.m)};
 $('#imcancel').onclick=()=>imDlg.close();
@@ -375,27 +360,8 @@ function reset(){clearTimeout(ht);hist=[];fut=[];snap=JSON.stringify(R);ub()}
 function ub(){$('#un').disabled=!hist.length;$('#re').disabled=!fut.length}
 function undo(back){commit();const[from,to]=back?[hist,fut]:[fut,hist];if(!from.length)return;to.push(snap);snap=from.pop();R=JSON.parse(snap);form();touch();clearTimeout(ht);ub()}
 const mv=(a,i,d)=>{const j=i+d;if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]]};
-async function ai(p,json,deep,pdf){if(!aiOn()){openAI();return null}try{return (await API('POST','/api/ai',{key:AIC.key,model:deep?AIC.deep:AIC.quick,prompt:p,json:!!json,pdf})).result}catch(e){toast(e.message,'err');return null}}
+async function ai(p,json,deep,pdf){if(!aiOn()){Shell.aiSettings();return null}try{return (await API('POST','/api/ai',{key:AIC.key,model:deep?AIC.deep:AIC.quick,prompt:p,json:!!json,pdf})).result}catch(e){toast(e.message,'err');return null}}
 /* AI settings: the user's own Gemini key, kept in this browser per account */
-const aiDlg=$('#aid'),aiStore=()=>'rf_ai_'+EMAIL,ar=(m,c)=>{$('#aires').textContent=m;$('#aires').className=c||''};
-let MODELS=[],loadedFor='';
-// Auto-pick: a lighter model (Flash-Lite, then Flash) for quick tasks, the strongest (Pro) for deep tasks, newest stable version first.
-const mrank=(m,deep)=>{if(/tts|image|audio|live|embed|vision|robotics|computer|learnlm|gemma|aqa/i.test(m))return -1;
- const v=parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1])||0,f=/pro/.test(m)?(deep?3:0):/lite/.test(m)?(deep?0:3):/flash/.test(m)?(deep?1:2):0;return f*100+v*10+(/preview|exp/.test(m)?0:1)};
-const best=(deep)=>MODELS.reduce((b,m)=>mrank(m,deep)>mrank(b,deep)?m:b,MODELS[0]||'');
-function fillModels(q,d){const o=MODELS.map(m=>`<option>${esc(m)}</option>`).join('');$('#aiq').innerHTML=o;$('#aidp').innerHTML=o;$('#aiq').value=MODELS.includes(q)?q:best(0);$('#aidp').value=MODELS.includes(d)?d:best(1)}
-async function loadModels(){const key=$('#aik').value.trim();if(!key){ar('Paste your API key first','err');return false}ar('Checking your key with Google…');
- try{const q=$('#aiq').value,d=$('#aidp').value;MODELS=(await API('POST','/api/ai/models',{key})).models.sort().reverse();if(!MODELS.length)throw new Error('This key has no Gemini models available');
-  loadedFor=key;fillModels(q,d);ar(`Key works · ${MODELS.length} Gemini models available`,'ok');return true}catch(e){ar(e.message,'err');return false}}
-function openAI(){$('#aik').value=AIC?.key||'';$('#aik').type='password';$('#aishow').textContent='Show';ar('');
- MODELS=AIC?[...new Set([AIC.quick,AIC.deep])]:[];loadedFor='';fillModels(AIC?.quick,AIC?.deep);$('#airm').hidden=!AIC;aiDlg.showModal();if(AIC)loadModels()}
-$('#aishow').onclick=()=>{const k=$('#aik'),s=k.type=='password';k.type=s?'text':'password';$('#aishow').textContent=s?'Hide':'Show'};
-$('#aicancel').onclick=()=>aiDlg.close();
-$('#aitest').onclick=loadModels;
-$('#aif').onsubmit=async e=>{e.preventDefault();const key=$('#aik').value.trim();
- if(loadedFor!=key&&!await loadModels())return;
- AIC={key,quick:$('#aiq').value,deep:$('#aidp').value};localStorage.setItem(aiStore(),JSON.stringify(AIC));aiDlg.close();form();toast('AI is on, using your own Gemini key')};
-$('#airm').onclick=()=>{AIC=null;localStorage.removeItem(aiStore());aiDlg.close();form();toast('API key removed, AI is off')};
 const plain=()=>JSON.stringify({header:R.p,summary:R.sum,sections:R.order.map(k=>[SEC[k],live(k)])});
 function st(m,c){const s=$('#st');s.textContent=m;s.className='status ed-only '+(c||'')}
 // no toasts: messages show as the inline status next to the save state
@@ -409,7 +375,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(a=='eu'||a=='ed'){mv(R.secs[k],i,a=='eu'?-1:1);form();touch(1);return}
  if(a=='set'){R[t.dataset.f]=t.dataset.v;form();touch(1);return}
  if(a=='undo'||a=='redo'){undo(a=='undo');return}
- if(a=='aiset'){openAI();return}
+ if(a=='aiset'){Shell.aiSettings();return}
  if(a=='imp'){const x=R.secs[k][i];t.disabled=true;t.textContent='Working…';const r=await ai(`You write ATS-friendly resume bullets for students and software developers. ${x.b.trim()?'Rewrite':'Write 3 strong bullets for'} this ${SEC[k]} entry. ${ACR} Each bullet max 28 words. Include numbers only if already present, otherwise use a placeholder like [X%]. Do not invent employers or facts. Return only the bullets, one per line, no symbols.\nEntry: ${x.h} | ${x.s} | ${x.d}\nCurrent bullets:\n${x.b}`);if(r){x.b=bl(r).join('\n')}form();if(r)touch(1);return}
  if(a=='imp0'){openImport();return}
  if(a=='ats'||a=='match'){runAI(a=='ats');return}
@@ -454,8 +420,8 @@ async function dashboard(){if(dirty)await save();await loadAll();show(true);
  $('#dash').innerHTML=`<div class=dnew><button class="b p" data-a=new title="Starts with example content">${ic('plus')}New resume</button><button class=b data-a=new data-v=blank title="Starts from an empty page">Blank resume</button><button class=b data-a=imp0 title="From a PDF or LaTeX code, using your Gemini key">Import resume</button></div><div class=grid>${cards}</div>`}
 /* login lives on the home page (index.html) */
 function logout(){localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')}
-async function boot(){if(!TOKEN)return location.replace('./');$('#who').textContent=EMAIL;try{AIC=JSON.parse(localStorage.getItem(aiStore()))}catch(_){AIC=null}
- if(AIC&&!AIC.quick)AIC=AIC.provider=='google'&&AIC.model?{key:AIC.key,quick:AIC.model,deep:AIC.model}:null; /* keys saved before Gemini-only: other providers no longer work */
+async function boot(){if(!TOKEN)return location.replace('./');$('#who').textContent=EMAIL;AIC=Shell.ai();
+ addEventListener('aichange',()=>{AIC=Shell.ai();form();toast(AIC?'AI is on, using your own Gemini key':'API key removed, AI is off')});
  form();await loadAll();
  // links from Home: #new starts a resume, #<id> opens one
  const h=decodeURIComponent(location.hash.slice(1)),hit=list.find(z=>z.id==h);history.replaceState(null,'',location.pathname);

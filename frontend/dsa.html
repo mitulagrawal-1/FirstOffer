@@ -274,14 +274,13 @@ $('#back').onclick=()=>location.hash='#/';
 $('#tsol').onclick=()=>toggleSolved(cur);$('#trev').onclick=()=>toggleRev(cur);
 const focusMode=on=>{document.body.classList.toggle('focus',on);renderHead()};
 $('#tfoc').onclick=()=>focusMode(!document.body.classList.contains('focus'));
-/* hints: the user's own Gemini key (saved in Resume, AI settings), always gemini-2.5-flash; each click goes one step further */
+/* hints: the user's own Gemini key and hint model from AI settings (sidebar); each click goes one step further */
 $('#thint').onclick=async()=>{const box=$('#hint'),b=$('#thint'),slug=cur,say=(t,c)=>box.insertAdjacentHTML('beforeend',`<p${c?' class='+c:''}>${t}</p>`);
- let key;try{key=JSON.parse(localStorage.getItem('rf_ai_'+localStorage.getItem('rf_email')))?.key}catch(_){}
- if(!key)return box.innerHTML='<p class=muted>Add your Gemini API key in <a href="resume.html">Resume</a>, AI settings, to get hints</p>';
+ const A=Shell.ai();if(!A)return Shell.aiSettings('Hints use AI, so they need your own Gemini API key. Add it here first.','err');
  const prev=[...box.querySelectorAll('p:not(.muted)')].map(p=>p.textContent);
  const prompt=`Problem: ${BY[slug].t}${J?.desc?'\n'+J.desc.replace(/<[^>]+>/g,''):''}\n\nMy current code:\n${ed?.getValue()||'(none yet)'}\n\n${prev.length?'Hints I already have:\n'+prev.map((h,i)=>i+1+'. '+h).join('\n')+'\n\nGive the next hint, one step further than those.':'Give a first hint.'} One or two sentences, plain text. Point at the idea or what is wrong in my code. Do not write code and do not give the full solution.`;
  b.disabled=true;b.textContent='Thinking';
- try{const r=await API('POST','/api/ai',{key,model:'gemini-2.5-flash',prompt});if(cur==slug)say(esc(r.result.trim()))}catch(e){if(cur==slug)say(esc(e.message),'muted')}
+ try{const r=await API('POST','/api/ai',{key:A.key,model:A.hint,prompt});if(cur==slug)say(esc(r.result.trim()))}catch(e){if(cur==slug)say(esc(e.message),'muted')}
  b.disabled=false;b.textContent='Hint'};
 $('#run').onclick=()=>judge(false);$('#sub').onclick=()=>judge(true);
 

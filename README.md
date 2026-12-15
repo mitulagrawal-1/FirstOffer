@@ -48,9 +48,10 @@ Create a repo and push this whole folder.
 `judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
 
 ## AI: bring your own key (Google Gemini)
-ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
+ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
 
-- **Models:** AI settings lists every Gemini model the key can use. A lighter model is picked for quick tasks (fixing one line) and a stronger one for deep tasks (ATS check, job match); either can be changed.
+- **Models:** AI settings lists every Gemini model the key can use and has one model per feature: quick fixes (Flash-Lite picked), analysis (ATS check, job match, import; Pro picked) and DSA hints (gemini-2.5-flash picked); any can be changed
+- **Hints (DSA):** the Hint button on a problem sends the problem and your current code to the hint model and gets back a short nudge, never code; each press goes one step further.
 - **ATS check tab:** paste or upload (PDF) a job description, or give a target role if there is none. Each suggestion points at one line of the resume and has **Fix with AI**, which rewrites that line (Action–Context–Result) and updates the resume.
 - **Job match tab:** skills that match or are missing, strong points to emphasise, and a recommended order for sections, entries and bullets, which can be applied with one click (undo with Ctrl+Z).
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
