@@ -115,7 +115,7 @@ It reads like pencil tallies in a margin: dense, quiet, and only colored where w
 
 ## Layout
 
-Three pages in the sidebar: Home, DSA, Resume. Home is two plain columns (DSA: next problem and revise queue; Resume: recent resumes and the DSA line), lists not cards, and no tally strip (that stays on DSA). The DSA page holds the revise queue above the practice list; there is no separate Revise view.
+Three pages in the sidebar: Home, DSA, Resume. Home opens with the tally strip (same code as DSA, from shell.js), then two columns: quick access (C continue, N next unsolved, R revise, E last resume, plus New) above recently solved; progress by difficulty above the three weakest topics (each opens DSA filtered to that topic). Lists and thin bars, no cards. The DSA page holds the revise queue above the practice list; there is no separate Revise view.
 
 ```
 Desktop (≥ 900px)                         Mobile (< 900px)

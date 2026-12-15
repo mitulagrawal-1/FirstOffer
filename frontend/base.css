@@ -58,6 +58,12 @@ button.status{cursor:pointer}button.status:hover{background:var(--s2)}.status:em
 .status.ok::before{background:var(--ac)}.status.dirty::before{background:var(--tx3)}.status.busy::before{background:var(--tx2)}.status.err{color:var(--bad)}.status.err::before{background:var(--bad)}
 
 /* dialogs and command palette */
+/* tally strip (shell.js tally) */
+.tally{display:flex;align-items:flex-end;gap:24px;margin-bottom:32px}
+.ticks{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;height:24px;overflow:hidden;border-bottom:1px solid var(--line)}
+.ticks i{flex:none;width:2px;height:2px;background:var(--line2)}.ticks i.n{background:var(--ac)}
+#sum{flex:none;margin:0;font-size:13px;line-height:20px;color:var(--tx2);min-width:300px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:899px){.tally{flex-direction:column;align-items:stretch;gap:8px}#sum{text-align:left;min-width:0}}
 dialog{padding:0;border:1px solid var(--line);border-radius:8px;background:var(--s1);color:var(--tx)}
 /* AI settings dialog (shell.js) */
 #aid{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px)}

@@ -12,10 +12,6 @@
 
 /* list */
 .wrap{max-width:1200px;padding:32px}
-.tally{display:flex;align-items:flex-end;gap:24px;margin-bottom:32px}
-.ticks{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;height:24px;overflow:hidden;border-bottom:1px solid var(--line)}
-.ticks i{flex:none;width:2px;height:2px;background:var(--line2)}.ticks i.n{background:var(--ac)}
-#sum{flex:none;margin:0;font-size:13px;line-height:20px;color:var(--tx2);min-width:300px;text-align:right}
 .topics{list-style:none;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 32px}
 .topics button{display:block;width:100%;padding:4px 0 8px;border:0;background:none;text-align:left;cursor:pointer;color:var(--tx2);font-size:13px;line-height:20px}
 .topics button:hover,.topics button[aria-pressed=true]{color:var(--tx)}
@@ -77,7 +73,7 @@ body.drag{user-select:none}body.drag iframe,body.drag #cm{pointer-events:none}
 .sk{font-size:12px;color:var(--tx3);display:flex;gap:12px;margin-right:8px}
 @media(max-width:359px){td:nth-child(4),th:nth-child(4){display:none}}
 @media(max-width:899px){
- .wrap{padding:24px 16px}.topics{grid-template-columns:1fr 1fr;gap:0 16px}.tally{flex-direction:column;align-items:stretch;gap:8px}#sum{text-align:left;min-width:0}
+ .wrap{padding:24px 16px}.topics{grid-template-columns:1fr 1fr;gap:0 16px}
  td:nth-child(3),th:nth-child(3),.keys,.sk,.ph .k{display:none}
  #ide{grid-template-columns:1fr;height:auto}#ide>section{min-height:0}.gut{display:none}
  .dsc{padding:16px}#work{grid-template-rows:48px 60vh 0 auto}#work.nj{grid-template-rows:48px 60vh}}
@@ -144,20 +140,12 @@ function refresh(){Shell.count(SHEET.filter(p=>revOf(p.slug)).length);if(cur&&!$
 
 /* list */
 const F={q:'',d:'',s:'',topic:'',j:false};let ROWS=[],sel=-1;
-const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function solvedDays(){const m={};for(const p of Object.values(P))if(p.status=='solved'&&p.solvedAt){const k=dkey(p.solvedAt);m[k]=(m[k]||0)+1}return m}
-function streak(m){let n=0;const d=new Date();if(!m[dkey(d)])d.setDate(d.getDate()-1);while(m[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 const filtered=()=>{const q=F.q.toLowerCase();return SHEET.filter(p=>(!q||p.t.toLowerCase().includes(q))&&(!F.d||p.d==F.d)&&(!F.s||stOf(p.slug)==F.s)&&(!F.topic||p.topic==F.topic)&&(!F.j||JUDGE[p.slug]))};
-let summary='';
-function renderTally(){const m=solvedDays(),solved=SHEET.filter(p=>stOf(p.slug)=='solved').length,rev=SHEET.filter(p=>revOf(p.slug)).length,s=streak(m),fmt=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});
- let h='';const d=new Date();d.setDate(d.getDate()-181);
- for(let i=0;i<182;i++,d.setDate(d.getDate()+1)){const n=m[dkey(d)]||0;h+=`<i${n?` class=n style="height:${Math.min(n,3)*8}px"`:''} data-t="${fmt.format(d)}, ${n} solved"></i>`}
- $('#ticks').innerHTML=h;summary=`${s}-day streak, ${solved} of ${SHEET.length} solved, ${rev} to revise`;$('#sum').textContent=summary;
+function renderTally(){const m=Shell.days(P),solved=SHEET.filter(p=>stOf(p.slug)=='solved').length,rev=SHEET.filter(p=>revOf(p.slug)).length;
+ Shell.tally($('#ticks'),$('#sum'),m,`${Shell.streak(m)}-day streak, ${solved} of ${SHEET.length} solved, ${rev} to revise`);
  const tops=[...new Set(SHEET.map(p=>p.topic))];
  $('#topics').innerHTML=tops.map(t=>{const a=SHEET.filter(p=>p.topic==t),n=a.filter(p=>stOf(p.slug)=='solved').length;
   return `<li><button data-t="${esc(t)}" aria-pressed=${F.topic==t}><b>${esc(t)}<span>${n}/${a.length}</span></b><s><i style="width:${n/a.length*100}%"></i></s></button></li>`}).join('')}
-$('#ticks').onmouseover=e=>{if(e.target.dataset.t)$('#sum').textContent=e.target.dataset.t};
-$('#ticks').onmouseleave=()=>$('#sum').textContent=summary;
 const row=(p,i,on)=>{const s=stOf(p.slug)=='solved',r=revOf(p.slug),n=P[p.slug]?.notes?.trim();
   return `<tr${on?' class=sel':''}${i>=0?` data-i=${i}`:''}><td><button class="stb${s?' on':''}" data-st="${p.slug}" aria-pressed=${s} aria-label="Solved: ${esc(p.t)}" title="${s?'Solved':'Mark solved'} (S)">${ic(s?'check':'circle')}</button></td>
   <td><a href="#/p/${p.slug}">${esc(p.t)}</a>${n?`<span class=nt title="Has notes" aria-label="Has notes">${ic('note')}</span>`:''}</td><td>${esc(p.topic)}</td><td>${DN[p.d]}</td>
@@ -315,6 +303,7 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;
 
 /* routing, auth */
 function route(){const m=location.hash.match(/^#\/p\/([\w-]+)/);if(m)return openIde(m[1]);
+ const t=location.hash.match(/^#\/t\/(.+)/);if(t){F.topic=decodeURIComponent(t[1]);history.replaceState(null,'','#/')}
  focusMode(false);
  $('#ide').hidden=true;$('#list').hidden=false;$('#lst').append($('#st'));document.title='DSA – ResumeForge';renderList();
  if(location.hash=='#/revise')$('#rvh').scrollIntoView();

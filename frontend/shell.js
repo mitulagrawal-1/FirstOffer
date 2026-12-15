@@ -173,7 +173,18 @@ const Shell = (() => {
     MODELS = c ? [...new Set(USES.map(([u]) => c[u]))] : []; loadedFor = ''; fillModels(c); $i('airm').hidden = !c;
     $i('aid').showModal(); if (c) loadModels();
   }
+  /* tally strip (the signature): one tick per day for 26 weeks, today on the right; 1/2/3+ solved = 8/16/24px. Hovering a tick puts its date in the summary slot */
+  const dkey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() };
+  const days = P => { const m = {}; for (const p of Object.values(P)) if (p.status == 'solved' && p.solvedAt) { const k = dkey(p.solvedAt); m[k] = (m[k] || 0) + 1 } return m };
+  const streak = m => { let n = 0; const d = new Date(); if (!m[dkey(d)]) d.setDate(d.getDate() - 1); while (m[dkey(d)]) { n++; d.setDate(d.getDate() - 1) } return n };
+  function tally(ticks, sum, m, summary) {
+    const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }), d = new Date(); let h = ''; d.setDate(d.getDate() - 181);
+    for (let i = 0; i < 182; i++, d.setDate(d.getDate() + 1)) { const n = m[dkey(d)] || 0; h += `<i${n ? ` class=n style="height:${Math.min(n, 3) * 8}px"` : ''} data-t="${fmt.format(d)}, ${n} solved"></i>` }
+    ticks.innerHTML = h; sum.textContent = summary;
+    ticks.onmouseover = e => { if (e.target.dataset.t) sum.textContent = e.target.dataset.t };
+    ticks.onmouseleave = () => sum.textContent = summary;
+  }
   const count = n => { const e = document.getElementById('revn'); if (e) e.textContent = n || '' };
 
-  return { init, typing, dsa, problems, dsaLine, ago, count, mod, theme, ai, aiSettings };
+  return { init, typing, dsa, problems, dsaLine, ago, days, streak, tally, count, mod, theme, ai, aiSettings };
 })();
