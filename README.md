@@ -50,7 +50,9 @@ Create a repo and push this whole folder.
 ## CAT 2027 tracker
 `frontend/cat.html` (**CAT 2027** in the sidebar) shows the study calendar in `frontend/cat-2027.md` as a Today, Week or Month view, with section and phase filters, ticks and an .ics export (Asia/Kolkata). The markdown file is the only copy of the plan: edit its tables and reload. Ticks are keyed by date, start and title, so changing any of those in a row clears its tick.
 
-Ticks and moved days are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
+**Missed and rest days:** unfinished work moves to the next study day, after that day's own work, and keeps moving until it is ticked (never onto exam day). 10 weekdays a month are rest days (fewer in the part months at each end), chosen by `restDays` in `frontend/cat.js`; any day can be switched on its day view. Daily reading is not carried over.
+
+Ticks, rest-day changes and moved days are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
 
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.

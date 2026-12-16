@@ -29,6 +29,7 @@
 .cell.out{background:var(--bg)}.cell.out .dn{color:var(--tx3)}
 .dn{align-self:flex-start;min-width:24px;height:24px;padding:0 4px;border:0;border-radius:6px;background:none;font:12px/24px var(--mono);cursor:pointer;color:var(--tx2)}.dn:hover{background:var(--s2)}
 .dn .wl{display:none}
+.cell.off{background:var(--bg)}.rl{padding:0 6px;font-size:12px;line-height:20px;color:var(--tx3)}
 .cell.now .dn{background:var(--ac);color:var(--ac-tx)}
 .ev{display:flex;align-items:center;gap:6px;width:100%;min-height:24px;padding:2px 6px;border:1px solid transparent;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);text-align:left;font-size:12px;line-height:16px;cursor:pointer}
 .ev:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}
@@ -38,11 +39,12 @@
 .ev.rest,.ev.rest:hover{background:none;color:var(--tx3)}.ev.rest .dot{background:none;border:1px solid var(--tx3)}
 .ev.done{color:var(--tx3);text-decoration:line-through}
 /* one day */
+.rb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;line-height:20px;color:var(--tx2)}
 .day{list-style:none;margin:0;padding:0}
 .day li{display:grid;grid-template-columns:24px 104px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
 .day input,#done{width:18px;height:18px;min-height:0;margin:1px 0 0;accent-color:var(--ac);cursor:pointer}
 .day time{font:13px/20px var(--mono);color:var(--tx2)}
-.day .t{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;text-align:left;font-size:15px;line-height:20px;font-weight:500;cursor:pointer}.day .t:hover{text-decoration:underline;text-underline-offset:3px}
+.day .t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0;border:0;background:none;text-align:left;font-size:15px;line-height:20px;font-weight:500;cursor:pointer}.day .t:hover{text-decoration:underline;text-underline-offset:3px}
 .day p{margin:4px 0 0;max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
 .day .rest .t,.day .rest p{color:var(--tx3)}.day .rest .t{font-weight:400}
 .day .done .t{color:var(--tx3);text-decoration:line-through}
@@ -67,7 +69,7 @@
   <section class=panel aria-labelledby=ttl>
    <div class=tools>
     <button class="b i" id=prev aria-label=Previous>‹</button><button class="b i" id=next aria-label=Next>›</button>
-    <h2 id=ttl aria-live=polite></h2><span class=sp></span>
+    <h2 id=ttl aria-live=polite></h2><span class=muted id=rc></span><span class=sp></span>
     <select id=ph aria-label=Phase><option value="">All phases</option></select>
     <button class=b data-v=day>Today</button><button class=b data-v=week>Week</button><button class=b data-v=month>Month</button>
    </div>
@@ -81,62 +83,68 @@ const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=t=>S
 if(!localStorage.getItem('rf_token'))location.replace('./');
 $('#lo').onclick=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.href='./'};
 
-/* ticks and shifted days, per account in this browser: {done:{"date start title":time}, shift:{date:minutes}} */
+/* per account in this browser: {done:{"date start title":time}, shift:{date:minutes}, rest:{date:true|false}}; rest overrides the planned rest days */
 const STORE='rf_cat:'+localStorage.getItem('rf_email');
-const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(STORE))}catch(_){}return{done:{},shift:{},...s}};
+const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(STORE))}catch(_){}return{done:{},shift:{},rest:{},...s}};
 let S=load();
 // read again before each write, so a second open tab is not overwritten
 function change(f){S=load();f(S);localStorage.setItem(STORE,JSON.stringify(S));render()}
 addEventListener('storage',e=>{if(e.key==STORE){S=load();render()}});
 
-let E=[],view='day',open=-1;const F={sec:'',ph:''};
-const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
-let cur=today();
+let E=[],P=[],REST=new Set(),view='day',open=-1;const F={sec:'',ph:''};
+const today=()=>Cat.ist(Date.now());
+let cur=today(),was=cur;
+// left open past midnight: move to the new day, which is when missed work carries over
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(cur==was)cur=t;was=t;render()});
 const fmt=(d,o)=>new Intl.DateTimeFormat(undefined,{timeZone:'UTC',...o}).format(new Date(d));
 const monday=d=>Cat.add(d,-((new Date(d).getUTCDay()+6)%7));
 const isDone=e=>!!S.done[Cat.key(e)],shown=e=>(!F.sec||e.section==F.sec)&&(!F.ph||e.phase==F.ph);
-const at=(e,t)=>Cat.move(t,S.shift[e.date]||0),time=e=>Cat.timed(e)?at(e,e.start)+'–'+at(e,e.end):e.start;
+const time=e=>e.from?e.from+'–'+e.to:e.type=='exam'?'All day':'Any time';
+const inPlan=d=>d>=E[0].date&&d<E.at(-1).date,resting=d=>inPlan(d)&&(S.rest[d]??REST.has(d));
+const origin=e=>e.on!=e.date?'From '+fmt(e.date,{weekday:'short',day:'numeric',month:'short'}):'';
 const marked=e=>e.type=='checkpoint'||e.type=='exam';
-const cls=e=>`${e.section.split(' ')[0]}${marked(e)?' mark':''}${e.type=='rest'?' rest':''}${isDone(e)?' done':''}`;
-const tag=e=>marked(e)?`<span class=tag>${e.type=='exam'?'Exam':'Checkpoint'}</span>`:'';
+const cls=e=>`${e.section.split(' ')[0]}${marked(e)?' mark':''}${e.type=='rest'||resting(e.on)&&!isDone(e)?' rest':''}${isDone(e)?' done':''}`;
+const tag=e=>marked(e)?`<span class=tag>${e.type=='exam'?'Exam':'Checkpoint'}</span>`:'',moved=e=>origin(e)?`<span class=tag>${origin(e)}</span>`:'';
 
 function progress(){
- const t=today(),left=Math.round((Date.parse(E.at(-1).date)-Date.parse(t))/864e5),late=E.filter(e=>e.date<t&&e.type!='rest'&&!isDone(e)).length;
- $('#sum2').textContent=`${left>0?left+(left==1?' day':' days')+' to CAT, ':''}${E.filter(isDone).length} of ${E.length} done${late?`, ${late} missed`:''}`;
+ const late=P.filter(e=>e.late).length;
+ $('#sum2').textContent=`${E.filter(isDone).length} of ${E.length} done${late?`, ${late} carried over`:''}`;
  $('#secs').innerHTML=[...new Set(E.map(e=>e.section))].map(s=>{const a=E.filter(e=>e.section==s&&(!F.ph||e.phase==F.ph)),n=a.filter(isDone).length;
   return `<li><button id="s-${esc(s)}" class="${esc(s)}" data-s="${esc(s)}" aria-pressed=${F.sec==s}><b><i class=dot></i>${esc(s)}<em>${n}/${a.length}</em></b><s class=meter><i style="width:${a.length?n/a.length*100:0}%"></i></s></button></li>`}).join('')}
 
 function grid(from,weeks){
  let h=[...Array(7)].map((_,i)=>`<div class=wd>${fmt(Cat.add(from,i),{weekday:'short'})}</div>`).join('');
- for(let i=0;i<weeks*7;i++){const d=Cat.add(from,i),a=E.filter(e=>e.date==d&&shown(e)),out=view=='month'&&d.slice(0,7)!=cur.slice(0,7);
-  h+=`<div class="cell${out?' out':''}${d==today()?' now':''}${a.length?'':' none'}"><button class=dn id="d${d}" data-d=${d} aria-label="Open ${fmt(d,{dateStyle:'full'})}">${+d.slice(8)}<span class=wl> ${fmt(d,{month:'short',weekday:'short'})}</span></button>`
-   +a.map(e=>`<button class="ev ${cls(e)}" id=v${e.i} data-i=${e.i} title="${esc(e.title)}" aria-label="${esc([e.title,e.section,time(e),marked(e)?e.type:'',isDone(e)?'done':''].filter(Boolean).join(', '))}"><i class=dot></i><span><small>${time(e)}</small>${esc(e.title)}</span></button>`).join('')+'</div>'}
+ for(let i=0;i<weeks*7;i++){const d=Cat.add(from,i),a=P.filter(e=>e.on==d&&shown(e)),off=resting(d),out=view=='month'&&d.slice(0,7)!=cur.slice(0,7);
+  h+=`<div class="cell${out?' out':''}${off?' off':''}${d==today()?' now':''}${a.length||off?'':' none'}"><button class=dn id="d${d}" data-d=${d} aria-label="Open ${fmt(d,{dateStyle:'full'})}">${+d.slice(8)}<span class=wl> ${fmt(d,{month:'short',weekday:'short'})}</span></button>${off?'<span class=rl>Rest day</span>':''}`
+   +a.map(e=>`<button class="ev ${cls(e)}" id=v${e.i} data-i=${e.i} title="${esc(e.title)}" aria-label="${esc([e.title,e.section,time(e),origin(e),marked(e)?e.type:'',isDone(e)?'done':''].filter(Boolean).join(', '))}"><i class=dot></i><span><small>${time(e)}</small>${esc(e.title)}</span></button>`).join('')+'</div>'}
  return `<div class="cal ${view}">${h}</div>`}
 
 function day(){
- const all=E.filter(e=>e.date==cur),a=all.filter(shown);
- if(a.length)return `<ul class=day>${a.map(e=>`<li class="${cls(e)}"><input type=checkbox id=t${e.i} data-t=${e.i} aria-label="Done: ${esc(e.title)}"${isDone(e)?' checked':''}><time>${time(e)}</time><div><button class=t id=v${e.i} data-i=${e.i}><i class=dot></i>${esc(e.title)}${tag(e)}</button><p>${esc(e.details)}</p></div></li>`).join('')}</ul>`;
- const n=E.find(e=>e.date>cur&&shown(e));
- return `<p class=empty>${all.length?'Nothing on this day matches the filters':'Nothing planned'}${n?`<button class="b s" data-d=${n.date}>Next: ${fmt(n.date,{weekday:'short',day:'numeric',month:'short'})}</button>`:''}</p>`}
+ const all=P.filter(e=>e.on==cur),a=all.filter(shown),off=resting(cur);
+ const bar=inPlan(cur)&&(off||cur>=today())?`<p class=rb>${off?'<span>Rest day. Its work moves to the next study day</span>':''}${cur>=today()?`<button class="b s" id=rest>${off?'Study on this day':'Make this a rest day'}</button>`:''}</p>`:'';
+ if(a.length)return bar+`<ul class=day>${a.map(e=>`<li class="${cls(e)}"><input type=checkbox id=t${e.i} data-t=${e.i} aria-label="Done: ${esc(e.title)}"${isDone(e)?' checked':''}><time>${time(e)}</time><div><button class=t id=v${e.i} data-i=${e.i}><i class=dot></i>${esc(e.title)}${tag(e)}${moved(e)}</button><p>${esc(e.details)}</p></div></li>`).join('')}</ul>`;
+ const n=P.find(e=>e.on>cur&&shown(e));
+ return bar+`<p class=empty>${all.length?'Nothing on this day matches the filters':off?'Nothing to do':'Nothing planned'}${n?`<button class="b s" data-d=${n.on}>Next: ${fmt(n.on,{weekday:'short',day:'numeric',month:'short'})}</button>`:''}</p>`}
 
 function render(){
  if(!E.length)return;
  const f=document.activeElement?.id; // the lists are rebuilt, so put keyboard focus back after
- progress();
+ P=Cat.place(E,S,today(),REST);progress();
  const m=monday(cur),first=monday(cur.slice(0,8)+'01'),y={day:'numeric',month:'short',year:'numeric'};
  const last=Cat.add(stepMonth(1),-1);
  $('#ttl').textContent=view=='day'?(cur==today()?'Today, ':'')+fmt(cur,{weekday:'short',...y}):view=='week'?`${fmt(m,{day:'numeric',month:'short'})} – ${fmt(Cat.add(m,6),y)}`:fmt(cur,{month:'long',year:'numeric'});
+ {let n=0;for(let d=cur.slice(0,8)+'01',z=stepMonth(1);d<z;d=Cat.add(d,1))n+=resting(d);$('#rc').textContent=n?`${n} rest day${n>1?'s':''} in ${fmt(cur,{month:'long'})}`:''}
  $('#view').innerHTML=view=='day'?day():view=='week'?grid(m,1):grid(first,(Date.parse(monday(last))-Date.parse(first))/6048e5+1);
  $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==view&&(view!='day'||cur==today())));
  if($('#ed').open)details();
  if(f&&document.activeElement?.id!=f)document.getElementById(f)?.focus()}
 
 function details(){
- const e=E[open],by=S.shift[e.date]||0;
+ const e=P.find(x=>x.i==open),by=e.by;
  $('#ed').innerHTML=`<div class="m ${cls(e)}"><i class=dot></i><span>${esc(e.section)}</span><span>${esc(e.phase)}</span>${tag(e)||`<span>${esc(e.type[0].toUpperCase()+e.type.slice(1))}</span>`}</div>
-  <h2 id=eh>${esc(e.title)}</h2><p>${fmt(e.date,{dateStyle:'full'})}, ${time(e)}</p><p>${esc(e.details)}</p>
+  <h2 id=eh>${esc(e.title)}</h2><p>${fmt(e.on,{dateStyle:'full'})}, ${time(e)}</p>${origin(e)?`<p>Carried over from ${fmt(e.date,{dateStyle:'full'})}</p>`:''}<p>${esc(e.details)}</p>
   <label><input type=checkbox id=done${isDone(e)?' checked':''}>Done</label>
-  ${Cat.timed(e)?`<div class=row><span>Move this whole day${by?` (${Math.abs(by)} min ${by<0?'earlier':'later'})`:''}</span><button class="b s" id=sh-30 data-by=-30>30 min earlier</button><button class="b s" id=sh30 data-by=30>30 min later</button>${by?'<button class="b s g" id=sh0 data-by=0>Reset</button>':''}</div>`:''}
+  ${e.from?`<div class=row><span>Move this whole day${by?` (${Math.abs(by)} min ${by<0?'earlier':'later'})`:''}</span><button class="b s" id=sh-30 data-by=-30>30 min earlier</button><button class="b s" id=sh30 data-by=30>30 min later</button>${by?'<button class="b s g" id=sh0 data-by=0>Reset</button>':''}</div>`:''}
   <div class=row><span class=sp></span><button class="b" id=close>Close</button></div>`}
 
 function stepMonth(n){return new Date(Date.UTC(+cur.slice(0,4),cur.slice(5,7)-1+n,1)).toISOString().slice(0,10)}
@@ -146,17 +154,18 @@ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#ph').onchange=e=>{F.ph=e.target.value;render()};
 $$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view=='day')cur=today();render()});
 $('#secs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){F.sec=F.sec==b.dataset.s?'':b.dataset.s;render()}};
-$('#view').onclick=e=>{const d=e.target.closest('[data-d]'),v=e.target.closest('[data-i]');
+$('#view').onclick=e=>{if(e.target.id=='rest')return change(s=>{const on=!resting(cur);if(on==REST.has(cur))delete s.rest[cur];else s.rest[cur]=on});
+ const d=e.target.closest('[data-d]'),v=e.target.closest('[data-i]');
  if(d){cur=d.dataset.d;view='day';render()}else if(v){open=+v.dataset.i;details();$('#ed').showModal()}};
 $('#view').onchange=e=>{if(e.target.dataset.t)tick(+e.target.dataset.t,e.target.checked)};
 $('#ed').onchange=e=>{if(e.target.id=='done')tick(open,e.target.checked)};
 $('#ed').onclick=e=>{const by=e.target.dataset.by;
- if(by!=null)change(s=>{const d=E[open].date,n=+by&&Cat.clamp(E.filter(x=>x.date==d),(s.shift[d]||0)+ +by);if(n)s.shift[d]=n;else delete s.shift[d]});
+ if(by!=null)change(s=>{const e=P.find(x=>x.i==open),d=e.on,n=+by&&e.by+ +by;if(n)s.shift[d]=n;else delete s.shift[d]});
  else if(e.target.id=='close'||e.target==$('#ed'))$('#ed').close()};
 $('#ed').onclose=()=>document.getElementById('v'+open)?.focus();
-$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Cat.ics(E,S.shift)],{type:'text/calendar'}));a.download='cat-2027.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Cat.ics(P)],{type:'text/calendar'}));a.download='cat-2027.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
 fetch('cat-2027.md').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
- E=Cat.parse(t);$('#ph').insertAdjacentHTML('beforeend',[...new Set(E.map(e=>e.phase))].map(p=>`<option>${esc(p)}</option>`).join(''));$('#exp').disabled=false;render();
+ E=Cat.parse(t);REST=Cat.restDays(E);$('#ph').insertAdjacentHTML('beforeend',[...new Set(E.map(e=>e.phase))].map(p=>`<option>${esc(p)}</option>`).join(''));$('#exp').disabled=false;render();
 }).catch(()=>{$('#sum2').textContent='Could not load the calendar. Check your connection and reload'});
 </script></body></html>
