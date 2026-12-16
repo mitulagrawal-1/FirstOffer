@@ -117,10 +117,15 @@ const userKey = (b) => {
   if (typeof b.key !== 'string' || !/^[\x21-\x7e]{8,300}$/.test(b.key)) throw bad('Add your Gemini API key in AI settings');
   return b.key;
 };
-const gemini = async (url, key, body) => {
+// 503 means the model is overloaded, usually for a moment: wait 1 s, then 3 s, before giving up
+const gemini = async (url, key, body, waits = [1000, 3000]) => {
   const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: body && JSON.stringify(body) });
+  if (r.status === 503 && waits.length) {
+    await new Promise((ok) => setTimeout(ok, waits[0]));
+    return gemini(url, key, body, waits.slice(1));
+  }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error?.message || `Google rejected the request (HTTP ${r.status})`);
+  if (!r.ok) throw Object.assign(new Error(d.error?.message || `Google rejected the request (HTTP ${r.status})`), { busy: r.status === 503 });
   return d;
 };
 // Provider failures map to 502, never 401, so a bad AI key doesn't log the user out of ResumeForge.
@@ -148,7 +153,7 @@ app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async
       ...(web ? { tools: [{ google_search: {} }] } : json && { generationConfig: { responseMimeType: 'application/json' } }),
     });
     // Google Search is refused on free keys; answer without it then. `grounded` tells the page whether links came from a real search.
-    const d = search === true ? await ask(true).catch(() => ask(false)) : await ask(false);
+    const d = search === true ? await ask(true).catch((e) => { if (e.busy) throw e; return ask(false); }) : await ask(false);
     const text = (d.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
     if (!text) throw new Error('Gemini returned no answer' + (d.promptFeedback?.blockReason ? ` (${d.promptFeedback.blockReason})` : ''));
     const m = json && text.match(/\{[\s\S]*\}/);

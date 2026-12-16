@@ -229,7 +229,7 @@ async function work(k,label,f){const r=ROWS[k];if(r.busy)return;r.busy=label;r.e
 
 const about=e=>`CAT 2027 (Indian MBA entrance exam) study task.\nSection: ${name(e.section)}\nPhase: ${e.phase}\nTask: ${e.title}\nDetails: ${e.details}`;
 const PLAIN='Write plain text with Unicode maths (x², √, ≤, ×). No LaTeX, markdown or HTML.';
-const LINKS='"videos":[{"title":"exact video title","channel":"channel name","url":"https://www.youtube.com/watch?v=...","why":"one line"}],"links":[{"title":"page title","site":"site name","url":"https://...","why":"one line"}]';
+const VIDEOS='"videos":[{"title":"exact video title","channel":"channel name","url":"https://www.youtube.com/watch?v=...","why":"one line"}]',LINKS='"links":[{"title":"page title","site":"site name","url":"https://...","why":"one line"}]';
 /* Links are never taken on trust: a video is kept only if YouTube confirms it, with its real title, and a page only if it came from a Google search. Anything else becomes a search link */
 async function linkup(j,grounded){
  const videos=await Promise.all(arr(j.videos).slice(0,8).map(async v=>{const id=Cat.ytid(v.url),t={title:String(v.title||''),by:String(v.channel||''),why:String(v.why||'')};
@@ -239,24 +239,45 @@ async function linkup(j,grounded){
 const linkList=(a,yt)=>a.length?`<ul class=lk>${a.map(l=>{const q=encodeURIComponent(l.title+' '+l.by),found=l.id||l.url;
  return `<li><a target=_blank rel="noopener noreferrer" href="${esc(l.id?'https://www.youtube.com/watch?v='+l.id:l.url||(yt?'https://www.youtube.com/results?search_query=':'https://www.google.com/search?q=')+q)}">${l.id?`<img loading=lazy alt="" src="https://i.ytimg.com/vi/${l.id}/mqdefault.jpg">`:''}<div><b>${esc(l.title)}</b><span>${esc(l.by)}${found?'':` (opens a ${yt?'YouTube':'Google'} search)`}</span><span>${esc(l.why)}</span></div></a></li>`}).join('')}</ul>`:'';
 
+/* Every job is several small requests, each read on its own, so one that fails costs only its part */
+const PARTS=[
+ ['Writing the key points',['summary','points','steps'],'Return JSON: {"summary":"2-3 sentences on what to get out of this task","points":["5-8 key ideas, formulas or methods, each one complete line"],"steps":["3-6 steps to do the task, with rough minutes"]}'],
+ ['Finding videos',['videos'],`Search the web for 4-6 YouTube videos that fit exactly this task, preferring well-known CAT teachers.\nReturn JSON: {${VIDEOS}}`],
+ ['Finding pages to read and practise',['links'],`Search the web for 3-5 free pages that fit exactly this task, at least two of them with practice questions.\nReturn JSON: {${LINKS}}`]];
+const missing=s=>PARTS.filter(p=>!s?.[p[1][0]]);
+// only the missing parts, or all of them again when nothing is missing
 const makeRes=k=>work(k,'Finding resources',async r=>{
- const{result:j,grounded}=await ask('res',`${about(A.e)}\n\nBuild a study resource for exactly this task. Search the web for real, currently available pages and YouTube videos that fit it, preferring well-known CAT teachers and free material.\nReturn JSON: {"summary":"2-3 sentences on what to get out of this task","points":["5-8 key ideas, formulas or methods, each one complete line"],"steps":["3-6 steps to do the task, with rough minutes"],${LINKS}}\n4-6 videos and 3-5 links, at least two of them for practice questions. ${PLAIN}`,true);
- r.res={summary:String(j.summary||''),points:arr(j.points),steps:arr(j.steps),...await linkup(j,grounded),at:Date.now()}});
+ const e=A.e,todo=missing(r.res);let err,got;
+ for(const[label,keys,want]of todo.length?todo:PARTS){
+  r.busy=label;if(A?.k==k)draw();
+  try{const{result:j,grounded}=await ask('res',`${about(e)}\n\n${want}\n${PLAIN}`,keys[0]!='summary');
+   r.res={...r.res,...(keys[0]=='summary'?{summary:String(j.summary||''),points:arr(j.points),steps:arr(j.steps)}:{[keys[0]]:(await linkup(j,grounded))[keys[0]]}),at:Date.now()};got=1
+  }catch(x){err=x}}
+ if(err){if(got)await save(k);throw err}});
 const sendChat=(k,q)=>work(k,'Thinking',async r=>{
- r.chat.push({me:1,text:q});draw();
- try{
-  const past=r.chat.slice(-11,-1).map(m=>(m.me?'Student: ':'Tutor: ')+m.text.slice(0,1500)).join('\n');
-  const{result:j,grounded}=await ask('res',`${about(A.e)}\nResources already given: ${arr(r.res?.videos).concat(arr(r.res?.links)).map(l=>l.title).join('; ').slice(0,2000)}\n\nConversation:\n${past}\nStudent: ${q}\n\nYou are the tutor. Answer the last message. When more material would help, search the web and give dedicated videos and links that are not in the list above; otherwise leave those lists empty.\nReturn JSON: {"reply":"your answer, short paragraphs",${LINKS}}\n${PLAIN}`,true);
-  r.chat.push({text:String(j.reply||'Here is what I found'),...await linkup(j,grounded)})
- }catch(e){r.chat.pop();r.draft=q;throw e}});
+ const e=A.e,past=r.chat.slice(-4).map(m=>(m.me?'Student: ':'Tutor: ')+m.text.slice(0,500)).join('\n');
+ r.chat.push({me:1,text:q});draw();let j;
+ try{j=(await ask('res',`${about(e)}\n\n${past}\nStudent: ${q}\n\nYou are the tutor. Answer the last message. Do not name videos or pages yourself: when more material would help, say in "find" what to look for.\nReturn JSON: {"reply":"your answer, short paragraphs","find":"what to look for, or empty"}\n${PLAIN}`)).result}catch(x){r.chat.pop();r.draft=q;throw x}
+ const m={text:String(j.reply||'Here is what I found'),videos:[],links:[]};r.chat.push(m);
+ if(!j.find)return;
+ r.busy='Finding resources';if(A?.k==k)draw();
+ try{const{result,grounded}=await ask('res',`A CAT 2027 student needs: ${String(j.find).slice(0,300)}\nSearch the web for 2-4 YouTube videos and 1-3 free pages that fit. Not these: ${arr(r.res?.videos).concat(arr(r.res?.links)).map(l=>l.title.slice(0,60)).join('; ')}\nReturn JSON: {${VIDEOS},${LINKS}}\n${PLAIN}`,true);Object.assign(m,await linkup(result,grounded))}
+ catch(x){r.err='The answer is saved, but no links were found. '+x.message}});
 
 // questions and minutes, close to CAT pace
 const SIZE={RC:[5,10],VA:[8,12],DILR:[5,14],QA:[8,16]},size=e=>SIZE[e.section]||[10,18];
-const EXTRA={RC:'"passage": one original passage of 400-500 words on the topic of the task; every question is about it.',DILR:'"passage": one CAT-level data set with all its conditions, and "table": its data as rows of cells, first row the headings (empty if it has no table). It must have one consistent solution; solve it fully before writing the questions, which are all about it.'};
+const EXTRA={RC:'Write one original passage of 400-500 words on the topic of this task, at CAT level.\nReturn JSON: {"passage":"","table":[],"notes":"main idea, tone and structure in 3 lines"}',DILR:'Write one CAT-level data set for this task with all its conditions. It must have exactly one consistent solution: solve it fully.\nReturn JSON: {"passage":"the set and its conditions","table":[["heading","heading"],["cell","cell"]],"notes":"the full solution"}\n"table" is empty if the set has none.'};
+// the passage or data set first, then the questions in batches of up to 5
 const makeQuiz=k=>work(k,'Writing the quiz. This can take a minute',async r=>{
- const e=A.e,[n]=size(e);
- const{result}=await ask('quiz',`${about(e)}\n\nWrite a quiz of ${n} multiple-choice questions that tests what this task teaches, at the level its phase calls for, up to real CAT difficulty.\n${EXTRA[e.section]||'"passage" and "table" stay empty; each question carries everything it needs.'}\nReturn JSON: {"passage":"","table":[],"questions":[{"q":"question","why":"worked solution that reaches the answer","options":["four different options, without letters"],"answer":0}]}\n"answer" is the index (0-3) of the one correct option: work out "why" first and check that the option matches it. Spread the correct positions. Never refer to options by letter or number. ${PLAIN}${r.quiz?`\nDo not repeat these:\n${r.quiz.questions.map(q=>q.q.slice(0,300)).join('\n')}`:''}`);
- r.quiz=Cat.quiz(result)});
+ const e=A.e,[n]=size(e),old=arr(r.quiz?.questions),qs=[];let set={};
+ if(EXTRA[e.section]){set=(await ask('quiz',`${about(e)}\n\n${EXTRA[e.section]}\n${PLAIN}`)).result;if(!set.passage)throw new Error('The model did not write a usable quiz; try again')}
+ while(qs.length<n){
+  const m=Math.min(5,n-qs.length),seen=old.concat(qs).map(q=>String(q?.q).slice(0,120)).join('\n');
+  if(n>5){r.busy=`Writing questions ${qs.length+1} to ${qs.length+m} of ${n}`;if(A?.k==k)draw()}
+  try{const{result:j}=await ask('quiz',`${about(e)}\n\n${set.passage?`All questions are about this:\n${set.passage}\n${JSON.stringify(set.table||[])}\nNotes for you, not shown to the student: ${typeof set.notes=='string'?set.notes:JSON.stringify(set.notes||'')}\n\n`:''}Write ${m} multiple-choice questions that test what this task teaches, at the level its phase calls for, up to real CAT difficulty.\nReturn JSON: {"questions":[{"q":"question","why":"worked solution that reaches the answer","options":["four different options, without letters"],"answer":0}]}\n"answer" is the index (0-3) of the one correct option: work out "why" first and check that the option matches it. Spread the correct positions. Never refer to options by letter or number. ${PLAIN}${seen?`\nDo not repeat these:\n${seen}`:''}`);
+   const a=arr(j.questions).slice(0,m);if(!a.length)throw new Error('The model did not write a usable quiz; try again');qs.push(...a)
+  }catch(x){if(qs.length<3)throw x;break}} // a shorter quiz is better than none
+ r.quiz=Cat.quiz({passage:set.passage,table:set.table,questions:qs})});
 function start(k){const r=ROWS[k];r.run={end:Date.now()+size(A.e)[1]*6e4,picks:[]};draw();$('#ai').scrollTop=0}
 function submit(k){const r=ROWS[k],q=r.quiz.questions;if(!r.run)return;
  r.quiz.picks=q.map((_,i)=>r.run.picks[i]??-1);r.run=null;
@@ -277,14 +298,17 @@ function quizHtml(r){
   ${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map((o,j)=>{const ok=j==q.answer,my=j==z.picks[i];return `<div class="op${ok?' ok':my?' no':''}"><span>${esc(o)}</span>${ok||my?`<em>${[my&&'Your answer',ok&&'Correct'].filter(Boolean).join(', ')}</em>`:''}</div>`}).join('')}${z.picks[i]<0?'<p class=muted>Not answered</p>':''}<p>${esc(q.why)}</p></fieldset>`).join('')}<p class=muted>Written by AI. If an answer looks wrong, check it.</p>`}
 function resHtml(r){
  const s=r.res,list=(h,a,t)=>a.length?`<h3>${h}</h3><${t}>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</${t}>`:'';
- return (s?`<p>${esc(s.summary)}</p>${list('Key points',s.points,'ul')}${list('How to do it',s.steps,'ol')}${s.videos.length?'<h3>Videos</h3>':''}${linkList(s.videos,1)}${s.links.length?'<h3>Read and practise</h3>':''}${linkList(s.links)}<p class=muted>Saved ${new Date(s.at).toLocaleDateString(undefined,{dateStyle:'medium'})} <button class="b g s" data-do=res>Replace with new ones</button></p>`:r.busy?'':'<button class="b p" data-do=res>Find resources</button>')
+ const v=arr(s?.videos),l=arr(s?.links);
+ return (s?`${s.summary?`<p>${esc(s.summary)}</p>`:''}${list('Key points',arr(s.points),'ul')}${list('How to do it',arr(s.steps),'ol')}${v.length?'<h3>Videos</h3>':''}${linkList(v,1)}${l.length?'<h3>Read and practise</h3>':''}${linkList(l)}<p class=muted>Saved ${new Date(s.at).toLocaleDateString(undefined,{dateStyle:'medium'})} <button class="b g s" data-do=res>${missing(s).length?'Get the missing parts':'Replace with new ones'}</button></p>`:r.busy?'':'<button class="b p" data-do=res>Find resources</button>')
  +`<h3>Ask for more</h3>${r.chat.map(m=>`<p class="msg${m.me?' me':''}">${esc(m.text)}</p>${m.me?'':linkList(m.videos,1)+linkList(m.links)}`).join('')}`}
 function draw(){
+ const typing=document.activeElement?.name=='q';
  const r=ROWS[A.k],quiz=A.kind=='quiz';clock(quiz&&r?.run?Math.max(0,Math.ceil((r.run.end-Date.now())/1000)):null);
  $('#ah').innerHTML=`${esc(A.e.title)}<small>${quiz?'AI quiz':'AI resources'}</small>`;
  const note=r?(r.busy?`<p class=muted role=status>${r.busy}…</p>`:'')+(r.err?`<p class=err role=alert>${esc(r.err)}</p>`:'')+(r.unsaved?`<p class=err role=alert>${esc(r.unsaved)} <button class="b s" data-do=save>Save again</button></p>`:''):'';
  $('#aib2').innerHTML=!r?(A.err?`<p class=err role=alert>${esc(A.err)} <button class="b s" data-do=load>Try again</button></p>`:'<p class=muted role=status>Loading…</p>')
-  :quiz?note+(r.busy&&!r.run?'':quizHtml(r)):resHtml(r)+note+`<form id=chat><input name=q maxlength=1000 autocomplete=off aria-label="Ask for more resources" placeholder="Harder questions, a video in Hindi, a formula explained" value="${esc(r.draft||'')}"><button class="b p"${r.busy?' disabled':''}>Send</button></form>`}
+  :quiz?note+(r.busy&&!r.run?'':quizHtml(r)):resHtml(r)+note+`<form id=chat><input name=q maxlength=1000 autocomplete=off aria-label="Ask for more resources" placeholder="Harder questions, a video in Hindi, a formula explained" value="${esc(r.draft||'')}"><button class="b p"${r.busy?' disabled':''}>Send</button></form>`;
+ if(typing){const i=$('#chat input');i?.focus();i?.setSelectionRange(999,999)}}
 async function loadRow(){
  const a=A,k=a.k;a.err='';draw();
  // saving replaces the whole row, so nothing is generated until the saved copy has been read
