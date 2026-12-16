@@ -1,11 +1,11 @@
 /* Shared app shell: sidebar, theme toggle, Ctrl/Cmd+K command palette.
-   Usage: Shell.init('home'|'dsa'|'sheet'|'cat'|'pomo'|'friends'|'resume', () => [{label, hint, run}]) after <body class=shell> starts. */
+   Usage: Shell.init('home'|'dsa'|'sheet'|'cat'|'pomo'|'friends'|'resume'|'welcome', () => [{label, hint, run}]) after <body class=shell> starts. */
 const Shell = (() => {
   const I = {
     home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', cal: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', mark: 'M6 4h12v16l-6-4-6 4z', sheet: 'M11 7h9M11 17h9M4 7l1.5 1.5L8 5.5M4 17l1.5 1.5L8 15.5', file: 'M14 3H6v18h12V7zM14 3v4h4',
     find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
     people: 'M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 6M18 14.8c2 .8 3 2.6 3 5.2',
-    out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', key: 'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3', menu: 'M4 7h16M4 12h16M4 17h16'
+    play: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l5.5-3.5z', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', key: 'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3', menu: 'M4 7h16M4 12h16M4 17h16'
   };
   const ic = n => `<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${I[n]}"/></svg>`;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform), mod = mac ? '⌘' : 'Ctrl';
@@ -28,6 +28,7 @@ const Shell = (() => {
       ${nav('./', 'home', 'home', 'Home')}${nav('dsa.html', 'dsa', 'list', 'DSA')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheet')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('pomodoro.html', 'pomo', 'clock', 'Pomodoro')}${nav('friends.html', 'friends', 'people', 'Friends')}${nav('resume.html', 'resume', 'file', 'Resume')}
       <span class=side-sp></span>
       <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
+      ${nav('welcome.html', 'welcome', 'play', 'Setup guide')}
       <button class=nv id=aib>${ic('key')}AI settings</button>
       <button class=nv id=theme>${ic('moon')}Theme</button>
       <button class=nv id=lo>${ic('out')}Log out</button>
@@ -70,7 +71,7 @@ const Shell = (() => {
     const go = h => () => { location.href = h };
     const base = [
       { label: 'Home', hint: 'Page', run: go('./') }, { label: 'DSA', hint: 'Page', run: go('dsa.html') }, { label: 'LeetCode sheet', hint: 'Page', run: go('sheet.html') },
-      { label: 'CAT 2027', hint: 'Page', run: go('cat.html') }, { label: 'Pomodoro', hint: 'Page', run: go('pomodoro.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+      { label: 'CAT 2027', hint: 'Page', run: go('cat.html') }, { label: 'Pomodoro', hint: 'Page', run: go('pomodoro.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Setup guide', hint: 'Page', run: go('welcome.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
     const list = typeof SHEET != 'undefined' && SHEET.length ? SHEET : loaded || [];
     const probs = list.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) }));

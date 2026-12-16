@@ -3,8 +3,8 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html (home + login), resume.html, dsa.html, sheet.html, cat.html, pomodoro.html, friends.html, shell.js, pomo.js, base.css, config.js -> Vercel
-backend/    server.js, rooms.js, leetcode.js, practice.js, package.json -> Render
+frontend/   index.html (home + login), welcome.html, resume.html, dsa.html, sheet.html, cat.html, pomodoro.html, friends.html, shell.js, pomo.js, tour.js, base.css, config.js -> Vercel
+backend/    server.js, rooms.js, leetcode.js, practice.js, profile.js, package.json -> Render
 extension/  browser extension for LeetCode (not deployed, see LeetCode sheet below)
 render.yaml                              -> Render blueprint (API + database)
 ```
@@ -36,6 +36,11 @@ Create a repo and push this whole folder.
 - Render free web services sleep when idle, so the first request can take ~30-60 seconds. The page pings `/health` on load to wake it early.
 - Free databases have time/size limits that change. Check Render's current terms, or use Neon/Supabase and paste their connection string as `DATABASE_URL`.
 - Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
+
+## Accounts and the setup guide
+Creating an account asks for email, password (twice), full name, date of birth and what the person is preparing for (`backend/profile.js` checks them; 13 is the youngest age allowed). Only accepted friends see the name, and nobody else sees the date of birth. Accounts made before this have no details until their owner fills them in under **Your details** in the guide (`GET/PUT /api/me`).
+
+`frontend/welcome.html` (**Setup guide** in the sidebar) opens after sign-up. Each feature has a short animated demo and the buttons to set it up, with a check for the Gemini key, the LeetCode link and the extension. It shows only what fits the person's goal, until **Show every feature**. The demos are SVG drawings with a timeline in `frontend/tour.js`, not video files: edit a scene there when the app changes. The extension is offered as a ZIP of this repository's `main` branch, so the repository must stay public for that link to work.
 
 ## DSA prep
 `frontend/dsa.html` (**DSA** in the sidebar; practice list and revise queue on one page) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for all of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
@@ -99,4 +104,4 @@ ResumeForge has no AI of its own and never uses a built-in or shared key. AI fea
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
 
 ## Interface
-Pages: **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`), **LeetCode sheet** (`sheet.html`), **CAT 2027** (`cat.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).
+Pages: **Setup guide** (`welcome.html`), **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`), **LeetCode sheet** (`sheet.html`), **CAT 2027** (`cat.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).

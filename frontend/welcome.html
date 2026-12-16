@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Setup guide – ResumeForge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="expect" href="#main" blocking="render"><!-- paint once the timer is in, so it can fly there -->
+<script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="tour.js"></script>
+<style>
+.wl{max-width:1120px;padding:24px 32px 48px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:start}
+#steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#steps button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:4px 12px;border:0;border-radius:8px;background:none;color:var(--tx2);font-size:14px;line-height:20px;text-align:left;cursor:pointer;transition:background-color 120ms var(--ease),color 120ms var(--ease)}
+#steps button:hover{background:var(--s2);color:var(--tx)}#steps button[aria-current]{background:var(--s2);color:var(--tx);font-weight:500;box-shadow:inset 2px 0 var(--ac)}
+#steps small{margin-left:auto;font-size:12px;font-weight:400;color:var(--tx3)}#steps small.ok{color:var(--ac)}
+#every{margin-top:12px}
+/* the film and its controls */
+#film{border:1px solid var(--line);border-radius:12px;background:var(--s1);overflow:hidden}
+#stage{background:var(--bg);cursor:pointer}#stage svg{display:block;width:100%;height:auto}
+#cap{margin:0;padding:12px 16px 0;min-height:36px;font-size:15px;line-height:24px;font-weight:500}
+.ctl{display:flex;align-items:center;gap:12px;padding:8px 16px 12px}.ctl input{flex:1;min-width:0;min-height:0;height:20px;padding:0;border:0;background:none;accent-color:var(--ac)}.ctl input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.ctl span{font:12px/16px var(--mono);color:var(--tx3)}#pp{min-width:76px}
+#txt{max-width:72ch;margin-top:24px}#txt h2{font-size:20px;line-height:28px;font-weight:600}#txt h2:focus{outline:0}#txt p,#txt li{font-size:15px;line-height:24px;color:var(--tx2)}#txt p{margin:8px 0 0}#txt ol{margin:8px 0 0;padding-left:20px}
+#txt code{font-size:13px;background:var(--s2);border-radius:4px;padding:0 4px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.ft{display:flex;gap:8px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line)}
+#me{display:grid;gap:12px;max-width:360px;margin-top:16px}#me label{font-size:13px;line-height:20px;color:var(--tx2)}#me :is(input,select){display:block;width:100%;margin-top:4px;min-height:40px;font-size:15px}#me .b{justify-self:start}
+#said{margin:0!important;font-size:14px!important}#said:empty{display:none}#said.err{color:var(--bad)}
+/* the drawings (tour.js) */
+#stage text{font:13px var(--ui);fill:var(--tx)}#stage text.h{font-size:14px;font-weight:600}#stage text.m{font-size:12px;fill:var(--tx3)}#stage text.c{font:12.5px var(--mono)}#stage text.big{font:500 34px var(--mono)}#stage text.mid{text-anchor:middle}#stage text.ac{fill:var(--ac)}
+#stage text.ink{fill:#1C1B19}#stage text.b{font-weight:600}
+#stage .s{fill:var(--s1);stroke:var(--line)}#stage .s0{fill:var(--s1)}#stage .q{fill:var(--bg);stroke:var(--line2)}#stage .q0{fill:var(--bg)}#stage .s2f{fill:var(--s2)}#stage .f2{fill:var(--tx2)}#stage .f3{fill:var(--line2)}#stage .fa{fill:var(--ac)}#stage .fw{fill:var(--ac-tx)}
+#stage .pan{fill:var(--s2);stroke:var(--line2)}#stage .panf{fill:var(--s2)}#stage .glow{fill:var(--ac2);stroke:var(--ac)}#stage .cell{fill:none;stroke:var(--line2)}#stage .hr{stroke:var(--line)}#stage .ring{fill:none;stroke:var(--tx3)}
+#stage .med{fill:var(--med)}#stage .bad{fill:var(--hard)}#stage .blue{fill:#7DB3D8}#stage .rose{fill:#D99BB5}#stage .paper{fill:#fff;stroke:var(--line2)}#stage .inkf{fill:#C9C5BD}#stage .hl{fill:#2F6B5733;stroke:#2F6B57}
+#stage .ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#stage .ok{stroke:var(--ac)}#stage .inv{stroke:var(--ac-tx)}
+#stage .bt rect{fill:var(--s2);stroke:var(--line2)}#stage .bt text{font-size:12.5px;font-weight:500}#stage .bt.pri rect{fill:var(--ac);stroke:var(--ac)}#stage .bt.pri text{fill:var(--ac-tx)}#stage .bt.on text{fill:var(--ac)}
+#stage [data-i],#stage .clk{transform-box:fill-box;transform-origin:center}#stage .cur{fill:#fff;stroke:#161513}#stage .clk{fill:var(--ac);opacity:0}#stage [data-i=mouse]{transform-box:view-box;transform-origin:0 0;pointer-events:none}
+@media(max-width:899px){.wl{grid-template-columns:minmax(0,1fr);padding:16px}#steps{display:flex;overflow-x:auto;padding-bottom:8px}#steps button{width:auto;white-space:nowrap}#steps small{margin:0}#every{margin:0}}
+</style></head><body class=shell>
+<script>Shell.init('welcome')</script>
+<main id=main>
+ <div class=bar><h1>Setup guide</h1><span class=sp></span><a class="b g" href="./">Go to Home</a></div><script>Pomo.place()</script>
+ <div class=wl>
+  <nav aria-label="Guide steps"><ol id=steps></ol><button class="b g s" id=every hidden>Show every feature</button></nav>
+  <div>
+   <section id=film aria-label=Demo><div id=stage></div><p id=cap aria-hidden=true></p>
+    <div class=ctl><button class="b s" id=pp>Play</button><input type=range id=seek min=0 value=0 step=50 aria-label="Position in the demo"><span id=tm></span></div></section>
+   <section id=txt aria-live=off></section>
+   <div class=ft><button class=b id=prev>Back</button><span class=sp></span><button class="b p" id=next>Next</button></div>
+  </div>
+ </div>
+</main>
+<script>
+const out=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')};
+if(!localStorage.getItem('rf_token'))location.replace('./');
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#lo').onclick=out;
+const ZIP='https://github.com/mitulagrawal-1/FirstOffer/archive/refs/heads/main.zip';
+/* id, name, who it is for (goal), what it says, and for things to set up: whether it is done */
+const linked=()=>!!acc?.verified,ext=()=>!!document.documentElement.dataset.rfExt,ai=()=>!!Shell.ai();
+const ALL=[
+ ['all','How it fits together','',()=>`<p>ResumeForge is one place to prepare: practise problems, follow a study plan, focus, and turn the work into a resume. This guide shows each part in a few seconds and helps you set up the three things that need it.</p>`],
+ ['ai','Turn on AI','',()=>`<p>Hints, resume fixes and quizzes run on Google Gemini with a key of your own. Google has a free tier. The key is saved in this browser, and our server passes it on without storing it.</p><div class=acts><a class="b${ai()?'':' p'}" href="https://aistudio.google.com/apikey" target=_blank rel=noopener>Get a key</a><button class=b data-ai>${ai()?'Change AI settings':'Paste it in AI settings'}</button></div>`,ai],
+ ['dsa','Practise DSA','jobs',()=>`<p>Over 90 core interview problems with an editor and tests in the page. Press <kbd>S</kbd> to mark one solved and <kbd>R</kbd> to revise it later.</p><div class=acts><a class=b href="dsa.html">Open DSA</a></div>`],
+ ['leet','Solve on LeetCode','jobs',()=>`<p>The LeetCode sheet opens problems on LeetCode itself and counts one only when LeetCode confirms it. Link your account once, with a short code in your LeetCode profile.</p><div class=acts><a class="b${linked()?'':' p'}" href="sheet.html">${linked()?'Open the sheet':'Link LeetCode'}</a>${linked()?`<span class=muted>Linked as ${esc(acc.username)}</span>`:''}</div>`,linked],
+ ['ext','Add the extension','jobs',()=>ext()?'<p>The extension is installed in this browser. A panel shows up on every LeetCode problem in your sheet.</p>':`<p>It puts hints on the LeetCode page and marks problems done by itself. It works in Chrome and Edge on a computer.</p><ol><li><a href="${ZIP}">Download the ZIP</a> and extract it somewhere you will keep it</li><li>Open <code>chrome://extensions</code> in a new tab and turn on <b>Developer mode</b></li><li>Press <b>Load unpacked</b> and choose the <code>extension</code> folder inside <code>FirstOffer-main</code></li><li>Reload this page</li></ol><div class=acts><a class="b p" href="${ZIP}">Download the ZIP</a><button class=b data-copy>Copy chrome://extensions</button></div>`,ext],
+ ['cat','Follow the CAT plan','cat',()=>`<p>A day by day plan up to CAT 2027 with two things to do each day. Missed work moves forward, and every task can have AI notes and a short quiz.</p><div class=acts><a class=b href="cat.html">Open CAT 2027</a></div>`],
+ ['team','Focus, and bring friends','',()=>`<p>The Pomodoro timer follows you to every page. Friends you accept see what you finished today, and you can run one timer together in a lobby.</p><div class=acts><a class=b href="pomodoro.html">Open Pomodoro</a><a class=b href="friends.html">Add a friend</a></div>`],
+ ['cv','Build the resume','',()=>`<p>Start a resume or import one from a PDF. Check it against a job description, fix weak lines and export it. <b>Insert DSA stats</b> adds your solved problems.</p><div class=acts><a class=b href="resume.html#new">Start a resume</a></div>`],
+ ['me','Your details','',()=>`<p>Only you can see your date of birth. Friends you accept can see your name.</p><form id=me novalidate><label>Full name<input name=name maxlength=60 autocomplete=name value="${esc(me?.name)}"></label><label>Date of birth<input name=dob type=date min=1900-01-01 autocomplete=bday value="${esc(me?.dob)}"></label><label>Preparing for<select name=goal><option value="">Choose</option>${[['jobs','Jobs and placements'],['cat','CAT 2027'],['both','Both']].map(([v,l])=>`<option value=${v}${me?.goal==v?' selected':''}>${l}</option>`).join('')}</select></label><button class="b p">Save</button><p id=said role=status></p></form>`,()=>!!me?.name]
+];
+let me=null,acc=null,every=false,cur='all',film=null;
+const list=()=>ALL.filter(([id,,g])=>every||!g||!me?.goal||me.goal=='both'||me.goal==g||id==cur);
+
+function steps(){const L=list();
+ $('#steps').innerHTML=L.map(([id,n,,,done])=>`<li><button data-id=${id}${id==cur?' aria-current=step':''}>${n}${done?`<small${done()?' class=ok>Done':'>To do'}</small>`:''}</button></li>`).join('');
+ $('#every').hidden=L.length==ALL.length;
+ const i=L.findIndex(x=>x[0]==cur);$('#prev').hidden=!i;$('#next').textContent=i<L.length-1?'Next: '+L[i+1][1]:'Finish'}
+/* redraws the words; the film keeps running */
+function text(){const s=ALL.find(x=>x[0]==cur);$('#txt').innerHTML=`<h2 tabindex=-1>${s[1]}</h2>${s[3]()}`}
+const sec=t=>`0:${String(Math.round(t/1000)).padStart(2,'0')}`;
+function show(id,focus){cur=ALL.some(x=>x[0]==id)?id:'all';film?.stop();film=null;
+ const s=Tour.SCENES[cur];$('#film').hidden=!s;steps();text();
+ if(s){$('#seek').max=s.len;
+  film=Tour.play($('#stage'),s,(t,on)=>{$('#seek').value=t;const c=Tour.caption(s,t);if($('#cap').textContent!=c)$('#cap').textContent=c;$('#tm').textContent=`${sec(t)} / ${sec(s.len)}`;$('#pp').textContent=on?'Pause':t>=s.len?'Replay':'Play'});
+  // someone who asked for less motion gets the last picture, and can still press Replay
+  matchMedia('(prefers-reduced-motion:reduce)').matches?film.seek(s.len):film.start()}
+ if(focus){$('#txt h2').focus({preventScroll:true});scrollTo(0,0);$('#steps [aria-current]').scrollIntoView({block:'nearest',inline:'center'})}}
+const go=id=>{history.replaceState(null,'','#'+id);show(id,true)};
+const step=d=>{const L=list(),x=L[L.findIndex(x=>x[0]==cur)+d];x?go(x[0]):location.assign('./')};
+$('#steps').onclick=e=>{const b=e.target.closest('[data-id]');if(b)go(b.dataset.id)};
+$('#every').onclick=()=>{every=true;steps()};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#pp').onclick=$('#stage').onclick=()=>film?.toggle();
+$('#seek').oninput=e=>{film?.pause();film?.seek(+e.target.value)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('#txt').onclick=async e=>{if(e.target.closest('[data-ai]'))Shell.aiSettings();
+ const c=e.target.closest('[data-copy]');if(c)try{await navigator.clipboard.writeText('chrome://extensions');c.textContent='Copied'}catch(_){c.textContent='Type it in the address bar'}};
+$('#txt').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('.b'),s=$('#said');b.disabled=true;s.textContent='';s.className='';
+ try{me=await Shell.api('PUT','me',Object.fromEntries(new FormData(f)));steps();s.textContent='Saved'}catch(x){if(x.status==401)return out();s.className='err';s.textContent=x.message}b.disabled=false};
+addEventListener('aichange',()=>{steps();if(cur!='me')text()});
+async function load(){
+ const[m,s]=await Promise.allSettled([Shell.api('GET','me'),Shell.api('GET','sheet')]);
+ if(m.reason?.status==401)return out();
+ if(m.value)me=m.value;if(s.value)acc=s.value.account;
+ return m.status=='fulfilled'}
+show(location.hash.slice(1));
+load().then(ok=>{if(ok&&!me.name&&!location.hash)return show('me'); // an account from before sign-up asked for these
+ steps();if(cur!='me'||!$('#me :focus'))text()});
+// back from linking LeetCode in another tab
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(cur!='me')load().then(()=>{steps();text()})});
+</script></body></html>

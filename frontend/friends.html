@@ -59,7 +59,7 @@ const out=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_e
 if(!localStorage.getItem('rf_token'))location.replace('./');
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('#lo').onclick=out;
-const name=e=>e.split('@')[0],n=(k,one,many)=>`${k} ${k==1?one:many}`;
+const name=f=>f.name||f.email.split('@')[0],n=(k,one,many)=>`${k} ${k==1?one:many}`;
 // only touch what changed, and keep the keyboard where it was
 function put(e,html){if(e.was==html)return;e.was=html;const k=e.contains(document.activeElement)&&document.activeElement.dataset.k;e.innerHTML=html;if(k)e.querySelector(`[data-k="${k}"]`)?.focus()}
 const btn=(act,id,label,c='')=>`<button class="b s ${c}" data-a=${act} data-id=${id} data-k="${act}${id}">${label}</button>`;
@@ -70,17 +70,17 @@ function draw(d){
  const of=id=>{const c=day[id]||{dsa:0,cat:0,focus:0};return{...c,all:c.dsa+c.cat+c.focus}},F=d.friends.filter(f=>f.ok),top=Math.max(1,...[d.me,...F.map(f=>f.id)].map(id=>of(id).all)); // one scale for every friend
  me=of(d.me),meter=c=>`<span class=meter><i style="width:${c/top*100}%"></i></span>`;
  const lobby=f=>({invite:()=>btn('join',f.id,'Join their lobby','p'),invited:()=>'<span class=muted>Invited to your lobby</span>',together:()=>'<span class=muted>In your lobby</span>'}[f.lobby?.state]||(()=>btn('invite',f.id,'Invite to lobby')))();
- put($('#list'),F.map(f=>{const w=esc(name(f.email)),t=of(f.id);return `<button class=card data-open=${f.id} data-k=open${f.id} aria-haspopup=dialog aria-label="${w}: you ${me.all}, ${w} ${t.all} done today${f.lobby?.state=='invite'?', invited you to a lobby':''}"><span><b>${w}</b><em title="You, then ${w}">${me.all} / ${t.all}</em></span>${meter(me.all)}${meter(t.all)}${f.lobby?.state=='invite'?'<small>Invited you to a lobby</small>':''}</button>`}).join('')||'<p class="panel muted">No friends yet. Add one by email to compare your days and share a pomodoro lobby</p>');
+ put($('#list'),F.map(f=>{const w=esc(name(f)),t=of(f.id);return `<button class=card data-open=${f.id} data-k=open${f.id} aria-haspopup=dialog aria-label="${w}: you ${me.all}, ${w} ${t.all} done today${f.lobby?.state=='invite'?', invited you to a lobby':''}"><span><b>${w}</b><em title="You, then ${w}">${me.all} / ${t.all}</em></span>${meter(me.all)}${meter(t.all)}${f.lobby?.state=='invite'?'<small>Invited you to a lobby</small>':''}</button>`}).join('')||'<p class="panel muted">No friends yet. Add one by email to compare your days and share a pomodoro lobby</p>');
  // the window: each kind of work side by side, then what each of you finished
  const f=F.find(f=>f.id==shown);if(!f)$('#fd').close();else{
-  const w=name(f.email),t=of(f.id),duo=k=>`<ul class=duo>${[['You',me],[w,t]].map(([who,c])=>`<li><b title="${esc(who)}">${esc(who)}</b>${meter(c[k])}<em>${c[k]}</em></li>`).join('')}</ul>`;
+  const w=name(f),t=of(f.id),duo=k=>`<ul class=duo>${[['You',me],[w,t]].map(([who,c])=>`<li><b title="${esc(who)}">${esc(who)}</b>${meter(c[k])}<em>${c[k]}</em></li>`).join('')}</ul>`;
   const did=(who,id)=>`<div><h3>${esc(who)}</h3><ul class=rows>${d.done.filter(x=>x.uid==id).map(x=>`<li>${esc(WHAT[x.kind](x.title).replace(/^./,c=>c.toUpperCase()))}<small>${Shell.ago(x.at)}</small></li>`).join('')||'<li class=muted>Nothing yet today</li>'}</ul></div>`;
   put($('#fb'),`<div class=who><h2 id=fh>You and ${esc(w)} today</h2><small>${esc(f.email)}</small><button class="b s" data-close data-k=close>Close</button></div>
    ${[['all','Total'],['dsa','DSA problems'],['cat','CAT tasks'],['focus','Focus sessions']].map(([k,l])=>`<h3>${l}</h3>${duo(k)}`).join('')}
    <div class=two>${did('You finished',d.me)}${did(w+' finished',f.id)}</div><div class=acts>${lobby(f)}<span class=sp></span>${btn('del',f.id,'Remove friend','g d')}</div>`)}
  const R=d.friends.filter(f=>!f.ok).sort((a,b)=>a.mine-b.mine);$('#reqs').hidden=!R.length;
  put($('#req'),R.map(f=>`<li>${esc(f.email)}<small>${f.mine?'Waiting for them to accept':'Wants to be friends. You will see what each other finishes'}</small><div class=acts>${f.mine?btn('del',f.id,'Withdraw'):btn('ok',f.id,'Accept','p')+btn('del',f.id,'Decline')}</div></li>`).join(''));
- const N=Object.fromEntries(F.map(f=>[f.id,name(f.email)]));N[d.me]='You';
+ const N=Object.fromEntries(F.map(f=>[f.id,name(f)]));N[d.me]='You';
  put($('#feed'),d.done.map(x=>`<li>${esc(N[x.uid])} ${esc(WHAT[x.kind](x.title))}<small>${Shell.ago(x.at)}</small></li>`).join('')||'<li class=muted>Solved problems, CAT tasks and focus sessions show up here as they happen</li>');
 }
 let D,shown=0;const fail=m=>{$('#err').textContent=$('#ferr').textContent=m;$('#err').hidden=!m};
@@ -96,7 +96,7 @@ const ACT={
  async invite(id){if(!Pomo.room())await Pomo.enter(nick());await Shell.api('POST',`rooms/${Pomo.room().code}/invite`,{id})},
  async join(id){await Pomo.enter(nick(),D.friends.find(f=>f.id==id).lobby.code);location.href='pomodoro.html'}};
 // the name the user last gave in a lobby (pomodoro.html)
-const nick=()=>{const e=localStorage.getItem('rf_email')||'';return localStorage.getItem('rf_name:'+e)||name(e)};
+const nick=()=>{const e=localStorage.getItem('rf_email')||'';return localStorage.getItem('rf_name:'+e)||name({email:e})};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.dataset.id;
  if(b.dataset.a=='del'&&D.friends.find(f=>f.id==id)?.ok&&!b.classList.contains('cf')){b.className='b s cf';b.textContent='Remove?';return}
  b.disabled=true;let m='';try{await ACT[b.dataset.a](id)}catch(x){m=x.message}

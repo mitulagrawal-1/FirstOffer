@@ -8,6 +8,7 @@ const { randomUUID } = require('crypto');
 const rooms = require('./rooms');
 const leetcode = require('./leetcode');
 const practice = require('./practice');
+const profile = require('./profile');
 types.setTypeParser(20, Number); // BIGINT -> number
 
 const { PORT = 3000, JWT_SECRET, DATABASE_URL, FRONTEND_URL = '',
@@ -40,10 +41,12 @@ app.get('/health', (req, res) => res.json({ ok: true }));
 app.post('/api/auth/register', authLimit, ah(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase(), password = req.body.password;
   if (!validCreds(email, password)) return res.status(400).json({ error: 'Enter a valid email and a password of 8+ characters' });
+  const { ok: me, error } = profile.read(req.body);
+  if (error) return res.status(400).json({ error });
   if ((await pool.query('SELECT 1 FROM users WHERE email=$1', [email])).rowCount) return res.status(409).json({ error: 'Email already registered' });
-  const { rows } = await pool.query('INSERT INTO users(email,hash,created) VALUES($1,$2,$3) RETURNING id',
-    [email, await bcrypt.hash(password, 10), Date.now()]);
-  res.json({ token: sign(rows[0].id, email), email });
+  const { rows } = await pool.query('INSERT INTO users(email,hash,created,name,dob,goal) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',
+    [email, await bcrypt.hash(password, 10), Date.now(), me.name, me.dob, me.goal]);
+  res.json({ token: sign(rows[0].id, email), email, name: me.name });
 }));
 
 app.post('/api/auth/login', authLimit, ah(async (req, res) => {
@@ -51,7 +54,20 @@ app.post('/api/auth/login', authLimit, ah(async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM users WHERE email=$1', [email]);
   const u = rows[0];
   if (!u || !(await bcrypt.compare(String(req.body.password || ''), u.hash))) return res.status(401).json({ error: 'Wrong email or password' });
-  res.json({ token: sign(u.id, u.email), email: u.email });
+  res.json({ token: sign(u.id, u.email), email: u.email, name: u.name });
+}));
+
+/* the user's own details. Accounts from before sign-up asked for them have none until they fill them in on welcome.html */
+app.get('/api/me', requireAuth, ah(async (req, res) => {
+  const { rows } = await pool.query('SELECT name, dob::text, goal FROM users WHERE id=$1', [req.uid]);
+  rows.length ? res.json(rows[0]) : res.status(401).json({ error: 'Session expired, please log in again' });
+}));
+
+app.put('/api/me', requireAuth, ah(async (req, res) => {
+  const { ok: me, error } = profile.read(req.body);
+  if (error) return res.status(400).json({ error });
+  await pool.query('UPDATE users SET name=$2, dob=$3, goal=$4 WHERE id=$1', [req.uid, me.name, me.dob, me.goal]);
+  res.json(me);
 }));
 
 app.get('/api/resumes', requireAuth, ah(async (req, res) => {
@@ -162,7 +178,7 @@ app.param('friend', (req, res, next, v) => { req.friend = Number(v); isId(req.fr
 /* since: the start of the reader's day. Capped, so nobody can page through a friend's history */
 app.get('/api/friends', requireAuth, ah(async (req, res) => {
   const now = Date.now(), since = Math.max(Number(req.query.since) || 0, now - 26 * 36e5);
-  const { rows } = await pool.query(`SELECT u.id, u.email, f.ok, f.a=$1 AS mine FROM friends f JOIN users u ON u.id = CASE WHEN f.a=$1 THEN f.b ELSE f.a END
+  const { rows } = await pool.query(`SELECT u.id, u.email, CASE WHEN f.ok THEN u.name END AS name, f.ok, f.a=$1 AS mine FROM friends f JOIN users u ON u.id = CASE WHEN f.a=$1 THEN f.b ELSE f.a END
     WHERE f.a=$1 OR f.b=$1 ORDER BY u.email`, [req.uid]);
   const done = await pool.query(`SELECT l.user_id AS uid, l.kind, COALESCE(p.title, l.item) AS title, l.at FROM activity l
     LEFT JOIN problems p ON l.kind='dsa' AND p.slug=l.item WHERE l.user_id = ANY($1::int[]) AND l.at >= $2 ORDER BY l.at DESC`,
@@ -423,6 +439,7 @@ app.use((err, req, res, next) => {
 (async () => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, created BIGINT);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT, ADD COLUMN IF NOT EXISTS dob DATE, ADD COLUMN IF NOT EXISTS goal TEXT;
     CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS dsa(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
