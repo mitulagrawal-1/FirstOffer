@@ -125,7 +125,7 @@ It reads like pencil tallies in a margin: dense, quiet, and only colored where w
 
 ## Layout
 
-Four pages in the sidebar: Home, DSA, CAT 2027, Resume. CAT 2027 colours events by section (dot plus a 16% tint): QA blue `#7DB3D8` / light `#2F78A8`, VARC `--med`, DILR `--easy`, Full test `--hard`, General `--tx3`. Home opens with the tally strip (same code as DSA, from shell.js), then two columns: quick access (C continue, N next unsolved, R revise, E last resume, plus New) above recently solved; progress by difficulty above the three weakest topics (each opens DSA filtered to that topic). Lists and thin bars, no cards. The DSA page holds the revise queue above the practice list; there is no separate Revise view.
+Four pages in the sidebar: Home, DSA, CAT 2027, Resume. CAT 2027 colours events by section (dot plus a 16% tint): QA blue `#7DB3D8` / light `#2F78A8`, RC `--med`, VA rose `#D99BB5` / light `#A8507A`, DILR `--easy`, Full test `--hard`, General `--tx3`. Home opens with the tally strip (same code as DSA, from shell.js), then two columns: quick access (C continue, N next unsolved, R revise, E last resume, plus New) above recently solved; progress by difficulty above the three weakest topics (each opens DSA filtered to that topic). Lists and thin bars, no cards. The DSA page holds the revise queue above the practice list; there is no separate Revise view.
 
 ```
 Desktop (≥ 900px)                         Mobile (< 900px)

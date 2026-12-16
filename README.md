@@ -48,11 +48,11 @@ Create a repo and push this whole folder.
 `judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
 
 ## CAT 2027 tracker
-`frontend/cat.html` (**CAT 2027** in the sidebar) shows the study calendar in `frontend/cat-2027.md` as a Today, Week or Month view, with section and phase filters, ticks and an .ics export (Asia/Kolkata). The markdown file is the only copy of the plan: edit its tables and reload. Ticks are keyed by date, start and title, so changing any of those in a row clears its tick.
+`frontend/cat.html` (**CAT 2027** in the sidebar) is a checklist of two things a day, from `frontend/cat-2027.md`: RC every 3rd study day, VA every 2nd, Quant and DILR in the rest; a mock day has the mock and its analysis. It has Today, Week and Month views, section and phase filters and an .ics export (all-day entries). The markdown file is the only copy of the plan: edit its tables and reload. Ticks are keyed by date and title, so changing either in a row clears its tick.
 
-**Missed and rest days:** unfinished work moves to the next study day, after that day's own work, and keeps moving until it is ticked (never onto exam day). 10 weekdays a month are rest days (fewer in the part months at each end), chosen by `restDays` in `frontend/cat.js`; any day can be switched on its day view. Daily reading is not carried over.
+**Rest and missed days:** rows of type `rest` are the planned rest days, 10 weekdays in a full month. Switching one on a day view slides that month's pairs along, so days keep two things (an extra rest day doubles up at the end of the month). Work left undone on a past day moves to the next study day until it is ticked, never onto exam day.
 
-Ticks, rest-day changes and moved days are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
+Ticks and rest-day changes are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
 
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
