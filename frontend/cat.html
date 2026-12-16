@@ -199,7 +199,7 @@ function details(){
 
 function stepMonth(n){return new Date(Date.UTC(+cur.slice(0,4),cur.slice(5,7)-1+n,1)).toISOString().slice(0,10)}
 const step=n=>{cur=view=='month'?stepMonth(n):Cat.add(cur,view=='week'?n*7:n);render()};
-const tick=(i,on)=>change(s=>{const k=Cat.key(E.find(e=>e.i==i));if(on)s.done[k]=Date.now();else delete s.done[k]});
+const tick=(i,on)=>{const item=Cat.key(E.find(e=>e.i==i)),at=Date.now();change(s=>{if(on)s.done[item]=at;else delete s.done[item]});Shell.done(on?'POST':'DELETE',{kind:'cat',item,at})};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#ph').onchange=e=>{F.ph=e.target.value;render()};
 $$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view=='day')cur=today();render()});

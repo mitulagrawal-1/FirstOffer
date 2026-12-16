@@ -96,7 +96,11 @@ const Pomo = (() => {
   let armed = 0, el, onpaint = () => { };
   function tick() {
     const now = Date.now(), was = read(), s = settle(was, now), r = room();
-    if (s != was) { save(s); if (was.end && s.over) chime() }
+    if (s != was) {
+      save(s); if (was.end && s.over) chime();
+      // named by its minute, so the same session on two of the user's devices counts once
+      if (was.end && was.mode == 'focus') Shell.done('POST', { kind: 'focus', item: String(Math.round(was.end / MIN)), at: was.end });
+    }
     // the interval below can be slowed to once a minute in a hidden tab; a single timeout is not
     if (s.end != armed) { armed = s.end; if (armed) setTimeout(tick, armed - now + 20) }
     const ms = left(s, now), on = active(s), n = count(s), gone = (1 - ms / s.total) * n;

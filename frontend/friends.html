@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Friends – ResumeForge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="expect" href="#main" blocking="render"><!-- paint once the timer is in, so it can fly there -->
+<script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script>
+<style>
+.fr{max-width:1240px;padding:24px 32px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.fr .col{display:grid;gap:16px;min-width:0}.fr p{margin:0;font-size:14px;line-height:20px}
+.fr .panel{min-width:0;overflow-wrap:anywhere}
+#lob{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}#lob p{flex:1 1 240px}#lob b{font:500 15px/20px var(--mono)}
+#err{color:var(--bad)}
+/* one friend: name and actions, then your bar over theirs */
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.who h2{font-size:17px;line-height:24px;font-weight:600}.who small{flex:1 1 120px;font-size:12px;line-height:16px;color:var(--tx3)}
+.duo{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.duo li{display:grid;grid-template-columns:112px minmax(0,1fr) 32px;align-items:center;gap:0 12px;font-size:14px;line-height:20px}
+.duo b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duo em{font:500 15px/20px var(--mono);text-align:right}
+.duo small{grid-column:2/-1;font-size:12px;line-height:16px;color:var(--tx3)}
+.duo .meter{height:12px}.duo li+li .meter i{background:var(--tx2)}
+#add{display:flex;flex-wrap:wrap;align-items:end;gap:8px}#add label{flex:1 1 180px;font-size:13px;line-height:20px;color:var(--tx2)}#add input{display:block;width:100%;margin-top:4px;font-size:15px}
+#said{margin-top:8px!important;color:var(--tx2)}#said.err{color:var(--bad)}#said:empty{display:none}
+.rows{list-style:none;margin:0;padding:0}.rows li{padding:12px 0;font-size:14px;line-height:20px}.rows li+li{border-top:1px solid var(--line)}
+.rows small{display:block;font-size:12px;line-height:16px;color:var(--tx3)}.rows .acts{display:flex;gap:8px;margin-top:8px}
+#feed{max-height:480px;overflow:auto}
+@media(max-width:1099px){.fr{grid-template-columns:1fr}}
+@media(max-width:899px){.fr{padding:16px}.duo li{grid-template-columns:80px minmax(0,1fr) 32px}.fr .b.s{height:40px}}
+</style></head><body class=shell>
+<script>Shell.init('friends')</script>
+<main id=main>
+ <div class=bar><h1>Friends</h1></div><script>Pomo.place()</script>
+ <div class=fr>
+  <div class=col>
+   <p id=err role=alert hidden></p>
+   <section class=panel id=lob aria-label=Lobby hidden><p>You are in lobby <b id=lcode></b> <span id=ln></span></p><a class="b s" href="pomodoro.html">Open the timer</a><button class="b g s" id=lv>Leave</button></section>
+   <div class=col id=list><p class=muted>Loading</p></div>
+  </div>
+  <div class=col>
+   <section class=panel aria-labelledby=ah><h2 id=ah>Add a friend</h2>
+    <form id=add><label>Their ResumeForge email<input id=em type=email required autocomplete=off></label><button class="b p">Send request</button></form>
+    <p id=said role=status></p></section>
+   <section class=panel id=reqs aria-labelledby=qh hidden><h2 id=qh>Requests</h2><ul class=rows id=req></ul></section>
+   <section class=panel aria-labelledby=dh><h2 id=dh>Done today</h2><ul class=rows id=feed tabindex=0 aria-labelledby=dh></ul></section>
+  </div>
+ </div>
+</main>
+<script>
+const out=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')};
+if(!localStorage.getItem('rf_token'))location.replace('./');
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#lo').onclick=out;
+const name=e=>e.split('@')[0],n=(k,one,many)=>`${k} ${k==1?one:many}`;
+// only touch what changed, and keep the keyboard where it was
+function put(e,html){if(e.was==html)return;e.was=html;const k=e.contains(document.activeElement)&&document.activeElement.dataset.k;e.innerHTML=html;if(k)e.querySelector(`[data-k="${k}"]`)?.focus()}
+const btn=(act,id,label,c='')=>`<button class="b s ${c}" data-a=${act} data-id=${id} data-k="${act}${id}">${label}</button>`;
+const WHAT={dsa:t=>'solved '+t,cat:t=>'finished '+t.slice(11),focus:()=>'finished a focus session'};
+
+function draw(d){
+ const day={};for(const x of d.done)(day[x.uid]||={dsa:0,cat:0,focus:0})[x.kind]++;
+ const of=id=>{const c=day[id]||{dsa:0,cat:0,focus:0};return{...c,all:c.dsa+c.cat+c.focus}},F=d.friends.filter(f=>f.ok),top=Math.max(1,...[d.me,...F.map(f=>f.id)].map(id=>of(id).all)); // one scale for every friend
+ const bar=(who,c)=>`<li><b title="${esc(who)}">${esc(who)}</b><span class=meter><i style="width:${c.all/top*100}%"></i></span><em>${c.all}</em><small>${c.all?[c.dsa&&c.dsa+' DSA',c.cat&&c.cat+' CAT',c.focus&&n(c.focus,'focus session','focus sessions')].filter(Boolean).join(', '):'Nothing yet today'}</small></li>`;
+ const lobby=f=>({invite:()=>btn('join',f.id,'Join their lobby','p'),invited:()=>'<span class=muted>Invited to your lobby</span>',together:()=>'<span class=muted>In your lobby</span>'}[f.lobby?.state]||(()=>btn('invite',f.id,'Invite to lobby')))();
+ put($('#list'),F.map(f=>`<section class=panel aria-label="You and ${esc(name(f.email))}"><div class=who><h2>${esc(name(f.email))}</h2><small>${esc(f.email)}</small>${lobby(f)}${btn('del',f.id,'Remove','g d')}</div>
+  <ul class=duo>${bar('You',of(d.me))}${bar(name(f.email),of(f.id))}</ul></section>`).join('')||'<section class=panel><p class=muted>No friends yet. Add one by email to compare your days and share a pomodoro lobby</p></section>');
+ const R=d.friends.filter(f=>!f.ok).sort((a,b)=>a.mine-b.mine);$('#reqs').hidden=!R.length;
+ put($('#req'),R.map(f=>`<li>${esc(f.email)}<small>${f.mine?'Waiting for them to accept':'Wants to be friends. You will see what each other finishes'}</small><div class=acts>${f.mine?btn('del',f.id,'Withdraw'):btn('ok',f.id,'Accept','p')+btn('del',f.id,'Decline')}</div></li>`).join(''));
+ const N=Object.fromEntries(F.map(f=>[f.id,name(f.email)]));N[d.me]='You';
+ put($('#feed'),d.done.map(x=>`<li>${esc(N[x.uid])} ${esc(WHAT[x.kind](x.title))}<small>${Shell.ago(x.at)}</small></li>`).join('')||'<li class=muted>Solved problems, CAT tasks and focus sessions show up here as they happen</li>');
+}
+let D;const fail=m=>{$('#err').textContent=m;$('#err').hidden=!m};
+let seq=0;
+async function load(){const mine=++seq;try{const d=await Shell.friends();if(mine!=seq)return;D=d;draw(D);fail('')}catch(e){if(e.status==401)return out();if(mine!=seq)return;if(!D)$('#list').replaceChildren();fail('Could not load your friends: '+e.message)}}
+load();setInterval(()=>document.hidden||load(),5000);document.addEventListener('visibilitychange',()=>document.hidden||load());
+
+const ACT={
+ ok:id=>Shell.api('PUT','friends/'+id),del:id=>Shell.api('DELETE','friends/'+id),
+ async invite(id){if(!Pomo.room())await Pomo.enter(nick());await Shell.api('POST',`rooms/${Pomo.room().code}/invite`,{id})},
+ async join(id){await Pomo.enter(nick(),D.friends.find(f=>f.id==id).lobby.code);location.href='pomodoro.html'}};
+// the name the user last gave in a lobby (pomodoro.html)
+const nick=()=>{const e=localStorage.getItem('rf_email')||'';return localStorage.getItem('rf_name:'+e)||name(e)};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.dataset.id;
+ if(b.dataset.a=='del'&&D.friends.find(f=>f.id==id)?.ok&&!b.classList.contains('cf')){b.className='b s cf';b.textContent='Remove?';return}
+ b.disabled=true;let m='';try{await ACT[b.dataset.a](id)}catch(x){m=x.message}
+ b.disabled=false;await load();if(m)fail(m)});
+$('#add').onsubmit=async e=>{e.preventDefault();const b=$('#add .b'),s=$('#said');b.disabled=true;s.textContent='';s.className='';
+ try{await Shell.api('POST','friends',{email:$('#em').value});$('#em').value='';await load();s.textContent='Request sent'}catch(x){s.className='err';s.textContent=x.message}
+ b.disabled=false};
+Pomo.onpaint=(s,ms,r)=>{$('#lob').hidden=!r;if(!r)return;const t=r.members.length>1?`with ${n(r.members.length-1,'other','others')}`:'and nobody else is here yet';if($('#lcode').textContent!=r.code)$('#lcode').textContent=r.code;if($('#ln').textContent!=t)$('#ln').textContent=t};
+$('#lv').onclick=()=>{Pomo.leave();setTimeout(load,500)};
+Pomo.tick();
+</script></body></html>

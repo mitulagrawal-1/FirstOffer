@@ -1,9 +1,10 @@
 /* Shared app shell: sidebar, theme toggle, Ctrl/Cmd+K command palette.
-   Usage: Shell.init('home'|'dsa'|'cat'|'pomo'|'resume', () => [{label, hint, run}]) after <body class=shell> starts. */
+   Usage: Shell.init('home'|'dsa'|'cat'|'pomo'|'friends'|'resume', () => [{label, hint, run}]) after <body class=shell> starts. */
 const Shell = (() => {
   const I = {
     home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', cal: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', mark: 'M6 4h12v16l-6-4-6 4z', file: 'M14 3H6v18h12V7zM14 3v4h4',
     find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+    people: 'M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 6M18 14.8c2 .8 3 2.6 3 5.2',
     out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', key: 'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3', menu: 'M4 7h16M4 12h16M4 17h16'
   };
   const ic = n => `<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${I[n]}"/></svg>`;
@@ -20,11 +21,11 @@ const Shell = (() => {
 
   function init(page, cmds) {
     if (cmds) extra = cmds;
-    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'dsa' ? '<span class=n id=revn title="To revise"></span>' : ''}</a>`;
+    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'dsa' ? '<span class=n id=revn title="To revise"></span>' : k == 'friends' ? '<span class=n id=frn title="Requests and lobby invites"></span>' : ''}</a>`;
     document.body.insertAdjacentHTML('afterbegin', `<nav id=side aria-label=Main>
       <a class=wm href="./">ResumeForge</a>
       <button class="b g i" id=mnu aria-label=Menu aria-expanded=false>${ic('menu')}</button>
-      ${nav('./', 'home', 'home', 'Home')}${nav('dsa.html', 'dsa', 'list', 'DSA')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('pomodoro.html', 'pomo', 'clock', 'Pomodoro')}${nav('resume.html', 'resume', 'file', 'Resume')}
+      ${nav('./', 'home', 'home', 'Home')}${nav('dsa.html', 'dsa', 'list', 'DSA')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('pomodoro.html', 'pomo', 'clock', 'Pomodoro')}${nav('friends.html', 'friends', 'people', 'Friends')}${nav('resume.html', 'resume', 'file', 'Resume')}
       <span class=side-sp></span>
       <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
       <button class=nv id=aib>${ic('key')}AI settings</button>
@@ -39,7 +40,29 @@ const Shell = (() => {
     const side = document.getElementById('side'), mnu = document.getElementById('mnu');
     mnu.onclick = () => mnu.setAttribute('aria-expanded', side.classList.toggle('open'));
     Pomo.init(page != 'pomo');
+    // keeps the Friends count current; the Friends page asks more often itself
+    if (page != 'friends') {
+      const look = () => { if (!document.hidden && localStorage.getItem('rf_token')) friends().catch(() => { }) };
+      look(); setInterval(look, 60000);
+    }
   }
+
+  async function api(method, path, body) {
+    const r = await fetch((window.API_URL || '') + '/api/' + path, { method, keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('rf_token') }, body: body && JSON.stringify(body) })
+      .catch(() => { throw new Error('Could not reach the server') });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status });
+    return j;
+  }
+  /* friends, requests, and what everyone finished since midnight here */
+  async function friends() {
+    const d = await api('GET', 'friends?since=' + new Date().setHours(0, 0, 0, 0)), e = document.getElementById('frn');
+    e.textContent = d.friends.filter(f => f.ok ? f.lobby?.state == 'invite' : !f.mine).length || '';
+    return d;
+  }
+  /* tell the server a CAT task or focus session was finished (POST) or unticked (DELETE), for friends to see.
+     shortcut: not sent again if it fails, so friends can miss one; add a queue if that matters */
+  const done = (method, body) => { if (localStorage.getItem('rf_token')) api(method, 'activity', body).catch(() => { }) };
 
   /* palette */
   let items = [], sel = 0;
@@ -47,7 +70,7 @@ const Shell = (() => {
     const go = h => () => { location.href = h };
     const base = [
       { label: 'Home', hint: 'Page', run: go('./') }, { label: 'DSA', hint: 'Page', run: go('dsa.html') },
-      { label: 'CAT 2027', hint: 'Page', run: go('cat.html') }, { label: 'Pomodoro', hint: 'Page', run: go('pomodoro.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+      { label: 'CAT 2027', hint: 'Page', run: go('cat.html') }, { label: 'Pomodoro', hint: 'Page', run: go('pomodoro.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
     const list = typeof SHEET != 'undefined' && SHEET.length ? SHEET : loaded || [];
     const probs = list.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) }));
@@ -188,5 +211,5 @@ const Shell = (() => {
   }
   const count = n => { const e = document.getElementById('revn'); if (e) e.textContent = n || '' };
 
-  return { init, typing, dsa, problems, dsaLine, ago, days, streak, tally, count, mod, theme, ai, aiSettings };
+  return { init, api, friends, done, typing, dsa, problems, dsaLine, ago, days, streak, tally, count, mod, theme, ai, aiSettings };
 })();

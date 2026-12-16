@@ -38,3 +38,16 @@ test('a lobby holds 20', () => {
   const r = open(); for (let i = 3; i <= 20; i++) assert.notEqual(Rooms.join(r.code, i, 'p', T), 'full');
   assert.equal(Rooms.join(r.code, 21, 'p', T), 'full'); assert.notEqual(Rooms.join(r.code, 2, 'p', T), 'full');
 });
+
+// ids of their own: rooms the other tests opened are still around
+test('an invite reaches the friend while its sender is there, and ends when they join', () => {
+  const r = Rooms.create(101, 'Asha', Pomo.wire(Pomo.fresh('focus'), T), T), see = (a, b, t = T) => Rooms.between(a, b, t)?.state;
+  assert.equal(see(101, 102), undefined); assert.equal(Rooms.invite(r.code, 103, 102, T), false);
+  assert.ok(Rooms.invite(r.code, 101, 102, T));
+  assert.deepEqual(Rooms.between(102, 101, T), { state: 'invite', code: r.code }); assert.equal(see(101, 102), 'invited'); assert.equal(see(103, 101), undefined);
+  assert.equal(see(102, 101, T + 2 * MIN), undefined);
+  const own = Rooms.create(102, 'Ravi', Pomo.wire(Pomo.fresh('focus'), T), T); Rooms.invite(own.code, 102, 101, T);
+  assert.equal(see(101, 102), 'invite'); assert.equal(see(102, 101), 'invite'); // each invited the other: both can join
+  Rooms.leave(own.code, 102); Rooms.join(r.code, 102, 'Ravi', T);
+  assert.equal(see(101, 102), 'together'); Rooms.leave(r.code, 102); assert.equal(see(102, 101), undefined);
+});

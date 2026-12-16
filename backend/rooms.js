@@ -1,4 +1,4 @@
-/* Pomodoro lobbies: people who share one timer. A room is { code, v, timer, members: uid -> { name, seen } };
+/* Pomodoro lobbies: people who share one timer. A room is { code, v, timer, members: uid -> { name, seen }, invited: uid -> who asked them };
    v goes up with every change to the timer, and a change made against an older v is refused, so two people pressing Start at once start it once.
    shortcut: rooms live in this process's memory, so a restart closes them; move them to Postgres when the API runs on more than one instance */
 const { randomInt } = require('crypto');
@@ -32,7 +32,7 @@ function create(uid, name, t, now) {
   for (const [code, r] of rooms) if ([...r.members.values()].every((m) => now - m.seen > GONE)) rooms.delete(code);
   let code;
   do code = Array.from({ length: 6 }, () => ABC[randomInt(ABC.length)]).join(''); while (rooms.has(code));
-  rooms.set(code, { v: 1, timer: ok, members: new Map([[uid, member(name, now)]]) });
+  rooms.set(code, { v: 1, timer: ok, members: new Map([[uid, member(name, now)]]), invited: new Map() });
   return view(code, uid, now);
 }
 /* null: no such room; 'full' */
@@ -40,7 +40,7 @@ function join(code, uid, name, now) {
   const r = rooms.get(code);
   if (!r) return null;
   if (!r.members.has(uid) && here(r, now).length >= MAX) return 'full';
-  r.members.set(uid, member(name, now));
+  r.members.set(uid, member(name, now)); r.invited.delete(uid);
   return view(code, uid, now);
 }
 /* { ok, room }: ok is false when somebody else changed the timer first; null for anyone not in the room, 'bad' for something that is not a timer */
@@ -56,4 +56,21 @@ function leave(code, uid) {
   const r = rooms.get(code);
   if (r?.members.delete(uid) && !r.members.size) rooms.delete(code);
 }
-module.exports = { create, join, view, change, leave };
+/* false when uid is not in the room. An invite lasts while the person who sent it is there */
+function invite(code, uid, to, now) {
+  if (!view(code, uid, now)) return false;
+  rooms.get(code).invited.set(to, uid);
+  return true;
+}
+/* what uid should see about a friend: 'together' in a lobby, 'invite' from them, 'invited' by us, or null. Their invite comes before ours, so two people who invite each other can still meet */
+function between(uid, other, now) {
+  let out = null;
+  for (const [code, r] of rooms) {
+    const on = (id) => now - (r.members.get(id)?.seen ?? 0) < HERE;
+    if (on(uid) && on(other)) return { state: 'together', code };
+    if (on(other) && r.invited.get(uid) === other) out = { state: 'invite', code };
+    else if (on(uid) && r.invited.has(other)) out ||= { state: 'invited', code };
+  }
+  return out;
+}
+module.exports = { create, join, view, change, leave, invite, between };

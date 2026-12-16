@@ -64,6 +64,12 @@ app.put('/api/resumes/:id', requireAuth, ah(async (req, res) => {
   res.json({ ok: true, updated });
 }));
 
+/* What each person finished, for the Friends page: one row per solved problem, ticked CAT task or focus session */
+const finished = (uid, kind, item, at) => pool.query(`INSERT INTO activity(user_id,kind,item,at) VALUES($1,$2,$3,$4)
+  ON CONFLICT(user_id,kind,item) DO UPDATE SET at=EXCLUDED.at`, [uid, kind, item, Math.min(at, Date.now())]);
+const unfinished = (uid, kind, item) => pool.query('DELETE FROM activity WHERE user_id=$1 AND kind=$2 AND item=$3', [uid, kind, item]);
+const CAT_ID = /^\d{4}-\d\d-\d\d .{1,200}$/; // date and title
+
 /* DSA prep questions: the whole problems table, read by dsa.html on load. Not secret (tests included), so no login needed. */
 app.get('/api/problems', ah(async (req, res) => {
   const { rows } = await pool.query('SELECT slug,title,difficulty,topic,judge FROM problems ORDER BY ord, slug');
@@ -81,6 +87,8 @@ app.put('/api/dsa/:slug', requireAuth, ah(async (req, res) => {
   if (typeof json !== 'string' || json.length > 200000 || !/^[a-z0-9-]{1,100}$/.test(req.params.slug)) return res.status(400).json({ error: 'Bad request' });
   await pool.query(`INSERT INTO dsa(user_id,slug,json,updated) VALUES($1,$2,$3,$4)
     ON CONFLICT(user_id,slug) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, req.params.slug, json, Date.now()]);
+  let p; try { p = JSON.parse(json); } catch { /* stored as it came */ }
+  await (p?.status === 'solved' && Number.isSafeInteger(p.solvedAt) ? finished(req.uid, 'dsa', req.params.slug, p.solvedAt) : unfinished(req.uid, 'dsa', req.params.slug));
   res.json({ ok: true });
 }));
 
@@ -99,7 +107,7 @@ app.get('/api/cat/:id', requireAuth, ah(async (req, res) => {
 app.put('/api/cat/:id', requireAuth, ah(async (req, res) => {
   const { data } = req.body;
   const json = data && typeof data === 'object' && !Array.isArray(data) ? JSON.stringify(data).replace(/\\u0000/g, '') : '';
-  if (!json || json.length > 300000 || !/^\d{4}-\d\d-\d\d .{1,200}$/.test(req.params.id)) return res.status(400).json({ error: 'Bad request' });
+  if (!json || json.length > 300000 || !CAT_ID.test(req.params.id)) return res.status(400).json({ error: 'Bad request' });
   await pool.query(`INSERT INTO cat_ai(user_id,id,json,updated) VALUES($1,$2,$3,$4)
     ON CONFLICT(user_id,id) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, req.params.id, json, Date.now()]);
   res.json({ ok: true });
@@ -140,6 +148,61 @@ app.delete('/api/rooms/:code', requireAuth, (req, res) => {
   rooms.leave(req.params.code, req.uid);
   res.json({ ok: true });
 });
+
+/* Friends. A row in friends is a request from a to b until b accepts it (ok). Only accepted friends see each other's day */
+const friendLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, keyGenerator: (req) => String(req.uid), message: { error: 'Too many friend requests, try again in a few minutes' } });
+const isId = (n) => Number.isInteger(n) && n > 0 && n < 2 ** 31;
+app.param('friend', (req, res, next, v) => { req.friend = Number(v); isId(req.friend) ? next() : res.status(400).json({ error: 'Bad request' }); });
+
+/* since: the start of the reader's day. Capped, so nobody can page through a friend's history */
+app.get('/api/friends', requireAuth, ah(async (req, res) => {
+  const now = Date.now(), since = Math.max(Number(req.query.since) || 0, now - 26 * 36e5);
+  const { rows } = await pool.query(`SELECT u.id, u.email, f.ok, f.a=$1 AS mine FROM friends f JOIN users u ON u.id = CASE WHEN f.a=$1 THEN f.b ELSE f.a END
+    WHERE f.a=$1 OR f.b=$1 ORDER BY u.email`, [req.uid]);
+  const done = await pool.query(`SELECT l.user_id AS uid, l.kind, COALESCE(p.title, l.item) AS title, l.at FROM activity l
+    LEFT JOIN problems p ON l.kind='dsa' AND p.slug=l.item WHERE l.user_id = ANY($1::int[]) AND l.at >= $2 ORDER BY l.at DESC`,
+    [[req.uid, ...rows.filter((f) => f.ok).map((f) => f.id)], Math.floor(since)]);
+  res.json({ me: req.uid, friends: rows.map((f) => ({ ...f, lobby: f.ok ? rooms.between(req.uid, f.id, now) : null })), done: done.rows });
+}));
+
+app.post('/api/friends', requireAuth, friendLimit, ah(async (req, res) => {
+  const { rows } = await pool.query('SELECT id FROM users WHERE email=$1', [String(req.body.email || '').trim().toLowerCase()]);
+  if (!rows.length) return res.status(404).json({ error: 'No account with that email' });
+  if (rows[0].id === req.uid) return res.status(400).json({ error: 'That is your own email' });
+  // one row per pair: asking someone who already asked you accepts their request
+  await pool.query(`INSERT INTO friends(a,b) VALUES($1,$2) ON CONFLICT (LEAST(a,b), GREATEST(a,b)) DO UPDATE SET ok=TRUE WHERE friends.a=EXCLUDED.b`, [req.uid, rows[0].id]);
+  res.json({ ok: true });
+}));
+
+app.put('/api/friends/:friend', requireAuth, ah(async (req, res) => {
+  const { rowCount } = await pool.query('UPDATE friends SET ok=TRUE WHERE a=$1 AND b=$2', [req.friend, req.uid]);
+  rowCount ? res.json({ ok: true }) : res.status(404).json({ error: 'That request was withdrawn' });
+}));
+
+/* decline, withdraw or unfriend */
+app.delete('/api/friends/:friend', requireAuth, ah(async (req, res) => {
+  await pool.query('DELETE FROM friends WHERE (a=$1 AND b=$2) OR (a=$2 AND b=$1)', [req.friend, req.uid]);
+  res.json({ ok: true });
+}));
+
+app.post('/api/rooms/:code/invite', requireAuth, ah(async (req, res) => {
+  const to = req.body.id;
+  if (!isId(to) || !(await pool.query('SELECT 1 FROM friends WHERE ok AND ((a=$1 AND b=$2) OR (a=$2 AND b=$1))', [req.uid, to])).rowCount) return res.status(403).json({ error: 'You can only invite friends' });
+  rooms.invite(req.params.code, req.uid, to, Date.now()) ? res.json({ ok: true }) : noRoom(res);
+}));
+
+/* CAT ticks and focus sessions live in the browser, which reports them here. Solved problems are recorded by PUT /api/dsa */
+app.post('/api/activity', requireAuth, ah(async (req, res) => {
+  const { kind, item, at } = req.body;
+  if (typeof item !== 'string' || !Number.isSafeInteger(at) || !(kind === 'cat' ? CAT_ID.test(item) : kind === 'focus' && /^\d{1,12}$/.test(item))) return res.status(400).json({ error: 'Bad request' });
+  await finished(req.uid, kind, item, at);
+  res.json({ ok: true });
+}));
+
+app.delete('/api/activity', requireAuth, ah(async (req, res) => {
+  await unfinished(req.uid, 'cat', String(req.body.item));
+  res.json({ ok: true });
+}));
 
 /* AI: bring-your-own-key, Google Gemini only. The server has no AI key of its own; each request carries
    the user's key, which is forwarded to Google and never stored or logged here. */
@@ -205,6 +268,12 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).json({ er
       json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(user_id, slug));
     CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,
       json JSONB NOT NULL, updated BIGINT, PRIMARY KEY(user_id, id));
+    CREATE TABLE IF NOT EXISTS friends(a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      ok BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY(a, b));
+    CREATE UNIQUE INDEX IF NOT EXISTS friends_pair ON friends(LEAST(a,b), GREATEST(a,b));
+    CREATE INDEX IF NOT EXISTS friends_b ON friends(b);
+    CREATE TABLE IF NOT EXISTS activity(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, item TEXT NOT NULL,
+      at BIGINT NOT NULL, PRIMARY KEY(user_id, kind, item));
     CREATE TABLE IF NOT EXISTS problems(slug TEXT PRIMARY KEY, ord INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL,
       difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL, judge JSONB);`);
   // Seed questions from problems.json: inserts missing slugs and fills in judge data where a row has none.
