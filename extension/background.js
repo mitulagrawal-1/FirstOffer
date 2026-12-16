@@ -49,6 +49,8 @@ chrome.tabs.onRemoved.addListener(leave);
 
 const DO = {
   async login({ login }) { await (login ? chrome.storage.local.set({ login }) : chrome.storage.local.remove('login')); },
+  async timer({ timer }) { await chrome.storage.local.set({ timer }); await tell({ rf: 'timer', timer }); },
+  pomo: async () => (await chrome.storage.local.get('timer')).timer,
   async start({ slug }, tab) {
     const s = await api('POST', 'practice', { slug }), k = key(tab);
     if ((await chrome.storage.session.get(k))[k] !== s.id) await leave(tab); // another problem was open in this tab
@@ -69,7 +71,7 @@ const DO = {
 };
 chrome.runtime.onMessage.addListener((m, from, reply) => {
   const site = from.url?.startsWith(SITE + '/');
-  if (from.id !== chrome.runtime.id || !Object.hasOwn(DO, m.do) || (m.do === 'login') !== site) return;
+  if (from.id !== chrome.runtime.id || !Object.hasOwn(DO, m.do) || ['login', 'timer'].includes(m.do) !== site) return;
   DO[m.do](m, from.tab.id).then((ok) => reply({ ok }), (e) => reply({ error: e.message, code: e.code, again: e.again }));
   return true; // the answer comes later
 });

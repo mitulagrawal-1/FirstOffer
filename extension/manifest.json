@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ResumeForge for LeetCode",
-  "version": "1.0.0",
-  "description": "AI hints while you solve on LeetCode, and your sheet updated when LeetCode accepts your solution.",
+  "version": "1.1.0",
+  "description": "AI hints while you solve on LeetCode, your sheet updated when LeetCode accepts your solution, and your Pomodoro timer beside it.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://firstoffer.onrender.com/*", "https://firstofferai.vercel.app/*", "https://leetcode.com/*"],
@@ -11,6 +11,6 @@
   "content_scripts": [
     { "matches": ["https://firstofferai.vercel.app/*"], "js": ["site.js"], "run_at": "document_start" },
     { "matches": ["https://leetcode.com/*"], "js": ["page.js"], "run_at": "document_start", "world": "MAIN" },
-    { "matches": ["https://leetcode.com/*"], "js": ["panel.js"], "run_at": "document_idle" }
+    { "matches": ["https://leetcode.com/*"], "js": ["timer.js", "panel.js"], "run_at": "document_idle" }
   ]
 }
