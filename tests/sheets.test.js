@@ -19,6 +19,6 @@ test('the number sheets hold every problem once, in order', () => {
 });
 
 test('progress counts only what is in the sheet', () => {
-  assert.deepEqual(progress(find('blind75'), new Set(['two-sum', 'zigzag-conversion'])), { completed: 1, total: 75 });
+  assert.deepEqual(progress(find('blind75'), new Set(['two-sum', 'zigzag-conversion'])), { completed: 1, total: 69 });
   assert.equal(find('nope'), undefined);
 });

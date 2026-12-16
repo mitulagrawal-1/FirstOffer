@@ -11,7 +11,7 @@ const lc = require('./leetcode');
     if (!q) say(p, 'not on LeetCode');
     else if (q instanceof Error) say(p, q.message);
     else {
-      if (q.isPaidOnly !== !!p.premium) say(p, q.isPaidOnly ? 'is premium: add "premium": true' : 'is not premium');
+      if (q.isPaidOnly) say(p, 'is premium: take it out');
       if (q.difficulty[0] !== p.difficulty) say(p, `is ${q.difficulty}`);
     }
   }

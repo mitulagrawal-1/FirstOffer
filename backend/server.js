@@ -255,7 +255,7 @@ app.get('/api/sheet/:id', requireAuth, ah(async (req, res) => {
   const d = await desk(req.uid), s = sheets.find(req.params.id === 'mine' ? d.followed : req.params.id);
   if (!s && req.params.id !== 'mine') return fail(res, 404, 'NO_SHEET', 'There is no such sheet');
   if (!s) return res.json({ ...d, sheet: null, questions: [] });
-  const { rows } = await pool.query(`SELECT p.slug, p.num, p.title, p.difficulty, p.premium, l.at AS done, c.hints FROM problems p
+  const { rows } = await pool.query(`SELECT p.slug, p.num, p.title, p.difficulty, l.at AS done, c.hints FROM problems p
     LEFT JOIN activity l ON l.kind='dsa' AND l.item=p.slug AND l.user_id=$1
     LEFT JOIN completions c ON c.slug=p.slug AND c.user_id=$1 WHERE p.slug = ANY($2)`, [req.uid, sheets.slugs(s)]);
   const by = new Map(rows.map((p) => [p.slug, p]));
@@ -306,7 +306,7 @@ const notLinked = (res) => fail(res, 403, 'LC_NOT_LINKED', 'Link your LeetCode a
 app.post('/api/practice', requireAuth, ah(async (req, res) => {
   const slug = String(req.body.slug), now = Date.now();
   if (!(await account(req.uid))?.verified) return notLinked(res);
-  if (!(await pool.query('SELECT 1 FROM problems WHERE slug=$1', [slug])).rowCount) return fail(res, 404, 'NOT_IN_SHEET', 'This problem is not in any sheet');
+  if (!(await pool.query('SELECT 1 FROM problems WHERE slug=$1 AND premium IS NOT TRUE', [slug])).rowCount) return fail(res, 404, 'NOT_IN_SHEET', 'This problem is not in any sheet');
   await pool.query("UPDATE practice_sessions SET status='abandoned', ended=$3 WHERE user_id=$1 AND slug=$2 AND status='active' AND started<=$4", [req.uid, slug, now, now - SESSION]);
   let id = (await pool.query("SELECT id FROM practice_sessions WHERE user_id=$1 AND slug=$2 AND status='active' ORDER BY started DESC", [req.uid, slug])).rows[0]?.id;
   if (!id) await pool.query('INSERT INTO practice_sessions(id,user_id,slug,started) VALUES($1,$2,$3,$4)', [id = randomUUID(), req.uid, slug, now]);
@@ -462,7 +462,8 @@ app.use((err, req, res, next) => {
       at BIGINT NOT NULL, PRIMARY KEY(user_id, kind, item));
     CREATE TABLE IF NOT EXISTS problems(slug TEXT PRIMARY KEY, title TEXT NOT NULL,
       difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL);
-    ALTER TABLE problems ADD COLUMN IF NOT EXISTS premium BOOLEAN, ADD COLUMN IF NOT EXISTS num INTEGER;
+    ALTER TABLE problems ADD COLUMN IF NOT EXISTS premium BOOLEAN, -- true on questions from when the sheets had LeetCode Premium ones
+      ADD COLUMN IF NOT EXISTS num INTEGER;
     CREATE TABLE IF NOT EXISTS leetcode_accounts(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, username TEXT NOT NULL,
       verified BOOLEAN NOT NULL DEFAULT FALSE, code TEXT, expires BIGINT);
     CREATE UNIQUE INDEX IF NOT EXISTS leetcode_accounts_name ON leetcode_accounts(lower(username)) WHERE verified;
@@ -473,12 +474,11 @@ app.use((err, req, res, next) => {
     CREATE TABLE IF NOT EXISTS completions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
       session_id TEXT REFERENCES practice_sessions(id), lc_ts BIGINT NOT NULL, hints INTEGER NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, slug));`);
   await pool.query('DELETE FROM users WHERE created IS NULL OR created < $1', [RESET]); // their data goes with them; questions are not tied to users
-  // Seed questions from problems.json: inserts missing slugs and fills in num and premium where a row has none.
+  // Seed questions from problems.json: inserts missing slugs and fills in num where a row has none.
   // Existing values are never overwritten, so edits made in the database are kept.
-  await pool.query(`INSERT INTO problems(slug,num,title,difficulty,topic,premium)
-    SELECT slug,num,title,difficulty,topic,COALESCE(premium,FALSE) FROM jsonb_to_recordset($1::jsonb)
-      AS x(slug TEXT, num INTEGER, title TEXT, difficulty TEXT, topic TEXT, premium BOOLEAN)
-    ON CONFLICT(slug) DO UPDATE SET num=COALESCE(problems.num,EXCLUDED.num), premium=COALESCE(problems.premium,EXCLUDED.premium)
-    WHERE problems.num IS NULL OR problems.premium IS NULL`, [JSON.stringify(require('./problems.json'))]);
+  await pool.query(`INSERT INTO problems(slug,num,title,difficulty,topic)
+    SELECT slug,num,title,difficulty,topic FROM jsonb_to_recordset($1::jsonb)
+      AS x(slug TEXT, num INTEGER, title TEXT, difficulty TEXT, topic TEXT)
+    ON CONFLICT(slug) DO UPDATE SET num=EXCLUDED.num WHERE problems.num IS NULL`, [JSON.stringify(require('./problems.json'))]);
   app.listen(PORT, () => console.log(`API listening on ${PORT}`));
 })().catch((e) => { console.error('Startup failed:', e.message); process.exit(1); });

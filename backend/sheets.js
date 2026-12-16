@@ -1,4 +1,4 @@
-/* The sheets people follow: the lists in sheets.json, then every LeetCode question by number, 500 to a sheet.
+/* The sheets people follow: the lists in sheets.json, then every free LeetCode question by number, 500 to a sheet.
    { id, name, kind: 'road' | 'topic' | 'number', about, groups: [[name, [slug]]] } */
 const list = require('./problems.json');
 

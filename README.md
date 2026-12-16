@@ -44,13 +44,13 @@ Creating an account asks for email, password (twice), full name, date of birth a
 
 ## LeetCode sheets
 `frontend/sheet.html` (**LeetCode sheets** in the sidebar) lists sheets of LeetCode questions to solve on LeetCode itself; `sheet.html?s=<id>` opens one.
-- **Roadmaps:** A to Z sheet (326 questions from first loops to hard DP), Blind 75, NeetCode 150, Top Interview 150, LeetCode 75 and Top 100 Liked.
+- **Roadmaps:** A to Z sheet (326 questions from first loops to hard DP), Blind 75, NeetCode 150, Top Interview 150, LeetCode 75 and Top 100 Liked. LeetCode Premium questions are left out, so some have fewer questions than their name says.
 - **By topic:** 21 sheets with the most solved free questions on a topic, easy to hard.
-- **By number:** every algorithm question on LeetCode (3,725 in December 2026), 500 numbers to a sheet.
+- **By number:** every free algorithm question on LeetCode (3,181 in December 2026), 500 numbers to a sheet.
 
 Each sheet has its own tracker: progress in all and per group, search by title or number, and filters. **Follow this sheet** makes it the one Home takes its next problem and progress from; a person follows one at a time (`users.sheet`). Progress belongs to the question, so a solved one counts in every sheet it is in.
 
-**Where things are:** `backend/sheets.json` has the roadmaps and topic sheets as groups of LeetCode slugs, `backend/sheets.js` adds the number sheets, and `backend/problems.json` has every question: `num`, `slug`, `title`, `difficulty` (E/M/H), `topic` and `premium` (LeetCode Premium only). On every start the server copies questions missing from the `problems` table into it and fills in empty `num` and `premium`; it never overwrites other values. To add a sheet or a question, edit those two files and run `node --test tests/*.test.js`. New LeetCode questions are not added by themselves.
+**Where things are:** `backend/sheets.json` has the roadmaps and topic sheets as groups of LeetCode slugs, `backend/sheets.js` adds the number sheets, and `backend/problems.json` has every question: `num`, `slug`, `title`, `difficulty` (E/M/H) and `topic`. On every start the server copies questions missing from the `problems` table into it and fills in an empty `num`; it never overwrites other values. To add a sheet or a question, edit those two files and run `node --test tests/*.test.js`. New LeetCode questions are not added by themselves.
 
 A problem is complete only when LeetCode confirms it; nobody can tick one by hand.
 

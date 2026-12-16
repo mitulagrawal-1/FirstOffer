@@ -33,20 +33,20 @@
   ["Strings, hard",["find-the-index-of-the-first-occurrence-in-a-string","repeated-string-match","longest-happy-prefix","shortest-palindrome","minimum-add-to-make-parentheses-valid","count-palindromic-subsequences"]],
   ["Design",["lru-cache","lfu-cache","time-based-key-value-store","insert-delete-getrandom-o1","design-hashmap","design-browser-history"]]
 ]},
-{"id":"blind75","name":"Blind 75","kind":"road","about":"The short classic list for when time is tight","groups":[
+{"id":"blind75","name":"Blind 75","kind":"road","about":"The short classic list for when time is tight, without its 6 Premium questions","groups":[
   ["Array",["two-sum","best-time-to-buy-and-sell-stock","contains-duplicate","product-of-array-except-self","maximum-subarray","maximum-product-subarray","find-minimum-in-rotated-sorted-array","search-in-rotated-sorted-array","3sum","container-with-most-water"]],
   ["Binary",["sum-of-two-integers","number-of-1-bits","counting-bits","missing-number","reverse-bits"]],
   ["Dynamic programming",["climbing-stairs","coin-change","longest-increasing-subsequence","longest-common-subsequence","word-break","combination-sum-iv","house-robber","house-robber-ii","decode-ways","unique-paths","jump-game"]],
-  ["Graph",["clone-graph","course-schedule","pacific-atlantic-water-flow","number-of-islands","longest-consecutive-sequence","alien-dictionary","graph-valid-tree","number-of-connected-components-in-an-undirected-graph"]],
-  ["Interval",["insert-interval","merge-intervals","non-overlapping-intervals","meeting-rooms","meeting-rooms-ii"]],
+  ["Graph",["clone-graph","course-schedule","pacific-atlantic-water-flow","number-of-islands","longest-consecutive-sequence"]],
+  ["Interval",["insert-interval","merge-intervals","non-overlapping-intervals"]],
   ["Linked list",["reverse-linked-list","linked-list-cycle","merge-two-sorted-lists","merge-k-sorted-lists","remove-nth-node-from-end-of-list","reorder-list"]],
   ["Matrix",["set-matrix-zeroes","spiral-matrix","rotate-image","word-search"]],
-  ["String",["longest-substring-without-repeating-characters","longest-repeating-character-replacement","minimum-window-substring","valid-anagram","group-anagrams","valid-parentheses","valid-palindrome","longest-palindromic-substring","palindromic-substrings","encode-and-decode-strings"]],
+  ["String",["longest-substring-without-repeating-characters","longest-repeating-character-replacement","minimum-window-substring","valid-anagram","group-anagrams","valid-parentheses","valid-palindrome","longest-palindromic-substring","palindromic-substrings"]],
   ["Tree",["maximum-depth-of-binary-tree","same-tree","invert-binary-tree","binary-tree-maximum-path-sum","binary-tree-level-order-traversal","serialize-and-deserialize-binary-tree","subtree-of-another-tree","construct-binary-tree-from-preorder-and-inorder-traversal","validate-binary-search-tree","kth-smallest-element-in-a-bst","lowest-common-ancestor-of-a-binary-search-tree","implement-trie-prefix-tree","design-add-and-search-words-data-structure","word-search-ii"]],
   ["Heap",["top-k-frequent-elements","find-median-from-data-stream"]]
 ]},
-{"id":"neetcode150","name":"NeetCode 150","kind":"road","about":"Blind 75 and 75 more, grouped by pattern","groups":[
-  ["Arrays & hashing",["contains-duplicate","valid-anagram","two-sum","group-anagrams","top-k-frequent-elements","encode-and-decode-strings","product-of-array-except-self","valid-sudoku","longest-consecutive-sequence"]],
+{"id":"neetcode150","name":"NeetCode 150","kind":"road","about":"Blind 75 and 75 more, grouped by pattern, without its 7 Premium questions","groups":[
+  ["Arrays & hashing",["contains-duplicate","valid-anagram","two-sum","group-anagrams","top-k-frequent-elements","product-of-array-except-self","valid-sudoku","longest-consecutive-sequence"]],
   ["Two pointers",["valid-palindrome","two-sum-ii-input-array-is-sorted","3sum","container-with-most-water","trapping-rain-water"]],
   ["Sliding window",["best-time-to-buy-and-sell-stock","longest-substring-without-repeating-characters","longest-repeating-character-replacement","permutation-in-string","minimum-window-substring","sliding-window-maximum"]],
   ["Stack",["valid-parentheses","min-stack","evaluate-reverse-polish-notation","generate-parentheses","daily-temperatures","car-fleet","largest-rectangle-in-histogram"]],
@@ -56,12 +56,12 @@
   ["Heap",["kth-largest-element-in-a-stream","last-stone-weight","k-closest-points-to-origin","kth-largest-element-in-an-array","task-scheduler","design-twitter","find-median-from-data-stream"]],
   ["Backtracking",["subsets","combination-sum","combination-sum-ii","permutations","subsets-ii","word-search","palindrome-partitioning","letter-combinations-of-a-phone-number","n-queens"]],
   ["Tries",["implement-trie-prefix-tree","design-add-and-search-words-data-structure","word-search-ii"]],
-  ["Graphs",["number-of-islands","max-area-of-island","clone-graph","walls-and-gates","rotting-oranges","pacific-atlantic-water-flow","surrounded-regions","course-schedule","course-schedule-ii","graph-valid-tree","number-of-connected-components-in-an-undirected-graph","redundant-connection","word-ladder"]],
-  ["Advanced graphs",["network-delay-time","reconstruct-itinerary","min-cost-to-connect-all-points","swim-in-rising-water","alien-dictionary","cheapest-flights-within-k-stops"]],
+  ["Graphs",["number-of-islands","max-area-of-island","clone-graph","rotting-oranges","pacific-atlantic-water-flow","surrounded-regions","course-schedule","course-schedule-ii","redundant-connection","word-ladder"]],
+  ["Advanced graphs",["network-delay-time","reconstruct-itinerary","min-cost-to-connect-all-points","swim-in-rising-water","cheapest-flights-within-k-stops"]],
   ["1-D DP",["climbing-stairs","min-cost-climbing-stairs","house-robber","house-robber-ii","longest-palindromic-substring","palindromic-substrings","decode-ways","coin-change","maximum-product-subarray","word-break","longest-increasing-subsequence","partition-equal-subset-sum"]],
   ["2-D DP",["unique-paths","longest-common-subsequence","best-time-to-buy-and-sell-stock-with-cooldown","coin-change-ii","target-sum","interleaving-string","longest-increasing-path-in-a-matrix","distinct-subsequences","edit-distance","burst-balloons","regular-expression-matching"]],
   ["Greedy",["maximum-subarray","jump-game","jump-game-ii","gas-station","hand-of-straights","merge-triplets-to-form-target-triplet","partition-labels","valid-parenthesis-string"]],
-  ["Intervals",["insert-interval","merge-intervals","non-overlapping-intervals","meeting-rooms","meeting-rooms-ii","minimum-interval-to-include-each-query"]],
+  ["Intervals",["insert-interval","merge-intervals","non-overlapping-intervals","minimum-interval-to-include-each-query"]],
   ["Math & geometry",["rotate-image","spiral-matrix","set-matrix-zeroes","happy-number","plus-one","powx-n","multiply-strings","detect-squares"]],
   ["Bit manipulation",["single-number","number-of-1-bits","counting-bits","reverse-bits","missing-number","sum-of-two-integers","reverse-integer"]]
 ]},
