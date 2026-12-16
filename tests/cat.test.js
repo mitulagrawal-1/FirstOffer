@@ -60,3 +60,12 @@ test('ics: one all-day entry per item, escaped and folded', () => {
   assert.ok(s.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
   assert.ok(s.replace(/\r\n /g, '').includes('date\\, section\\, topic'));
 });
+
+test('streak: rest days and an unfinished today do not break it, a missed study day does', () => {
+  const off = d => d == '2026-12-21', n = (days, t) => Cat.streak(Object.fromEntries(days.map(d => ['2026-12-' + d, 1])), off, '2026-12-' + t);
+  assert.equal(n([], 20), 0);
+  assert.equal(n([19, 20, 22], 22), 3);
+  assert.equal(n([19, 20], 22), 2);
+  assert.equal(n([18, 20], 20), 1);
+  assert.equal(n([18, 19], 22), 0);
+});

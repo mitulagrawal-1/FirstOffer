@@ -10,14 +10,23 @@
 :root{--qa:#7DB3D8;--va:#D99BB5}:root[data-theme=light]{--qa:#2F78A8;--va:#A8507A}
 .QA{--c:var(--qa)}.RC{--c:var(--med)}.VA{--c:var(--va)}.DILR{--c:var(--easy)}.Full{--c:var(--hard)}.General{--c:var(--tx3)}
 .wrap{max-width:1400px;padding:24px 32px 48px;display:grid;gap:16px}.wrap>*{min-width:0}
-/* section progress, also the section filter and the colour key */
-.secs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 24px}
-.secs button{display:block;width:100%;padding:6px 8px 10px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;color:var(--tx2);font-size:13px;line-height:20px}
+/* figures, then the activity map: one column a week from the start of the plan to the exam */
+.figs{display:flex;flex-wrap:wrap;gap:16px 48px;margin-bottom:24px}.fig b{display:block}.fig span{font-size:13px;line-height:20px;color:var(--tx2)}.fig.hot b{color:var(--ac)}
+.mapw{overflow-x:auto;padding:2px}
+.map{display:grid;grid-template-rows:20px repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(12px,1fr);gap:3px;max-width:1000px}
+.map span{grid-row:1;font-size:12px;line-height:16px;color:var(--tx3);white-space:nowrap;width:0}
+.map i{aspect-ratio:1;border:1px solid transparent;border-radius:3px;background:var(--s3);cursor:pointer}.map i:hover{border-color:var(--tx2)}
+.map .r{background:none;border-color:var(--line2)}
+.l1{background:color-mix(in srgb,var(--ac) 40%,var(--s1))!important}.l2{background:color-mix(in srgb,var(--ac) 70%,var(--s1))!important}.l3{background:var(--ac)!important}
+.map .x{background:var(--hard)}.map .now{outline:2px solid var(--tx);outline-offset:0}
+.mapf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 16px;font-size:12px;line-height:20px;color:var(--tx3)}
+.key{display:inline-flex;align-items:center;gap:4px}.key i{width:12px;height:12px;border:1px solid transparent;border-radius:3px;background:var(--s3)}.key .r{background:none;border-color:var(--line2)}.key .x{background:var(--hard)}
+/* sections: filter and colour key */
+.secs{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px}
+.secs button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border:0;border-radius:8px;background:none;cursor:pointer;color:var(--tx2);font-size:13px;line-height:20px}
 .secs button:hover,.secs button[aria-pressed=true]{background:var(--s2);color:var(--tx)}.secs button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--line2)}
-.secs b{display:flex;align-items:center;gap:8px;font-weight:400;margin-bottom:6px}.secs em{margin-left:auto;font:12px/20px var(--mono);color:var(--tx3)}
-.secs .meter i{background:var(--c)}
+.secs em{font:12px/20px var(--mono);color:var(--tx3)}
 .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
-#sum2{margin:0 0 12px;font-size:14px;line-height:20px;color:var(--tx2)}
 /* toolbar */
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}.tools h2{font-size:17px;line-height:24px;font-weight:600;margin:0 8px}
 .tools [aria-pressed=true]{background:var(--s3);border-color:var(--tx3)}
@@ -54,14 +63,15 @@
 #ed label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);cursor:pointer}
 @media(max-width:899px){
  .wrap{padding:16px}.panel{padding:16px}
- .secs{grid-template-columns:1fr 1fr}
  .cal{grid-template-columns:1fr}.wd,.cell.none{display:none}.cell,.week .cell{min-height:0;padding:8px}.ev{min-height:40px}.dn{height:32px;line-height:32px}.dn .wl{display:inline}}
 </style></head><body class=shell>
 <script>Shell.init('cat')</script>
 <main>
  <div class=bar><h1>CAT 2027</h1><span class=sp></span><button class=b id=exp disabled>Export to calendar (.ics)</button></div>
  <div class=wrap>
-  <section class=panel aria-label=Progress><p id=sum2 role=status>Loading the calendar</p><ul class=secs id=secs aria-label="Filter by section"></ul></section>
+  <section class=panel aria-label=Progress><p id=sum2 role=status>Loading the plan</p><div id=prog hidden><div class=figs id=figs></div>
+   <div class=mapw id=mapw><div class=map id=map role=img></div></div>
+   <div class=mapf><span id=mapt></span><span class=sp></span><span class=key><i class=r></i>Rest</span><span class=key><i class=x></i>Exam</span><span class=key>Less<i></i><i class=l1></i><i class=l2></i><i class=l3></i>More</span></div></div><ul class=secs id=secs aria-label="Filter by section"></ul></section>
   <section class=panel aria-labelledby=ttl>
    <div class=tools>
     <button class="b i" id=prev aria-label=Previous>‹</button><button class="b i" id=next aria-label=Next>›</button>
@@ -87,6 +97,7 @@ let S=load();
 function change(f){S=load();f(S);localStorage.setItem(STORE,JSON.stringify(S));render()}
 addEventListener('storage',e=>{if(e.key==STORE){S=load();render()}});
 
+const HINT='Every day of the plan. Pick a day to open it';
 let E=[],P=[],REST=new Set(),view='day',open=-1;const F={sec:'',ph:''};
 const today=()=>Cat.ist(Date.now());
 let cur=today(),was=cur;
@@ -103,10 +114,20 @@ const cls=e=>`${e.section.split(' ')[0]}${marked(e)?' mark':''}${isDone(e)?' don
 const tag=e=>marked(e)?`<span class=tag>${e.type=='exam'?'Exam':'Checkpoint'}</span>`:'',moved=e=>origin(e)?`<span class=tag>${origin(e)}</span>`:'';
 
 function progress(){
- const late=P.filter(e=>e.late).length;
- $('#sum2').textContent=`${E.filter(isDone).length} of ${E.length} done${late?`, ${late} carried over`:''}`;
+ const t=today(),first=E[0].date,exam=E.at(-1).date,left=Math.max(0,(Date.parse(exam)-Date.parse(t))/864e5),done=E.filter(isDone),late=P.filter(e=>e.late).length,days={};
+ for(const e of done){const d=Cat.ist(S.done[Cat.key(e)]);days[d]=(days[d]||0)+1}
+ let due=0;for(let d=first;d<=t&&d<exam;d=Cat.add(d,1))due+=!resting(d);
+ const active=Object.keys(days).length,run=Cat.streak(days,resting,t),fig=(n,l,c)=>`<div class="fig${c?' hot':''}"><b class=big>${n}</b><span>${l}</span></div>`;
+ $('#figs').innerHTML=fig(left,`day${left==1?'':'s'} to CAT`)+fig(active,`day${active==1?'':'s'} active${due?`, ${due} study day${due==1?'':'s'} so far`:''}`,active)+fig(run,'day streak',run)+fig(done.length,`of ${E.length} done${late?`, ${late} carried over`:''}`);
+ let h='',m='',c=1;
+ for(let d=monday(first),i=0;d<=exam;d=Cat.add(d,1),i++){
+  if(i%7==0){c=i/7+1;const x=Cat.add(d,6).slice(0,7);if(x!=m){m=x;h+=`<span style="grid-column:${c}">${fmt(m+'-01',{month:'short'})}</span>`}}
+  if(d<first)continue;
+  const n=days[d]||0,r=resting(d);
+  h+=`<i style="grid-area:${i%7+2}/${c}" class="${n?'l'+Math.min(n,3):d==exam?'x':r?'r':''}${d==t?' now':''}" data-d=${d} data-t="${fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: ${d==exam?'CAT 2027':n?n+' done':r?'rest day':d>t?'planned':d==t?'nothing done yet':'nothing done'}"></i>`}
+ $('#map').innerHTML=h;$('#map').setAttribute('aria-label',`Activity map: something done on ${active} days`);$('#mapt').textContent=HINT;
  $('#secs').innerHTML=[...new Set(E.map(e=>e.section))].map(s=>{const a=E.filter(e=>e.section==s&&(!F.ph||e.phase==F.ph)),n=a.filter(isDone).length;
-  return `<li><button id="s-${esc(s)}" class="${esc(s)}" data-s="${esc(s)}" aria-pressed=${F.sec==s}><b><i class=dot></i>${esc(name(s))}<em>${n}/${a.length}</em></b><s class=meter><i style="width:${a.length?n/a.length*100:0}%"></i></s></button></li>`}).join('')}
+  return `<li><button id="s-${esc(s)}" class="${esc(s)}" data-s="${esc(s)}" aria-pressed=${F.sec==s}><i class=dot></i>${esc(name(s))}<em>${n}/${a.length}</em></button></li>`}).join('')}
 
 function grid(from,weeks){
  let h=[...Array(7)].map((_,i)=>`<div class=wd>${fmt(Cat.add(from,i),{weekday:'short'})}</div>`).join('');
@@ -149,6 +170,8 @@ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#ph').onchange=e=>{F.ph=e.target.value;render()};
 $$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view=='day')cur=today();render()});
 $('#secs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){F.sec=F.sec==b.dataset.s?'':b.dataset.s;render()}};
+$('#map').onmouseover=e=>{if(e.target.dataset.t)$('#mapt').textContent=e.target.dataset.t};$('#map').onmouseleave=()=>$('#mapt').textContent=HINT;
+$('#map').onclick=e=>{if(e.target.dataset.d){cur=e.target.dataset.d;view='day';render()}};
 $('#view').onclick=e=>{if(e.target.id=='rest')return change(s=>{const on=!resting(cur);if(on==REST.has(cur))delete s.rest[cur];else s.rest[cur]=on});
  const d=e.target.closest('[data-d]'),v=e.target.closest('[data-i]');
  if(d){cur=d.dataset.d;view='day';render()}else if(v){open=+v.dataset.i;details();$('#ed').showModal()}};
@@ -159,6 +182,6 @@ $('#ed').onclose=()=>document.getElementById('v'+open)?.focus();
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Cat.ics(P)],{type:'text/calendar'}));a.download='cat-2027.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
 fetch('cat-2027.md').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
- const all=Cat.parse(t),rest=e=>e.type=='rest';REST=new Set(all.filter(rest).map(e=>e.date));E=all.filter(e=>!rest(e));$('#ph').insertAdjacentHTML('beforeend',[...new Set(E.map(e=>e.phase))].map(p=>`<option>${esc(p)}</option>`).join(''));$('#exp').disabled=false;render();
+ const all=Cat.parse(t),rest=e=>e.type=='rest';REST=new Set(all.filter(rest).map(e=>e.date));E=all.filter(e=>!rest(e));$('#ph').insertAdjacentHTML('beforeend',[...new Set(E.map(e=>e.phase))].map(p=>`<option>${esc(p)}</option>`).join(''));$('#exp').disabled=false;$('#sum2').hidden=true;$('#prog').hidden=false;render();$('#mapw').scrollLeft=($('#map .now')?.offsetLeft||0)-$('#mapw').offsetLeft-200;
 }).catch(()=>{$('#sum2').textContent='Could not load the calendar. Check your connection and reload'});
 </script></body></html>

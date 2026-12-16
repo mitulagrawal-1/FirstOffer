@@ -38,6 +38,13 @@ const Cat = (() => {
     }).sort((a, b) => a.on.localeCompare(b.on) || !!a.from - !!b.from || a.i - b.i);
   }
 
+  // days: {date: items done}. Days in a row with something done; a rest day, or today before anything is done, does not break it
+  function streak(days, off, today) {
+    const first = Object.keys(days).sort()[0]; let n = 0;
+    for (let d = today; first && d >= first; d = add(d, -1)) if (days[d]) n++; else if (d != today && !off(d)) break;
+    return n;
+  }
+
   const txt = s => s.replace(/[\;,]/g, '\\$&').replace(/\n/g, '\\n');
   const fold = l => l.match(/.{1,70}/gu).join('\r\n ');
   // items as returned by place, each an all-day entry
@@ -49,6 +56,6 @@ const Cat = (() => {
         'SUMMARY:' + txt(e.title), 'DESCRIPTION:' + txt(e.details), 'CATEGORIES:' + txt(e.section), 'END:VEVENT']),
       'END:VCALENDAR', ''].map(l => l && fold(l)).join('\r\n');
   }
-  return { parse, key, ist, add, place, ics };
+  return { parse, key, ist, add, place, streak, ics };
 })();
 if (typeof module != 'undefined') module.exports = Cat;
