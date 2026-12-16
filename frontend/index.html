@@ -4,8 +4,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="base.css">
+<link rel="expect" href="#main" blocking="render"><!-- paint once the timer strip is in, so it can fly there -->
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
-<script src="config.js"></script><script src="shell.js"></script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script>
 <style>
 .home{max-width:1240px;padding:24px 32px 48px;display:grid;gap:16px}
 .top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
@@ -49,7 +50,7 @@
 @media(max-width:359px){.rows small{display:none}.bars li>*{grid-template-columns:80px minmax(0,1fr) 44px}}
 </style></head><body class=shell>
 <script>Shell.init('home')</script>
-<main>
+<main id=main>
  <div class=bar><h1>Home</h1><span class=sp></span><span class=muted id=date></span></div>
  <div class=home>
   <div class=top>

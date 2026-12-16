@@ -33,7 +33,7 @@ These never ship. Checked again at the end with unslop.
 - No exclamation marks, no trailing periods on labels or buttons, no hype words
 - No Inter. No uppercase tracked labels (the resume document's own section headings are exempt; that is ATS convention, not UI)
 - No toasts. Saves and results show as quiet inline status text where the action happened
-- No looping or attention-pulling motion. Nothing over 150ms
+- No looping or attention-pulling motion. Nothing over 150ms, except the pomodoro flight (see Motion)
 - No pills by default. Radius follows size (see Shape)
 - No weights above 600. No colored difficulty badges: difficulty is a muted word
 
@@ -110,6 +110,7 @@ Strict 4px grid, from this scale only: `4 8 12 16 24 32 48 64`.
 - `120ms` for color and background, `150ms` max for anything else, one curve `cubic-bezier(.2,0,0,1)`
 - Transition named properties only (`background-color, color, border-color, opacity, transform`)
 - `prefers-reduced-motion: reduce` sets all durations to 0
+- One exception: going from the Pomodoro page to any other while a timer is active, its clock and squares fly up into the strip (420ms, squares 8ms apart), and back again on return. It shows where the timer went
 
 ## The tally strip (signature)
 
@@ -125,7 +126,7 @@ It reads like pencil tallies in a margin: dense, quiet, and only colored where w
 
 ## Layout
 
-Four pages in the sidebar: Home, DSA, CAT 2027, Resume. CAT 2027 colours events by section (dot plus a 16% tint): QA blue `#7DB3D8` / light `#2F78A8`, RC `--med`, VA rose `#D99BB5` / light `#A8507A`, DILR `--easy`, Full test `--hard`, General `--tx3`. Its top panel has four figures (days to CAT, days active, streak, done) over an activity map: one square a day for the whole plan, `--ac` at 40/70/100% for 1/2/3+ done, rest days outlined, the exam in `--hard`. A day's learning score is a mono figure with a meter on the day view and `n/100` in a grid cell. AI resources and the quiz share one 820px dialog: rows on hairlines, the clock in mono in its header (`--bad` in the last minute), right and wrong options outlined in `--ac` and `--bad` and named in words. Home opens with the tally strip (same code as DSA, from shell.js), then two columns: quick access (C continue, N next unsolved, R revise, E last resume, plus New) above recently solved; progress by difficulty above the three weakest topics (each opens DSA filtered to that topic). Lists and thin bars, no cards. The DSA page holds the revise queue above the practice list; there is no separate Revise view.
+Five pages in the sidebar: Home, DSA, CAT 2027, Pomodoro, Resume. Pomodoro is a sheet of squared paper beside a large mono clock: one square a minute, pencilled in as it passes, `--ac` for focus and graphite `--tx2` for breaks. On other pages an active timer is a 40px `--s1` strip above the page bar with the same squares in a row (hidden below 900px); it pushes the page down through `--top` and covers nothing. CAT 2027 colours events by section (dot plus a 16% tint): QA blue `#7DB3D8` / light `#2F78A8`, RC `--med`, VA rose `#D99BB5` / light `#A8507A`, DILR `--easy`, Full test `--hard`, General `--tx3`. Its top panel has four figures (days to CAT, days active, streak, done) over an activity map: one square a day for the whole plan, `--ac` at 40/70/100% for 1/2/3+ done, rest days outlined, the exam in `--hard`. A day's learning score is a mono figure with a meter on the day view and `n/100` in a grid cell. AI resources and the quiz share one 820px dialog: rows on hairlines, the clock in mono in its header (`--bad` in the last minute), right and wrong options outlined in `--ac` and `--bad` and named in words. Home opens with the tally strip (same code as DSA, from shell.js), then two columns: quick access (C continue, N next unsolved, R revise, E last resume, plus New) above recently solved; progress by difficulty above the three weakest topics (each opens DSA filtered to that topic). Lists and thin bars, no cards. The DSA page holds the revise queue above the practice list; there is no separate Revise view.
 
 ```
 Desktop (≥ 900px)                         Mobile (< 900px)

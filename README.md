@@ -3,7 +3,7 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html (home + login), resume.html, dsa.html, cat.html, shell.js, base.css, config.js -> Vercel
+frontend/   index.html (home + login), resume.html, dsa.html, cat.html, pomodoro.html, shell.js, pomo.js, base.css, config.js -> Vercel
 backend/    server.js, package.json      -> Render
 render.yaml                              -> Render blueprint (API + database)
 ```
@@ -59,6 +59,9 @@ Create a repo and push this whole folder.
 
 Resources, chat (last 40 messages), the latest quiz and all quiz scores are stored in Postgres (`cat_ai`, one row per task, `GET/PUT /api/cat`). Ticks and rest-day changes are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
 
+## Pomodoro
+`frontend/pomodoro.html` (**Pomodoro** in the sidebar) runs 25 minutes of focus, then a 5 minute break, with 15 minutes after every 4th session; each phase waits for you to start it. While a timer is running, paused or just finished, every other page shows it in a strip along the top (`frontend/pomo.js`, loaded before `shell.js`). It is saved only in that browser (`localStorage`, per account), so it keeps counting across pages and reloads. Space starts and pauses, R resets. The flight between the page and the strip is a cross-document view transition; browsers without it slide the strip in.
+
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
 
@@ -70,4 +73,4 @@ ResumeForge has no AI of its own and never uses a built-in or shared key. AI fea
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
 
 ## Interface
-Pages: **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`), **CAT 2027** (`cat.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).
+Pages: **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`), **CAT 2027** (`cat.html`), **Pomodoro** (`pomodoro.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).

@@ -5,7 +5,7 @@
  --tx:#ECE8E1;--tx2:#ABA59C;--tx3:#968F86;--ac:#7CC4A4;--ac-tx:#161513;--bad:#E08A7C;
  --easy:#7CC4A4;--med:#E2B866;--hard:#E08A7C;
  --ui:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace;
- --ease:cubic-bezier(.2,0,0,1);
+ --ease:cubic-bezier(.2,0,0,1);--top:0px; /* height of the pomodoro strip while it shows */
  /* older names still used by page styles */
  --pn:var(--s1);--sub:var(--s2);--mu:var(--tx3);--bd:var(--line);--bd2:var(--line2);--ok:var(--ac);--warn:var(--tx2);--cv:var(--s2);
  --ac2:color-mix(in srgb,var(--ac) 14%,transparent);--sh:none;--sh2:0 0 0 1px var(--line)}
@@ -40,9 +40,31 @@ body.focus #side,body.focus .bar{display:none}
 body.focus.shell{grid-template-columns:minmax(0,1fr)}
 
 /* page bar */
-.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;height:56px;padding:0 32px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:var(--top);z-index:5;display:flex;align-items:center;gap:8px;height:56px;padding:0 32px;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar h1{font-size:20px;line-height:28px;font-weight:600}
 .sp{flex:1}
+
+/* pomodoro (pomo.js): minute squares, and the strip along the top of every other page while a timer is active */
+.pt{font-family:var(--mono);font-weight:500;view-transition-name:pomo-time}
+.sqs{--pc:var(--ac)}.sqs[data-mode=short],.sqs[data-mode=long]{--pc:var(--tx2)}
+.sqs svg{display:block;border:1px solid var(--line2)}
+.sqs path{fill:none;stroke:var(--pc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;transition:stroke-dashoffset 250ms linear}
+:root:has(#pomo:not([hidden])){--top:40px}
+:root:not([data-pomo]) :is(.pt,.sqs svg){view-transition-name:none!important}
+body.shell>main{padding-top:var(--top)}
+#pomo{position:fixed;z-index:6;top:0;left:232px;right:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 32px;background:var(--s1);border-bottom:1px solid var(--line);font-size:13px;line-height:20px;view-transition-name:pomo-strip}
+#pomo a{display:flex;align-items:center;gap:12px;margin-right:16px;color:var(--tx2);text-decoration:none;white-space:nowrap}#pomo a:hover{color:var(--tx)}
+#pomo .pt{font-size:15px;color:var(--tx)}
+#pomo .sqs{display:flex;gap:2px}#pomo svg{width:14px;height:14px;border-radius:2px}
+body.focus #pomo{left:0}
+@keyframes pomo-drop{from{transform:translateY(-100%)}}
+#pomo.drop{animation:pomo-drop 320ms var(--ease)}
+/* going to or from the timer page: the clock and squares fly between the sheet and the strip; everything else switches at once */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-group(*){animation-duration:420ms;animation-timing-function:var(--ease)}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-new(pomo-strip):only-child{animation:pomo-drop 320ms var(--ease)}
+::view-transition-old(pomo-strip):only-child{animation:pomo-drop 200ms var(--ease) reverse both}
 
 /* controls */
 .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--s2);font-size:14px;line-height:20px;font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color 120ms var(--ease),border-color 120ms var(--ease),color 120ms var(--ease),transform 120ms var(--ease)}
@@ -108,6 +130,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
  #side>:not(.wm,#mnu){display:none}
  #side.open>:not(.wm,#mnu,.side-sp){display:flex;flex-basis:100%}
  .bar{position:static;padding:0 16px}
+ #pomo{top:53px;left:0;padding:0 16px}#pomo .sqs{display:none}
  .nv{height:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .muted{color:var(--tx3)}

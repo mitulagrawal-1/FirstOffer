@@ -4,8 +4,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="base.css">
+<link rel="expect" href="#main" blocking="render"><!-- paint once the timer strip is in, so it can fly there -->
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
-<script src="config.js"></script><script src="shell.js"></script><script src="cat.js"></script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="cat.js"></script>
 <style>
 :root{--qa:#7DB3D8;--va:#D99BB5}:root[data-theme=light]{--qa:#2F78A8;--va:#A8507A}
 .QA{--c:var(--qa)}.RC{--c:var(--med)}.VA{--c:var(--va)}.DILR{--c:var(--easy)}.Full{--c:var(--hard)}.General{--c:var(--tx3)}
@@ -89,7 +90,7 @@
  .cal{grid-template-columns:1fr}.wd,.cell.none{display:none}.cell,.week .cell{min-height:0;padding:8px}.ev{min-height:40px}.dn{height:32px;line-height:32px}.dn .wl{display:inline}}
 </style></head><body class=shell>
 <script>Shell.init('cat')</script>
-<main>
+<main id=main>
  <div class=bar><h1>CAT 2027</h1><span class=sp></span><button class=b id=exp disabled>Export to calendar (.ics)</button></div>
  <div class=wrap>
   <section class=panel aria-label=Progress><p id=sum2 role=status>Loading the plan</p><div id=prog hidden><div class=figs id=figs></div>
