@@ -3,7 +3,7 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html (home + login), resume.html, dsa.html, shell.js, base.css, config.js -> Vercel
+frontend/   index.html (home + login), resume.html, dsa.html, cat.html, shell.js, base.css, config.js -> Vercel
 backend/    server.js, package.json      -> Render
 render.yaml                              -> Render blueprint (API + database)
 ```
@@ -47,6 +47,11 @@ Create a repo and push this whole folder.
 
 `judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
 
+## CAT 2027 tracker
+`frontend/cat.html` (**CAT 2027** in the sidebar) shows the study calendar in `frontend/cat-2027.md` as a Today, Week or Month view, with section and phase filters, ticks and an .ics export (Asia/Kolkata). The markdown file is the only copy of the plan: edit its tables and reload. Ticks are keyed by date, start and title, so changing any of those in a row clears its tick.
+
+Ticks and moved days are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
+
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
 
@@ -57,4 +62,4 @@ ResumeForge has no AI of its own and never uses a built-in or shared key. AI fea
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
 
 ## Interface
-Pages: **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).
+Pages: **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`), **CAT 2027** (`cat.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).
