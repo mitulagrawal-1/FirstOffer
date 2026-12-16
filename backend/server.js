@@ -30,9 +30,14 @@ const ah = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 40 });
 const aiLimit = rateLimit({ windowMs: 60 * 1000, max: 15 });
 const sign = (id, email) => jwt.sign({ uid: id, email }, JWT_SECRET, { expiresIn: '30d' });
+// Everyone starts again from here: accounts made before this moment are deleted at startup and their logins stop working
+const RESET = 1797451835000;
 const requireAuth = (req, res, next) => {
-  try { req.uid = jwt.verify((req.headers.authorization || '').slice(7), JWT_SECRET).uid; next(); }
-  catch { res.status(401).json({ error: 'Session expired, please log in again' }); }
+  try {
+    const t = jwt.verify((req.headers.authorization || '').slice(7), JWT_SECRET);
+    if (t.iat * 1000 < RESET) throw new Error('before the reset');
+    req.uid = t.uid; next();
+  } catch { res.status(401).json({ error: 'Session expired, please log in again' }); }
 };
 const validCreds = (e, p) => typeof e === 'string' && /^\S+@\S+\.\S+$/.test(e) && typeof p === 'string' && p.length >= 8;
 
@@ -464,6 +469,7 @@ app.use((err, req, res, next) => {
     CREATE INDEX IF NOT EXISTS practice_sessions_user ON practice_sessions(user_id, slug);
     CREATE TABLE IF NOT EXISTS completions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
       session_id TEXT REFERENCES practice_sessions(id), lc_ts BIGINT NOT NULL, hints INTEGER NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, slug));`);
+  await pool.query('DELETE FROM users WHERE created IS NULL OR created < $1', [RESET]); // their data goes with them; questions are not tied to users
   // Seed questions from problems.json: inserts missing slugs and fills in judge and premium where a row has none.
   // Existing values are never overwritten, so edits made in the database are kept.
   await pool.query(`INSERT INTO problems(slug,ord,title,difficulty,topic,judge,premium)
