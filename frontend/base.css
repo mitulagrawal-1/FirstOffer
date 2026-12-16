@@ -47,14 +47,15 @@ body.focus.shell{grid-template-columns:minmax(0,1fr)}
 /* pomodoro (pomo.js): minute squares, and the timer in every other page's header while it is active */
 .pt{font-family:var(--mono);font-weight:500;view-transition-name:pomo-time}
 .sqs{--pc:var(--ac)}.sqs[data-mode=short],.sqs[data-mode=long]{--pc:var(--med)}
-.sqs svg{display:block;border:1px solid var(--line2)}
-.sqs path{fill:none;stroke:var(--pc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;transition:stroke-dashoffset 250ms linear}
-:root:not([data-pomo]) :is(.pt,.sqs svg){view-transition-name:none!important}
+.sqs i{display:block;padding:var(--in,4px);border:1px solid var(--line2);border-radius:var(--r,10px)}
+.sqs i::before{content:"";display:block;height:100%;background:var(--pc);clip-path:inset(calc(100% - 100%*var(--f,0)) 0 0 round calc(var(--r,10px) - var(--in,4px)));transition:clip-path 250ms linear}
+.sqs .out{position:absolute}
+:root:not([data-pomo]) :is(.pt,.sqs i){view-transition-name:none!important}
 .bar h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pomo{flex:none;display:flex;align-items:center;gap:4px;font-size:13px;line-height:20px;view-transition-name:pomo-bar}.bar #pomo{margin-left:16px}
 #pomo a{display:flex;align-items:center;gap:12px;margin-right:8px;color:var(--tx2);text-decoration:none;white-space:nowrap}#pomo a:hover{color:var(--tx)}
 #pomo .pt{font-size:15px;color:var(--tx)}
-#pomo .sqs{display:flex;gap:2px;margin-right:12px}#pomo svg{width:14px;height:14px;border-radius:2px}
+#pomo .sqs{--r:4px;--in:1px;position:relative;display:flex;gap:2px;margin-right:12px}#pomo .sqs i{width:14px;height:14px}
 @media(max-width:1279px){#pomo .sqs{display:none}}
 /* little room in the editor toolbar: clock and one button */
 .ph #pomo :is(.sqs,[data-p=mode],[data-act=reset]),.ph:has(#pomo:not([hidden])) .sk{display:none}

@@ -8,20 +8,18 @@
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
 <script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script>
 <style>
-/* the sheet is --s wide; --n timer squares across plus a margin of one each side make --c, one notebook square. --o is the empty rows above */
+/* the sheet is --s wide; --n timer squares across, sized as if there were at least 5 */
 .desk{--s:clamp(336px,min(100vh - 104px,(100vw - 296px)/2),616px);max-width:1304px;padding:24px 32px}
 .desk .panel{display:grid;grid-template-columns:auto minmax(0,1fr);padding:0;overflow:hidden}
-.sheet{--n:5;--o:1;--c:round(down,var(--s)/(var(--n) + 2),1px);--w:calc(var(--c)*(var(--n) + 2));position:relative;display:grid;place-items:start center;width:calc(var(--w) + 1px);height:var(--w);border-right:1px solid var(--line);background:var(--bg)}
-.sheet::before{content:"";position:absolute;inset:0;background:var(--line);-webkit-mask:var(--grid) 0 0/var(--c) var(--c);mask:var(--grid) 0 0/var(--c) var(--c);
- --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cpath d='M0 0H999M0 0V999' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
-.sheet .sqs{position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c);margin-top:calc(var(--o)*var(--c))}
-.sheet svg{width:calc(var(--c) + 1px);height:calc(var(--c) + 1px);border-color:var(--tx2)}
+.sheet{display:grid;place-items:center;width:var(--s);height:var(--s);border-right:1px solid var(--line);background:var(--bg)}
+.sheet .sqs{--k:max(5,var(--n));--c:calc((var(--s)*.76 - 8px*(var(--k) - 1))/var(--k));position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c);gap:8px}
+.sheet i{border-color:var(--tx2)}
 .ctl{align-self:center;padding:32px 48px}
 .modes{display:flex;flex-wrap:wrap;gap:8px}.modes [aria-pressed=true]{background:var(--s3);color:var(--tx);border-color:var(--tx3)}
 .ctl .pt{display:block;width:fit-content;margin:24px 0 8px;font-size:clamp(72px,9vw,128px);line-height:1}
 #note{margin:0;font-size:17px;line-height:24px}#round{margin:4px 0 32px;font-size:14px;line-height:20px;color:var(--tx2)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .b{height:44px}.acts .b.p{padding:0 20px;font-size:15px}
-@media(max-width:1099px){.desk{--s:clamp(280px,100vw - 34px,448px)}.desk .panel{grid-template-columns:1fr}.sheet{order:1;width:auto;border:0;border-top:1px solid var(--line)}.sheet::before{width:var(--w);margin:auto}.ctl{width:100%;padding:24px}}
+@media(max-width:1099px){.desk{--s:clamp(280px,100vw - 34px,448px)}.desk .panel{grid-template-columns:1fr}.sheet{order:1;width:auto;border:0;border-top:1px solid var(--line)}.ctl{width:100%;padding:24px}}
 @media(max-width:899px){.desk{padding:16px}}
 #lob{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;line-height:20px}#lob p{margin:0}#lob .acts{margin-top:12px}#lob .acts .b{height:36px}#lob b{font:500 15px/20px var(--mono)}
 #who2{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;padding:0;list-style:none;color:var(--tx2);overflow-wrap:anywhere}#lerr{color:var(--bad)}#lerr:not(:empty){margin-top:8px!important}
@@ -65,8 +63,7 @@ const $=s=>document.querySelector(s);
 $('#lo').onclick=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.href='./'};
 const put=(e,t)=>{if(e.textContent!=t)e.textContent=t},at=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 Pomo.onpaint=(s,ms,r,err)=>{
- const c=Pomo.count(s),across=Math.max(5,Math.ceil(Math.sqrt(c))),sh=$('.sheet').style,min=s.total/6e4;
- sh.setProperty('--n',across);sh.setProperty('--o',(across+2-Math.ceil(c/across))>>1);
+ const min=s.total/6e4;
  const focus=s.mode=='focus',on=Pomo.active(s),n=s.done%4+1;
  for(const b of document.querySelectorAll('.modes button'))b.setAttribute('aria-pressed',b.dataset.act==s.mode);
  put($('#note'),s.over?(focus?'Break over, back to work':'Focus done, take a break'):s.end?'Ends at '+at.format(s.end):on?'Paused':min>30?`${min} minutes, about ${Math.ceil(min/30)} a square`:min==1?'1 minute':`${min} minutes, one square each`);

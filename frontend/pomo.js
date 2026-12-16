@@ -81,16 +81,29 @@ const Pomo = (() => {
 
   /* at most 30 squares: one a minute up to 30 minutes, one every 2 up to 60, every 3 up to 90 */
   const count = s => { const n = s.total / MIN; return Math.ceil(n / Math.ceil(n / 30)) };
-  /* a square is pencilled in as a zigzag; the wobble depends only on the square, so it looks the same on every page */
-  function scribble(i) {
-    let d = '';
-    for (let k = 0; k <= 14; k++) {
-      const u = k / 7, w = Math.sin((i + 1) * 12.9 + k * 78.2) * 1.2, [a, b] = u < 1 ? [0, u] : [u - 1, 1], [x, y] = k % 2 ? [b, a] : [a, b];
-      d += `${k ? 'L' : 'M'}${(4 + x * 16 + w).toFixed(1)} ${(4 + y * 16 - w).toFixed(1)}`;
-    }
-    return d;
+  const squares = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, i) => `<i style="view-transition-name:pomo-${from + i}"></i>`).join('');
+  /* show n squares: the ones that stay glide to their new place and size, extra ones pop in one by one, surplus ones leave last first */
+  function resize(g, n) {
+    const still = !g.dataset.n || !g.offsetWidth || matchMedia('(prefers-reduced-motion:reduce)').matches;
+    g.querySelectorAll('.out').forEach(e => e.remove());
+    const old = [...g.children], was = old.map(e => e.getBoundingClientRect()), step = Math.min(30, 300 / Math.abs(n - old.length));
+    const move = (e, frames, delay) => e.animate(frames, { duration: 320, delay, easing: 'cubic-bezier(.2,0,0,1)', fill: 'both' });
+    old.forEach(e => e.getAnimations().forEach(a => a.cancel())); // changed again midway: go on from where they are
+    g.dataset.n = n; g.style.setProperty('--n', Math.min(n, Math.max(5, Math.ceil(Math.sqrt(n)))));
+    old.slice(n).forEach(e => still ? e.remove() : e.classList.add('out'));
+    g.insertAdjacentHTML('beforeend', squares(old.length, n));
+    if (still) return;
+    const box = g.getBoundingClientRect(), now = [...g.children].map(e => e.getBoundingClientRect());
+    [...g.children].forEach((e, i) => {
+      const a = was[i], b = now[i];
+      if (i >= old.length) move(e, [{ opacity: 0, transform: 'scale(.6)' }, {}], (i - old.length) * step);
+      else if (i < n) move(e, [{ transformOrigin: '0 0', transform: `translate(${a.x - b.x}px,${a.y - b.y}px) scale(${a.width / b.width})` }, { transformOrigin: '0 0', transform: 'none' }], n < old.length ? (old.length - 1 - n) * step + 120 : 0); // not into the ones still leaving
+      else {
+        Object.assign(e.style, { left: a.x - box.x + 'px', top: a.y - box.y + 'px', width: a.width + 'px', height: a.height + 'px' });
+        move(e, [{}, { opacity: 0, transform: 'scale(.6)' }], (old.length - 1 - i) * step).onfinish = () => e.remove();
+      }
+    });
   }
-  const squares = n => Array.from({ length: n }, (_, i) => `<svg viewBox="0 0 24 24" style="view-transition-name:pomo-${i}"><path pathLength=1 d="${scribble(i)}"/></svg>`).join('');
 
   const $$ = q => document.querySelectorAll(q), text = (q, t) => $$(q).forEach(e => { if (e.textContent != t) e.textContent = t });
   let armed = 0, el, onpaint = () => { };
@@ -112,8 +125,8 @@ const Pomo = (() => {
     text('#pomo [data-act=reset]', s.over ? 'Dismiss' : 'End');
     for (const g of $$('.sqs')) {
       g.dataset.mode = s.mode;
-      if (g.childElementCount != n) g.innerHTML = squares(n);
-      [...g.children].forEach((sq, i) => { const f = Math.min(1, Math.max(0, gone - i)), p = sq.firstChild; p.style.strokeDashoffset = 1 - f; p.style.opacity = f ? 1 : 0 });
+      if (g.dataset.n != n) resize(g, n);
+      [...g.children].forEach((sq, i) => sq.style.setProperty('--f', Math.min(1, Math.max(0, gone - i))));
     }
     onpaint(s, ms, r, err);
   }
