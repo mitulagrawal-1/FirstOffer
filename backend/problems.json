@@ -853,6 +853,7 @@
  },
  {
   "slug": "encode-and-decode-strings",
+  "premium": true,
   "ord": 8,
   "title": "Encode and Decode Strings",
   "difficulty": "M",
@@ -5183,6 +5184,7 @@
  },
  {
   "slug": "graph-valid-tree",
+  "premium": true,
   "ord": 64,
   "title": "Graph Valid Tree",
   "difficulty": "M",
@@ -5272,6 +5274,7 @@
  },
  {
   "slug": "number-of-connected-components-in-an-undirected-graph",
+  "premium": true,
   "ord": 65,
   "title": "Number of Connected Components",
   "difficulty": "M",
@@ -6542,6 +6545,7 @@
  },
  {
   "slug": "meeting-rooms-ii",
+  "premium": true,
   "ord": 86,
   "title": "Meeting Rooms II",
   "difficulty": "M",

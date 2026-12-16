@@ -4,11 +4,16 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { Pool, types } = require('pg');
+const { randomUUID } = require('crypto');
 const rooms = require('./rooms');
+const leetcode = require('./leetcode');
+const practice = require('./practice');
 types.setTypeParser(20, Number); // BIGINT -> number
 
 const { PORT = 3000, JWT_SECRET, DATABASE_URL, FRONTEND_URL = '',
-  DATABASE_SSL = 'true' } = process.env;
+  DATABASE_SSL = 'true', ALLOW_PRIOR_SOLVES = 'false' } = process.env;
+const [MAX_HINTS, HINT_RATE, GRACE, CODE_TTL] = [['MAX_HINTS_PER_SESSION', 3], ['HINT_RATE_LIMIT_PER_10MIN', 10], ['VERIFY_GRACE_SECONDS', 120], ['VERIFICATION_CODE_TTL_MIN', 30]]
+  .map(([k, n]) => Number(process.env[k] || n));
 if (!JWT_SECRET || !DATABASE_URL) { console.error('JWT_SECRET and DATABASE_URL are required.'); process.exit(1); }
 
 const pool = new Pool({ connectionString: DATABASE_URL, ssl: DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false } });
@@ -65,7 +70,7 @@ app.put('/api/resumes/:id', requireAuth, ah(async (req, res) => {
 }));
 
 /* What each person finished, for the Friends page: one row per solved problem, ticked CAT task or focus session */
-const finished = (uid, kind, item, at) => pool.query(`INSERT INTO activity(user_id,kind,item,at) VALUES($1,$2,$3,$4)
+const finished = (uid, kind, item, at, db = pool) => db.query(`INSERT INTO activity(user_id,kind,item,at) VALUES($1,$2,$3,$4)
   ON CONFLICT(user_id,kind,item) DO UPDATE SET at=EXCLUDED.at`, [uid, kind, item, Math.min(at, Date.now())]);
 const unfinished = (uid, kind, item) => pool.query('DELETE FROM activity WHERE user_id=$1 AND kind=$2 AND item=$3', [uid, kind, item]);
 const CAT_ID = /^\d{4}-\d\d-\d\d .{1,200}$/; // date and title
@@ -204,6 +209,122 @@ app.delete('/api/activity', requireAuth, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/* LeetCode practice (sheet.html). The sheet is the problems table; a problem is complete only when LeetCode shows an accepted submission made during
+   a practice session, so nothing here takes the browser's word for it. Errors carry a code, which the page uses to choose what to offer next */
+const fail = (res, status, code, error) => res.status(status).json({ error, code });
+const lcLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, keyGenerator: (req) => String(req.uid), message: { error: 'Too many tries, wait a few minutes', code: 'RATE_LIMIT' } });
+const SESSION = 6 * 36e5; // pressing Solve again within this time goes on with the same session
+const account = async (uid) => (await pool.query('SELECT * FROM leetcode_accounts WHERE user_id=$1', [uid])).rows[0];
+const sessionOf = async (id, uid) => (await pool.query(`SELECT s.*, p.title, p.difficulty, p.topic FROM practice_sessions s JOIN problems p ON p.slug=s.slug
+  WHERE s.id=$1 AND s.user_id=$2`, [id, uid])).rows[0];
+const sessionView = (s) => s && { id: s.id, slug: s.slug, title: s.title, difficulty: s.difficulty, started: s.started, hints: s.hints, maxHints: MAX_HINTS };
+const noSession = (res) => fail(res, 404, 'SESSION_OVER', 'This practice session has ended. Press Solve to start a new one');
+const tx = async (fn) => {
+  const db = await pool.connect();
+  try { await db.query('BEGIN'); const r = await fn(db); await db.query('COMMIT'); return r; }
+  catch (e) { await db.query('ROLLBACK').catch(() => {}); throw e; }
+  finally { db.release(); }
+};
+
+app.get('/api/sheet', requireAuth, ah(async (req, res) => {
+  const [q, a, s] = await Promise.all([
+    pool.query(`SELECT p.slug, p.title, p.difficulty, p.topic, p.premium, c.at AS done, c.hints FROM problems p
+      LEFT JOIN completions c ON c.slug=p.slug AND c.user_id=$1 ORDER BY p.ord, p.slug`, [req.uid]),
+    account(req.uid),
+    pool.query(`SELECT s.*, p.title, p.difficulty FROM practice_sessions s JOIN problems p ON p.slug=s.slug
+      WHERE s.user_id=$1 AND s.status='active' AND s.started>$2 ORDER BY s.started DESC LIMIT 1`, [req.uid, Date.now() - SESSION]),
+  ]);
+  res.json({ questions: q.rows, account: a ? { username: a.username, verified: a.verified, code: a.code, expires: a.expires } : null, active: sessionView(s.rows[0]) || null });
+}));
+
+/* linking: the user puts a code in their LeetCode profile, which only the owner of the account can do */
+const taken = (res) => fail(res, 409, 'LC_USERNAME_TAKEN', 'Another ResumeForge account has already linked that LeetCode username');
+app.post('/api/leetcode', requireAuth, lcLimit, ah(async (req, res) => {
+  const name = practice.username(req.body.username);
+  if (!name) return fail(res, 400, 'BAD_USERNAME', 'Enter a LeetCode username or a link to your profile');
+  const u = await leetcode.profile(name);
+  if (!u) return fail(res, 404, 'LC_USER_NOT_FOUND', `LeetCode has no user called ${name}`);
+  if ((await pool.query('SELECT 1 FROM leetcode_accounts WHERE verified AND lower(username)=lower($1) AND user_id<>$2', [u.username, req.uid])).rowCount) return taken(res);
+  const code = practice.newCode(), expires = Date.now() + CODE_TTL * 6e4;
+  await pool.query(`INSERT INTO leetcode_accounts(user_id,username,code,expires) VALUES($1,$2,$3,$4)
+    ON CONFLICT(user_id) DO UPDATE SET username=EXCLUDED.username, verified=FALSE, code=EXCLUDED.code, expires=EXCLUDED.expires`, [req.uid, u.username, code, expires]);
+  res.json({ username: u.username, verified: false, code, expires });
+}));
+
+app.post('/api/leetcode/verify', requireAuth, lcLimit, ah(async (req, res) => {
+  const a = await account(req.uid);
+  if (a?.verified) return res.json({ username: a.username, verified: true });
+  if (!a) return fail(res, 404, 'LC_NOT_LINKED', 'Enter your LeetCode username first');
+  if (a.expires < Date.now()) return fail(res, 410, 'LC_CODE_EXPIRED', 'That code has expired. Get a new one');
+  const u = await leetcode.profile(a.username);
+  if (!u?.about.toLowerCase().includes(a.code)) return fail(res, 400, 'LC_CODE_NOT_FOUND', 'The code is not in your LeetCode summary yet. Save your profile, wait about 30 seconds and try again');
+  try {
+    await pool.query('UPDATE leetcode_accounts SET verified=TRUE, code=NULL, expires=NULL WHERE user_id=$1 AND code=$2', [req.uid, a.code]);
+  } catch (e) { if (e.code === '23505') return taken(res); throw e; } // someone else verified it in the meantime
+  res.json({ username: a.username, verified: true });
+}));
+
+app.delete('/api/leetcode', requireAuth, ah(async (req, res) => {
+  await pool.query('DELETE FROM leetcode_accounts WHERE user_id=$1', [req.uid]);
+  res.json({ ok: true });
+}));
+
+const notLinked = (res) => fail(res, 403, 'LC_NOT_LINKED', 'Link your LeetCode account first');
+app.post('/api/practice', requireAuth, ah(async (req, res) => {
+  const slug = String(req.body.slug), now = Date.now();
+  if (!(await account(req.uid))?.verified) return notLinked(res);
+  if (!(await pool.query('SELECT 1 FROM problems WHERE slug=$1', [slug])).rowCount) return res.status(404).json({ error: 'No such problem' });
+  await pool.query("UPDATE practice_sessions SET status='abandoned', ended=$3 WHERE user_id=$1 AND slug=$2 AND status='active' AND started<=$4", [req.uid, slug, now, now - SESSION]);
+  let id = (await pool.query("SELECT id FROM practice_sessions WHERE user_id=$1 AND slug=$2 AND status='active' ORDER BY started DESC", [req.uid, slug])).rows[0]?.id;
+  if (!id) await pool.query('INSERT INTO practice_sessions(id,user_id,slug,started) VALUES($1,$2,$3,$4)', [id = randomUUID(), req.uid, slug, now]);
+  res.json(sessionView(await sessionOf(id, req.uid)));
+}));
+
+app.delete('/api/practice/:id', requireAuth, ah(async (req, res) => {
+  await pool.query("UPDATE practice_sessions SET status='abandoned', ended=$3 WHERE id=$1 AND user_id=$2 AND status='active'", [req.params.id, req.uid, Date.now()]);
+  res.json({ ok: true });
+}));
+
+const WHY = {
+  LC_NOT_SOLVED: (s, u) => `No accepted submission for ${s.title} among the last 20 on ${u}. The result must say Accepted after Submit, not only after Run. If you solved many others since, submit it again`,
+  LC_SOLVED_BEFORE_SESSION: () => 'You solved this before starting this session. Submit it again now to count it',
+  LC_PROFILE_PRIVATE_OR_EMPTY: (s, u) => `LeetCode shows no recent submissions for ${u}. If you have submitted, make recent submissions visible in your LeetCode privacy settings`,
+};
+app.post('/api/practice/:id/complete', requireAuth, ah(async (req, res) => {
+  const s = await sessionOf(req.params.id, req.uid), now = Date.now();
+  if (!s) return noSession(res);
+  const reply = async (extra) => {
+    const { rows } = await pool.query(`SELECT COUNT(c.slug) AS completed, COUNT(*) AS total, COUNT(c.slug) FILTER (WHERE p.topic=$2) AS tc, COUNT(*) FILTER (WHERE p.topic=$2) AS tt
+      FROM problems p LEFT JOIN completions c ON c.slug=p.slug AND c.user_id=$1`, [req.uid, s.topic]), r = rows[0];
+    res.json({ ...extra, slug: s.slug, progress: { completed: r.completed, total: r.total }, topicProgress: { topic: s.topic, completed: r.tc, total: r.tt } });
+  };
+  if ((await pool.query('SELECT 1 FROM completions WHERE user_id=$1 AND slug=$2', [req.uid, s.slug])).rowCount) {
+    await pool.query("UPDATE practice_sessions SET status='completed', ended=$2 WHERE id=$1 AND status='active'", [s.id, now]);
+    return reply({ alreadyCompleted: true });
+  }
+  if (s.status !== 'active') return noSession(res);
+  const a = await account(req.uid);
+  if (!a?.verified) return notLinked(res);
+  if (!(await pool.query('UPDATE practice_sessions SET checked=$2 WHERE id=$1 AND checked<=$3', [s.id, now, now - 10e3])).rowCount) return fail(res, 429, 'COOLDOWN', 'Wait 10 seconds between checks');
+  const { ts, code } = practice.check(await leetcode.recentAccepted(a.username), s.slug, s.started, { grace: GRACE, prior: ALLOW_PRIOR_SOLVES === 'true' });
+  if (code) return fail(res, 422, code, WHY[code](s, a.username));
+  await tx(async (db) => {
+    const { rowCount } = await db.query(`INSERT INTO completions(user_id,slug,session_id,lc_ts,hints,at)
+      SELECT user_id, slug, id, $2, jsonb_array_length(hints), $3 FROM practice_sessions WHERE id=$1 ON CONFLICT DO NOTHING`, [s.id, ts, now]);
+    await db.query("UPDATE practice_sessions SET status='completed', ended=$2 WHERE id=$1", [s.id, now]);
+    if (!rowCount) return;
+    // it counts as solved on the DSA, Home and Friends pages too
+    const { rows } = await db.query('SELECT json FROM dsa WHERE user_id=$1 AND slug=$2 FOR UPDATE', [req.uid, s.slug]);
+    let p = { notes: '', code: {} }; try { p = { ...p, ...JSON.parse(rows[0].json) }; } catch { /* no row yet */ }
+    if (p.status === 'revisit') p.rev = true; // how older saves marked revision, see Shell.dsa
+    if (p.status !== 'solved') Object.assign(p, { status: 'solved', solvedAt: now });
+    await db.query(`INSERT INTO dsa(user_id,slug,json,updated) VALUES($1,$2,$3,$4)
+      ON CONFLICT(user_id,slug) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, s.slug, JSON.stringify(p), now]);
+    await finished(req.uid, 'dsa', s.slug, p.solvedAt || now, db);
+  });
+  await reply({ verified: true });
+}));
+
 /* AI: bring-your-own-key, Google Gemini only. The server has no AI key of its own; each request carries
    the user's key, which is forwarded to Google and never stored or logged here. */
 const GOOGLE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -213,15 +334,24 @@ const userKey = (b) => {
   return b.key;
 };
 // 503 means the model is overloaded, usually for a moment: wait 1 s, then 3 s, before giving up
-const gemini = async (url, key, body, waits = [1000, 3000]) => {
-  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: body && JSON.stringify(body) });
+const gemini = async (url, key, body, waits = [1000, 3000], signal) => {
+  const r = await fetch(url, { signal, method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: body && JSON.stringify(body) });
   if (r.status === 503 && waits.length) {
     await new Promise((ok) => setTimeout(ok, waits[0]));
-    return gemini(url, key, body, waits.slice(1));
+    return gemini(url, key, body, waits.slice(1), signal);
   }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.error?.message || `Google rejected the request (HTTP ${r.status})`), { busy: r.status === 503 });
   return d;
+};
+const modelName = (m) => {
+  if (typeof m !== 'string' || !/^[\w.:-]{1,100}$/.test(m)) throw bad('Choose a model in AI settings');
+  return encodeURIComponent(m);
+};
+const answer = (d) => {
+  const text = (d.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
+  if (!text) throw new Error('Gemini returned no answer' + (d.promptFeedback?.blockReason ? ` (${d.promptFeedback.blockReason})` : ''));
+  return text;
 };
 // Provider failures map to 502, never 401, so a bad AI key doesn't log the user out of ResumeForge.
 const aiError = (res, e) => res.status(e.bad ? 400 : 502).json({ error: e.bad ? e.message : 'AI error: ' + e.message });
@@ -239,25 +369,54 @@ app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async
   try {
     const key = userKey(req.body);
     if (typeof prompt !== 'string' || !prompt || prompt.length > 40000) throw bad('Bad prompt');
-    if (typeof model !== 'string' || !/^[\w.:-]{1,100}$/.test(model)) throw bad('Choose a model in AI settings');
+    const name = modelName(model);
     if (pdf !== undefined && (typeof pdf !== 'string' || pdf.length > 10e6 || !/^[A-Za-z0-9+/]+=*$/.test(pdf))) throw bad('That PDF could not be read');
     const parts = [...(pdf ? [{ inlineData: { mimeType: 'application/pdf', data: pdf } }] : []), { text: prompt }];
-    const ask = (web) => gemini(`${GOOGLE}/${encodeURIComponent(model)}:generateContent`, key, {
+    const ask = (web) => gemini(`${GOOGLE}/${name}:generateContent`, key, {
       systemInstruction: { parts: [{ text: json ? 'Return only one valid JSON object, exactly in the requested shape.' : 'Follow the instructions exactly and output only what is asked.' }] },
       contents: [{ role: 'user', parts }],
       ...(web ? { tools: [{ google_search: {} }] } : json && { generationConfig: { responseMimeType: 'application/json' } }),
     });
     // Google Search is refused on free keys; answer without it then. `grounded` tells the page whether links came from a real search.
     const d = search === true ? await ask(true).catch((e) => { if (e.busy) throw e; return ask(false); }) : await ask(false);
-    const text = (d.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
-    if (!text) throw new Error('Gemini returned no answer' + (d.promptFeedback?.blockReason ? ` (${d.promptFeedback.blockReason})` : ''));
+    const text = answer(d);
     const m = json && text.match(/\{[\s\S]*\}/);
     if (json && !m) throw new Error('The model did not return the expected format; try again');
     res.json({ result: json ? JSON.parse(m[0]) : text, grounded: !!d.candidates[0].groundingMetadata?.webSearchQueries?.length });
   } catch (e) { aiError(res, e); }
 });
 
-app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
+/* One hint for a practice session, from a screenshot of the LeetCode tab. The screenshot goes to Google with the request and is kept nowhere; only the hint is saved */
+const hintLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: HINT_RATE, keyGenerator: (req) => String(req.uid), message: { error: 'Too many hints asked for, wait a few minutes', code: 'RATE_LIMIT' } });
+app.post('/api/ai/practice/:id/hint', requireAuth, hintLimit, express.json({ limit: '6mb' }), async (req, res) => {
+  try {
+    const key = userKey(req.body), name = modelName(req.body.model), note = String(req.body.note || '').slice(0, 500);
+    const s = await sessionOf(req.params.id, req.uid);
+    if (s?.status !== 'active') return noSession(res);
+    const n = s.hints.length;
+    if (n >= MAX_HINTS) return fail(res, 429, 'HINT_LIMIT_REACHED', `You have used all ${MAX_HINTS} hints. Try a bit more, or look at the editorial`);
+    const img = practice.image(req.body.image);
+    if (!img) return fail(res, 400, 'BAD_IMAGE', 'The screenshot must be a JPEG or PNG of at most 4 MB');
+    const h = await practice.hint(async (text) => {
+      const d = await gemini(`${GOOGLE}/${name}:generateContent`, key, {
+        systemInstruction: { parts: [{ text: practice.SYSTEM }] }, generationConfig: { temperature: 0.3 },
+        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.data } }, { text }] }],
+      }, undefined, AbortSignal.timeout(20e3));
+      console.log(`Hint: ${Math.round(img.data.length * 0.75 / 1024)} KB image, ${d.usageMetadata?.totalTokenCount} tokens`);
+      return answer(d);
+    }, practice.prompt(s, n + 1, MAX_HINTS, s.hints, note), n + 1);
+    // counted only now, so a failed request costs nothing; two at once cannot both take the same step
+    const { rowCount } = await pool.query("UPDATE practice_sessions SET hints = hints || $2::jsonb WHERE id=$1 AND status='active' AND jsonb_array_length(hints)=$3", [s.id, JSON.stringify([{ ...h, at: Date.now() }]), n]);
+    if (!rowCount) return fail(res, 409, 'HINT_RACE', 'Another hint was already on its way. Reopen the helper to see it');
+    res.json({ hints: [...s.hints, h] });
+  } catch (e) { aiError(res, e.name === 'TimeoutError' ? new Error('Gemini took too long, try again') : e); }
+});
+
+app.use((err, req, res, next) => {
+  if (err.code === 'LC_UNAVAILABLE') { console.error(err.message); return fail(res, 503, err.code, 'Could not reach LeetCode, try again in a minute'); }
+  console.error(err); 
+  res.status(500).json({ error: 'Server error' });
+});
 
 (async () => {
   await pool.query(`
@@ -275,12 +434,23 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).json({ er
     CREATE TABLE IF NOT EXISTS activity(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, item TEXT NOT NULL,
       at BIGINT NOT NULL, PRIMARY KEY(user_id, kind, item));
     CREATE TABLE IF NOT EXISTS problems(slug TEXT PRIMARY KEY, ord INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL,
-      difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL, judge JSONB);`);
-  // Seed questions from problems.json: inserts missing slugs and fills in judge data where a row has none.
+      difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL, judge JSONB);
+    ALTER TABLE problems ADD COLUMN IF NOT EXISTS premium BOOLEAN;
+    CREATE TABLE IF NOT EXISTS leetcode_accounts(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, username TEXT NOT NULL,
+      verified BOOLEAN NOT NULL DEFAULT FALSE, code TEXT, expires BIGINT);
+    CREATE UNIQUE INDEX IF NOT EXISTS leetcode_accounts_name ON leetcode_accounts(lower(username)) WHERE verified;
+    CREATE TABLE IF NOT EXISTS practice_sessions(id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
+      started BIGINT NOT NULL, ended BIGINT, checked BIGINT NOT NULL DEFAULT 0, hints JSONB NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','completed','abandoned')));
+    CREATE INDEX IF NOT EXISTS practice_sessions_user ON practice_sessions(user_id, slug);
+    CREATE TABLE IF NOT EXISTS completions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
+      session_id TEXT REFERENCES practice_sessions(id), lc_ts BIGINT NOT NULL, hints INTEGER NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, slug));`);
+  // Seed questions from problems.json: inserts missing slugs and fills in judge and premium where a row has none.
   // Existing values are never overwritten, so edits made in the database are kept.
-  await pool.query(`INSERT INTO problems(slug,ord,title,difficulty,topic,judge)
-    SELECT slug,ord,title,difficulty,topic,judge FROM jsonb_to_recordset($1::jsonb)
-      AS x(slug TEXT, ord INTEGER, title TEXT, difficulty TEXT, topic TEXT, judge JSONB)
-    ON CONFLICT(slug) DO UPDATE SET judge=EXCLUDED.judge WHERE problems.judge IS NULL`, [JSON.stringify(require('./problems.json'))]);
+  await pool.query(`INSERT INTO problems(slug,ord,title,difficulty,topic,judge,premium)
+    SELECT slug,ord,title,difficulty,topic,judge,COALESCE(premium,FALSE) FROM jsonb_to_recordset($1::jsonb)
+      AS x(slug TEXT, ord INTEGER, title TEXT, difficulty TEXT, topic TEXT, judge JSONB, premium BOOLEAN)
+    ON CONFLICT(slug) DO UPDATE SET judge=COALESCE(problems.judge,EXCLUDED.judge), premium=COALESCE(problems.premium,EXCLUDED.premium)
+    WHERE problems.judge IS NULL OR problems.premium IS NULL`, [JSON.stringify(require('./problems.json'))]);
   app.listen(PORT, () => console.log(`API listening on ${PORT}`));
 })().catch((e) => { console.error('Startup failed:', e.message); process.exit(1); });
