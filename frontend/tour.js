@@ -1,4 +1,4 @@
-/* The animated demos on welcome.html: small films drawn in SVG, in the app's own colours, so there are no video files to load or re-record.
+/* The animated demos on welcome.html: short films drawn in SVG, in the app's own colours, so there are no video files to load or re-record.
    A scene is { len, art, go, mouse, say }, times in ms. art is drawn in 640 x 360 units with data-i names on the parts that change.
    go: [part, effect, at, value?, duration?]; mouse: [at, x, y, click?]; say: [at, caption].
    play(stage, scene) runs it on the Web Animations API, which gives pausing and scrubbing for free */
@@ -14,27 +14,25 @@ const Tour = (() => {
   const BAR = (i, x, y, w, c = 'fa') => R(x, y, w, 6, 'f3', 3) + G(i, R(x, y, w, 6, c, 3));
 
   const SCENES = {
-    all: {
-      len: 9000, art: WIN('One solved problem') +
-        R(40, 68, 270, 116, 'q') + T(56, 94, 'Two Sum', 'h') + T(56, 116, 'Easy, Arrays', 'm') + O(284, 90) + DONE('done', 284, 90) + B(56, 138, 90, 'Submit', 'pri') +
-        R(330, 68, 270, 116, 'q') + T(346, 94, '4-day streak', 'h') + G('five', R(344, 78, 140, 22, 'q0', 0), T(346, 94, '5-day streak', 'h ac')) +
-        [14, 0, 26, 14, 38, 14, 26, 14, 0, 14, 26, 14, 14, 26, 38, 14, 14, 26, 14].map((h, i) => R(348 + i * 12, 168 - (h || 3), 4, h || 3, h ? 'fa' : 'f3', 1)).join('') + G('day', R(576, 140, 4, 28, 'fa', 1)) +
-        R(40, 204, 560, 120, 'q') + T(56, 230, 'Your resume', 'h') + R(56, 246, 380, 8, 'f3', 4) + R(56, 264, 300, 8, 'f3', 4) +
-        G('line', R(48, 282, 544, 30, 'glow'), T(60, 302, 'Solved 48 core data structures and algorithms problems', 'm1')),
-      mouse: [[0, 500, 330], [1300, 100, 152, 1], [9000, 100, 152]],
-      go: [['done', 'pop', 1700], ['five', 'in', 3400], ['day', 'rise', 3700], ['line', 'in', 5800]],
-      say: [[0, 'Solve a problem here or on LeetCode'], [3200, 'Your streak and progress update'], [5600, 'And it becomes a line on your resume']]
+    solve: {
+      len: 10500, art: WIN('Practise here, or on LeetCode') + '<path class="hr" d="M320 48V244M20 244H620"/>' +
+        T(40, 76, 'In the app: Two Sum', 'h') + G('a', T(40, 104, 'seen = {}', 'c')) + G('b', T(40, 126, 'for i, n in enumerate(nums):', 'c')) + G('c', T(56, 148, 'if target - n in seen:', 'c')) + G('d', T(72, 170, 'return [seen[target-n], i]', 'c')) +
+        B(40, 200, 70, 'Hint') + B(120, 200, 80, 'Submit', 'pri') + G('acc', TICK(216, 214), T(234, 219, 'Accepted', 'm1 ac')) +
+        T(340, 76, 'On LeetCode: Coin Change', 'h') + R(340, 90, 260, 138, 'pan', 12) + G('hint', T(356, 118, 'What is the fewest coins for', 'm1'), T(356, 138, 'each smaller amount first?', 'm1')) + G('ask', B(356, 184, 228, 'Help with AI', 'pri')) + G('ok', R(350, 100, 240, 118, 'panf', 0), TICK(358, 154), T(378, 158, 'Accepted, and marked done', 'm1 ac')) +
+        T(40, 276, 'Your progress', 'h') + G('n0', T(600, 276, '46 of 94 solved', 'm1 end')) + G('n1', T(600, 276, '47 of 94 solved', 'm1 end')) + G('n2', T(600, 276, '48 of 94 solved', 'm1 end ac')) + BAR('bar', 40, 288, 560) + G('streak', TICK(42, 317), T(60, 321, '5-day streak', 'm1 ac')),
+      mouse: [[0, 250, 300], [2700, 160, 214, 1], [4700, 470, 198, 1], [10500, 500, 320]],
+      go: [['a', 'in', 400], ['b', 'in', 800], ['c', 'in', 1200], ['d', 'in', 1600], ['acc', 'in', 3000], ['n0', 'out', 3200], ['n1', 'in', 3300], ['hint', 'in', 5100], ['ask', 'out', 7300], ['ok', 'in', 7400], ['n1', 'out', 7800], ['n2', 'in', 7900], ['bar', 'grow', 7900, [.49, .51]], ['streak', 'in', 8600]],
+      say: [[0, 'Solve in the app, with tests on the page'], [4000, 'Or on LeetCode, with hints from your own code'], [7200, 'Both count towards your progress and streak']]
     },
-    dsa: {
-      len: 11000, art: WIN('DSA: practise in the browser') + '<path class="hr" d="M250 48V344"/>' +
-        T(40, 78, 'Two Sum', 'h') + T(40, 98, 'Easy', 'm') + R(40, 114, 180, 7, 'f3', 4) + R(40, 130, 150, 7, 'f3', 4) + R(40, 146, 170, 7, 'f3', 4) +
-        G('hint', R(40, 176, 190, 62, 'glow'), T(52, 200, 'What have you already', 'm1'), T(52, 220, 'seen that would help?', 'm1')) + B(40, 300, 70, 'Hint') + G('solved', B(120, 300, 80, 'Solved', 'on')) +
-        T(270, 84, 'def twoSum(self, nums, target):', 'c') + G('a', T(290, 108, 'seen = {}', 'c')) + G('b', T(290, 132, 'for i, n in enumerate(nums):', 'c')) + G('c', T(310, 156, 'if target - n in seen:', 'c')) + G('d', T(330, 180, 'return [seen[target - n], i]', 'c')) + G('e', T(310, 204, 'seen[n] = i', 'c')) +
-        '<path class="hr" d="M250 228H620"/>' + B(440, 238, 70, 'Run') + B(520, 238, 80, 'Submit', 'pri') +
-        [0, 1, 2].map(i => G('t' + i, TICK(266 + i * 57, 254), T(282 + i * 57, 258, 'Test ' + (i + 1), 'm1'))).join('') + G('acc', T(270, 306, 'Accepted', 'h ac'), T(346, 306, 'All tests passed', 'm')),
-      mouse: [[0, 400, 320], [1000, 75, 315, 1], [3000, 420, 215], [5600, 475, 253, 1], [7600, 560, 253, 1], [11000, 560, 290]],
-      go: [['hint', 'in', 1500], ['a', 'in', 2800], ['b', 'in', 3300], ['c', 'in', 3800], ['d', 'in', 4300], ['e', 'in', 4800], ['t0', 'in', 6100], ['t1', 'in', 6350], ['t2', 'in', 6600], ['acc', 'in', 8200], ['solved', 'pop', 8800]],
-      say: [[0, 'Stuck? Hint gives a nudge, never the answer'], [2700, 'Write JavaScript or Python, right in the page'], [5300, 'Run checks the examples'], [7300, 'Submit checks every test and marks it solved']]
+    plan: {
+      len: 10500, art: WIN('Plan, focus and friends') + '<path class="hr" d="M330 48V344"/>' + T(40, 76, 'CAT 2027', 'h') + ['Mon', 'Tue'].map((d, i) => R(40 + i * 138, 90, 130, 168, 'q') + T(54 + i * 138, 113, d, 'h')).join('') +
+        [['RC passage', 'med', 0], ['Verbal', 'rose', 1]].map(([n, c, x]) => R(48 + x * 138, 126, 114, 30, 's2f', 6) + `<circle class="${c}" cx="${60 + x * 138}" cy="141" r="4"/>` + T(70 + x * 138, 146, n, 'm1')).join('') + G('t0', TICK(145, 140)) +
+        G('late', R(48, 166, 114, 30, 's2f', 6), '<circle class="blue" cx="60" cy="181" r="4"/>', T(70, 186, 'Ratios', 'm1')) + T(40, 292, 'Learning score', 'm1') + G('num', T(308, 292, '86/100', 'm1 end ac')) + BAR('score', 40, 304, 268) +
+        G('c0', T(475, 100, '25:00', 'big mid')) + G('c1', T(475, 100, '12:30', 'big mid')) + Array.from({ length: 10 }, (_, i) => R(367 + i % 5 * 44, 118 + (i / 5 | 0) * 40, 34, 30, 'cell', 7) + (i < 5 ? G('s' + i, R(370 + i * 44, 121, 28, 24, 'fa', 5)) : '')).join('') +
+        G('cmp', T(356, 228, 'Today, with friends', 'h'), T(356, 258, 'You', 'm1'), BAR('me', 400, 251, 190), T(356, 284, 'Ravi', 'm1'), BAR('him', 400, 277, 190, 'f2'), T(356, 318, 'Ravi solved Coin Change', 'm')),
+      mouse: [[0, 250, 330], [1000, 151, 140, 1], [2600, 120, 230], [10500, 320, 330]],
+      go: [['t0', 'pop', 1200], ['late', 'move', 2400, [138, 0], 800], ['score', 'grow', 3200, [0, .86], 600], ['num', 'in', 3700], ...Array.from({ length: 5 }, (_, i) => ['s' + i, 'pop', 4600 + i * 300]), ['c0', 'out', 5300], ['c1', 'in', 5500], ['cmp', 'in', 7300], ['me', 'grow', 7600, [0, .8], 800], ['him', 'grow', 7800, [0, .6], 800]],
+      say: [[0, 'Two CAT tasks a day. Missed ones move on'], [4200, 'A focus timer that follows you to every page'], [7000, 'Compare your day, or share one timer']]
     },
     ext: {
       len: 13000, art: WIN('chrome://extensions') +
@@ -46,39 +44,12 @@ const Tour = (() => {
       go: [['on', 'in', 1800], ['knob', 'move', 1800, [6, 0]], ['load', 'in', 2300], ['pick', 'in', 4200], ['sel', 'in', 6500], ['pick', 'out', 8400], ['card', 'in', 8900]],
       say: [[0, 'Download the ZIP and extract it first'], [1200, 'Turn on Developer mode'], [3300, 'Press Load unpacked'], [5500, 'Choose the folder called extension'], [8700, 'Done. Reload LeetCode and the panel appears']]
     },
-    leet: {
-      len: 14000, art: G('lc', WIN('leetcode.com') + T(40, 80, '1. Two Sum', 'h') + R(40, 96, 160, 7, 'f3', 4) + R(40, 112, 180, 7, 'f3', 4) + R(40, 128, 140, 7, 'f3', 4) + '<path class="hr" d="M250 48V344"/>' + B(530, 58, 74, 'Submit', 'on') +
-        T(270, 112, 'seen = {}', 'c') + T(270, 134, 'for i, n in enumerate(nums):', 'c') + T(290, 156, 'if n in seen:', 'c') + G('fix', R(288, 142, 220, 20, 's0', 0), T(290, 156, 'if target - n in seen:', 'c ac')) + G('acc', T(40, 176, 'Accepted', 'h ac'), T(40, 196, 'Runtime 41 ms', 'm')),
-        R(390, 188, 216, 142, 'pan', 12), T(406, 212, 'Two Sum', 'h'), G('hint', T(406, 236, 'Your check looks for n itself.', 'm1'), T(406, 254, 'Which number completes it?', 'm1')), G('ask', B(406, 286, 184, 'Help with AI', 'pri')), G('ok', R(400, 220, 196, 100, 'panf', 0), TICK(408, 250), T(428, 254, 'Done. 8 of 94 in your sheet', 'm1 ac'))) +
-        G('sheet', WIN('LeetCode sheet'), T(40, 80, '7 of 94 completed', 'h'), G('n8', R(38, 66, 160, 20, 's0', 0), T(40, 80, '8 of 94 completed', 'h')), BAR('bar', 40, 94, 560), ...['Contains Duplicate', 'Two Sum', 'Valid Anagram'].map((n, i) => `<path class="hr" d="M40 ${124 + i * 50}H600"/>` + O(54, 149 + i * 50) + T(76, 154 + i * 50, n, 'm1') + B(530, 135 + i * 50, 70, i ? 'Solve' : 'Again')), DONE('d0', 54, 149), DONE('d1', 54, 199)),
-      mouse: [[0, 320, 330], [1300, 498, 300, 1], [4200, 380, 160], [6000, 567, 72, 1], [9200, 604, 32, 1], [14000, 560, 330]],
-      go: [['hint', 'in', 2200], ['fix', 'in', 4600], ['acc', 'in', 6700], ['ask', 'out', 7200], ['ok', 'in', 7300], ['lc', 'out', 9600], ['sheet', 'in', 9900], ['d1', 'pop', 11000], ['n8', 'in', 11000], ['bar', 'grow', 11000, [.075, .085]]],
-      say: [[0, 'On LeetCode, the panel gives hints from your own code'], [4000, 'Fix it yourself and submit'], [6500, 'LeetCode says Accepted, and it is marked done'], [9000, 'Close the page. Your sheet is already up to date']]
-    },
     ai: {
       len: 11500, art: G('g', WIN('aistudio.google.com'), T(40, 82, 'API keys', 'h'), B(480, 64, 120, 'Create API key', 'pri'), G('key', R(40, 110, 560, 56, 'q'), T(58, 144, 'AIza••••••••••••••••', 'c'), B(520, 124, 64, 'Copy'))) +
         G('rf', WIN('ResumeForge: AI settings'), T(160, 86, 'Your Gemini API key', 'm1'), R(160, 98, 320, 34, 'q'), G('paste', T(174, 120, '••••••••••••••••••••', 'c')), G('works', T(160, 158, 'Key works', 'm1 ac')), ...['DSA and LeetCode hints', 'Resume fixes and job match', 'CAT resources and quiz'].map((n, i) => T(190, 196 + i * 28, n, 'm1') + G('f' + i, TICK(162, 192 + i * 28))), B(400, 286, 80, 'Save', 'pri')),
       mouse: [[0, 320, 330], [1300, 540, 78, 1], [3200, 552, 138, 1], [5400, 320, 115, 1], [8600, 440, 300, 1], [11500, 470, 325]],
       go: [['key', 'in', 1700], ['g', 'out', 4000], ['rf', 'in', 4200], ['paste', 'in', 5800], ['works', 'in', 6800], ['f0', 'pop', 9100], ['f1', 'pop', 9400], ['f2', 'pop', 9700]],
       say: [[0, 'Create a key in Google AI Studio'], [2900, 'Copy it'], [4100, 'Paste it under AI settings'], [8300, 'Save. Every AI feature is now on']]
-    },
-    cat: {
-      len: 10500, art: WIN('CAT 2027: two things a day') + ['Mon', 'Tue', 'Wed', 'Thu'].map((d, i) => R(40 + i * 142, 66, 132, 190, 'q') + T(54 + i * 142, 90, d, 'h')).join('') +
-        [['RC passage', 'med', 0, 0], ['Percentages', 'blue', 0, 1], ['Verbal', 'rose', 1, 0], ['RC passage', 'med', 2, 0], ['DILR set', 'fa', 2, 1], ['Mock test', 'bad', 3, 0]].map(([n, c, x, y]) => R(50 + x * 142, 104 + y * 40, 112, 30, 's2f', 6) + `<circle class="${c}" cx="${62 + x * 142}" cy="${119 + y * 40}" r="4"/>` + T(72 + x * 142, 124 + y * 40, n, 'm1')).join('') +
-        G('late', R(192, 144, 112, 30, 's2f', 6), '<circle class="blue" cx="204" cy="159" r="4"/>', T(214, 164, 'Ratios', 'm1')) + G('t0', TICK(146, 118)) + G('t1', TICK(146, 158)) + G('t2', TICK(288, 118)) +
-        T(40, 292, 'Learning score', 'm1') + BAR('score', 150, 285, 360) + G('num', T(530, 293, '86/100', 'm1 ac')) + G('quiz', R(40, 306, 560, 28, 'glow', 6), T(56, 325, 'AI quiz: 7 of 8 right in 9 minutes', 'm1')),
-      mouse: [[0, 320, 330], [1200, 152, 118, 1], [2200, 152, 158, 1], [3400, 294, 118, 1], [6000, 250, 175], [10500, 320, 330]],
-      go: [['t0', 'pop', 1500], ['t1', 'pop', 2500], ['t2', 'pop', 3700], ['late', 'move', 5000, [142, 40], 900], ['quiz', 'in', 7200], ['score', 'grow', 7900, [0, .86], 900], ['num', 'in', 8600]],
-      say: [[0, 'Tick off two things a day'], [4600, 'Miss one, and it moves to the next study day'], [7000, 'A short AI quiz turns the day into a score']]
-    },
-    team: {
-      len: 10500, art: WIN('Pomodoro and Friends') + G('clock', T(180, 110, '25:00', 'big mid')) + G('clock2', R(90, 70, 180, 52, 's0', 0), T(180, 110, '15:00', 'big mid')) +
-        Array.from({ length: 20 }, (_, i) => R(72 + i % 5 * 44, 132 + (i / 5 | 0) * 40, 34, 30, 'cell', 7) + (i < 8 ? G('s' + i, R(75 + i % 5 * 44, 135 + (i / 5 | 0) * 40, 28, 24, 'fa', 5)) : '')).join('') + B(130, 302, 100, 'Start', 'pri') + '<path class="hr" d="M330 48V344"/>' +
-        T(356, 82, 'Lobby K7QF2M', 'h') + '<circle class="fa" cx="368" cy="108" r="8"/>' + T(384, 113, 'You', 'm1') + G('ravi', '<circle class="med" cx="448" cy="108" r="8"/>', T(464, 113, 'Ravi joined', 'm1')) +
-        G('cmp', T(356, 168, 'Today', 'h'), T(356, 196, 'You', 'm1'), BAR('me', 400, 189, 170), T(356, 222, 'Ravi', 'm1'), BAR('him', 400, 215, 170, 'f2'), T(356, 262, 'Ravi solved Coin Change', 'm'), T(356, 284, 'You finished a focus session', 'm')),
-      mouse: [[0, 320, 330], [1100, 180, 316, 1], [10500, 230, 335]],
-      go: [...Array.from({ length: 8 }, (_, i) => ['s' + i, 'pop', 1600 + i * 260]), ['clock2', 'in', 2600], ['ravi', 'in', 4300], ['cmp', 'in', 6200], ['me', 'grow', 6600, [0, .8], 800], ['him', 'grow', 6800, [0, .6], 800]],
-      say: [[0, 'Focus for 25 minutes, then take a break'], [4000, 'Share a code to run one timer with friends'], [6000, 'Add friends by email to compare your day']]
     },
     cv: {
       len: 11000, art: WIN('Resume') + '<path class="hr" d="M300 48V344"/>' + R(330, 62, 250, 270, 'paper', 4) + '<text x="455" y="88" class="ink mid b">Asha Rao</text>' + [104, 150, 166, 182, 250, 266, 282, 298].map((y, i) => R(346, y, [218, 200, 218, 170, 218, 190, 205, 150][i], 5, 'inkf', 2)).join('') + '<text x="346" y="138" class="ink b">Experience</text><text x="346" y="238" class="ink b">Projects</text>' +
