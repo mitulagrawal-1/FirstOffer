@@ -36,8 +36,6 @@ body.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100
 .side-sp{flex:1}
 .side-who{padding:8px;font-size:12px;line-height:16px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mnu{display:none}
-body.focus #side,body.focus .bar{display:none}
-body.focus.shell{grid-template-columns:minmax(0,1fr)}
 
 /* page bar */
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;height:56px;padding:0 32px;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -57,8 +55,6 @@ body.focus.shell{grid-template-columns:minmax(0,1fr)}
 #pomo .pt{font-size:15px;color:var(--tx)}
 #pomo .sqs{--r:4px;--in:1px;position:relative;display:flex;gap:2px;margin-right:12px}#pomo .sqs i{width:14px;height:14px}
 @media(max-width:1279px){#pomo .sqs{display:none}}
-/* little room in the editor toolbar: clock and one button */
-.ph #pomo :is(.sqs,[data-p=mode],[data-act=reset]),.ph:has(#pomo:not([hidden])) .sk{display:none}
 @keyframes pomo-drop{from{opacity:0;transform:translateY(16px)}}
 #pomo.drop{animation:pomo-drop 320ms var(--ease)}
 /* going to or from the timer page: the clock and squares fly between the sheet and the header; everything else switches at once */

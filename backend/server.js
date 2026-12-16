@@ -9,6 +9,7 @@ const rooms = require('./rooms');
 const leetcode = require('./leetcode');
 const practice = require('./practice');
 const profile = require('./profile');
+const sheets = require('./sheets');
 types.setTypeParser(20, Number); // BIGINT -> number
 
 const { PORT = 3000, JWT_SECRET, DATABASE_URL, FRONTEND_URL = '',
@@ -96,26 +97,11 @@ const finished = (uid, kind, item, at, db = pool) => db.query(`INSERT INTO activ
 const unfinished = (uid, kind, item) => pool.query('DELETE FROM activity WHERE user_id=$1 AND kind=$2 AND item=$3', [uid, kind, item]);
 const CAT_ID = /^\d{4}-\d\d-\d\d .{1,200}$/; // date and title
 
-/* DSA prep questions: the whole problems table, read by dsa.html on load. Not secret (tests included), so no login needed. */
-app.get('/api/problems', ah(async (req, res) => {
-  const { rows } = await pool.query('SELECT slug,title,difficulty,topic,judge FROM problems ORDER BY ord, slug');
-  res.set('Cache-Control', 'public, max-age=60').json(rows);
-}));
-
-/* DSA prep progress: one row per problem (status, notes, saved code), opaque JSON like resumes */
-app.get('/api/dsa', requireAuth, ah(async (req, res) => {
-  const { rows } = await pool.query('SELECT slug,json FROM dsa WHERE user_id=$1', [req.uid]);
+/* what the user solved, newest first, for Home and the resume line. The rows Friends reads, so every page agrees */
+app.get('/api/solved', requireAuth, ah(async (req, res) => {
+  const { rows } = await pool.query(`SELECT p.slug, p.title, p.difficulty, p.topic, l.at FROM activity l JOIN problems p ON p.slug=l.item
+    WHERE l.user_id=$1 AND l.kind='dsa' ORDER BY l.at DESC`, [req.uid]);
   res.json(rows);
-}));
-
-app.put('/api/dsa/:slug', requireAuth, ah(async (req, res) => {
-  const { json } = req.body;
-  if (typeof json !== 'string' || json.length > 200000 || !/^[a-z0-9-]{1,100}$/.test(req.params.slug)) return res.status(400).json({ error: 'Bad request' });
-  await pool.query(`INSERT INTO dsa(user_id,slug,json,updated) VALUES($1,$2,$3,$4)
-    ON CONFLICT(user_id,slug) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, req.params.slug, json, Date.now()]);
-  let p; try { p = JSON.parse(json); } catch { /* stored as it came */ }
-  await (p?.status === 'solved' && Number.isSafeInteger(p.solvedAt) ? finished(req.uid, 'dsa', req.params.slug, p.solvedAt) : unfinished(req.uid, 'dsa', req.params.slug));
-  res.json({ ok: true });
 }));
 
 /* CAT tracker AI content: one row per task (id: date and title) with its resources, chat, last quiz and quiz scores.
@@ -217,7 +203,7 @@ app.post('/api/rooms/:code/invite', requireAuth, ah(async (req, res) => {
   rooms.invite(req.params.code, req.uid, to, Date.now()) ? res.json({ ok: true }) : noRoom(res);
 }));
 
-/* CAT ticks and focus sessions live in the browser, which reports them here. Solved problems are recorded by PUT /api/dsa */
+/* CAT ticks and focus sessions live in the browser, which reports them here. Solved problems are recorded when LeetCode confirms them, below */
 app.post('/api/activity', requireAuth, ah(async (req, res) => {
   const { kind, item, at } = req.body;
   if (typeof item !== 'string' || !Number.isSafeInteger(at) || !(kind === 'cat' ? CAT_ID.test(item) : kind === 'focus' && /^\d{1,12}$/.test(item))) return res.status(400).json({ error: 'Bad request' });
@@ -230,7 +216,8 @@ app.delete('/api/activity', requireAuth, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
-/* LeetCode practice (sheet.html). The sheet is the problems table; a problem is complete only when LeetCode shows an accepted submission made during
+/* LeetCode practice (sheet.html). The sheets are in sheets.js, their questions in the problems table. Progress is per problem, so one solved problem
+   counts in every sheet it is in. A problem is complete only when LeetCode shows an accepted submission made during
    a practice session, so nothing here takes the browser's word for it. Errors carry a code, which the page uses to choose what to offer next */
 const fail = (res, status, code, error) => res.status(status).json({ error, code });
 const lcLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, keyGenerator: (req) => String(req.uid), message: { error: 'Too many tries, wait a few minutes', code: 'RATE_LIMIT' } });
@@ -248,15 +235,39 @@ const tx = async (fn) => {
   finally { db.release(); }
 };
 
-app.get('/api/sheet', requireAuth, ah(async (req, res) => {
-  const [q, a, s] = await Promise.all([
-    pool.query(`SELECT p.slug, p.title, p.difficulty, p.topic, p.premium, c.at AS done, c.hints FROM problems p
-      LEFT JOIN completions c ON c.slug=p.slug AND c.user_id=$1 ORDER BY p.ord, p.slug`, [req.uid]),
-    account(req.uid),
+const solved = async (uid) => new Set((await pool.query("SELECT item FROM activity WHERE user_id=$1 AND kind='dsa'", [uid])).rows.map((r) => r.item));
+const followed = async (uid) => sheets.find((await pool.query('SELECT sheet FROM users WHERE id=$1', [uid])).rows[0]?.sheet);
+/* what both sheet pages show around their list */
+const desk = async (uid) => {
+  const [a, f, s] = await Promise.all([account(uid), followed(uid),
     pool.query(`SELECT s.*, p.title, p.difficulty FROM practice_sessions s JOIN problems p ON p.slug=s.slug
-      WHERE s.user_id=$1 AND s.status='active' AND s.started>$2 AND NOT EXISTS (SELECT 1 FROM completions c WHERE c.user_id=$1 AND c.slug=s.slug) ORDER BY s.started DESC LIMIT 1`, [req.uid, Date.now() - SESSION]),
-  ]);
-  res.json({ questions: q.rows, account: a ? { username: a.username, verified: a.verified, code: a.code, expires: a.expires } : null, active: sessionView(s.rows[0]) || null });
+      WHERE s.user_id=$1 AND s.status='active' AND s.started>$2 AND NOT EXISTS (SELECT 1 FROM completions c WHERE c.user_id=$1 AND c.slug=s.slug) ORDER BY s.started DESC LIMIT 1`, [uid, Date.now() - SESSION])]);
+  return { account: a ? { username: a.username, verified: a.verified, code: a.code, expires: a.expires } : null, followed: f?.id || null, active: sessionView(s.rows[0]) || null };
+};
+
+app.get('/api/sheet', requireAuth, ah(async (req, res) => {
+  const [d, done] = await Promise.all([desk(req.uid), solved(req.uid)]);
+  res.json({ ...d, sheets: sheets.SHEETS.map((s) => ({ id: s.id, name: s.name, kind: s.kind, about: s.about, ...sheets.progress(s, done) })) });
+}));
+
+/* one sheet with its questions; 'mine' is the one the user follows, null when there is none */
+app.get('/api/sheet/:id', requireAuth, ah(async (req, res) => {
+  const d = await desk(req.uid), s = sheets.find(req.params.id === 'mine' ? d.followed : req.params.id);
+  if (!s && req.params.id !== 'mine') return fail(res, 404, 'NO_SHEET', 'There is no such sheet');
+  if (!s) return res.json({ ...d, sheet: null, questions: [] });
+  const { rows } = await pool.query(`SELECT p.slug, p.num, p.title, p.difficulty, p.premium, l.at AS done, c.hints FROM problems p
+    LEFT JOIN activity l ON l.kind='dsa' AND l.item=p.slug AND l.user_id=$1
+    LEFT JOIN completions c ON c.slug=p.slug AND c.user_id=$1 WHERE p.slug = ANY($2)`, [req.uid, sheets.slugs(s)]);
+  const by = new Map(rows.map((p) => [p.slug, p]));
+  res.json({ ...d, sheet: { id: s.id, name: s.name, about: s.about }, questions: s.groups.flatMap(([group, a]) => a.filter((x) => by.has(x)).map((x) => ({ ...by.get(x), group }))) });
+}));
+
+/* follow a sheet, or none with id null */
+app.put('/api/sheet', requireAuth, ah(async (req, res) => {
+  const id = req.body.id ?? null;
+  if (id !== null && !sheets.find(id)) return fail(res, 404, 'NO_SHEET', 'There is no such sheet');
+  await pool.query('UPDATE users SET sheet=$2 WHERE id=$1', [req.uid, id]);
+  res.json({ followed: id });
 }));
 
 /* linking: the user puts a code in their LeetCode profile, which only the owner of the account can do */
@@ -295,7 +306,7 @@ const notLinked = (res) => fail(res, 403, 'LC_NOT_LINKED', 'Link your LeetCode a
 app.post('/api/practice', requireAuth, ah(async (req, res) => {
   const slug = String(req.body.slug), now = Date.now();
   if (!(await account(req.uid))?.verified) return notLinked(res);
-  if (!(await pool.query('SELECT 1 FROM problems WHERE slug=$1', [slug])).rowCount) return fail(res, 404, 'NOT_IN_SHEET', 'This problem is not in the sheet');
+  if (!(await pool.query('SELECT 1 FROM problems WHERE slug=$1', [slug])).rowCount) return fail(res, 404, 'NOT_IN_SHEET', 'This problem is not in any sheet');
   await pool.query("UPDATE practice_sessions SET status='abandoned', ended=$3 WHERE user_id=$1 AND slug=$2 AND status='active' AND started<=$4", [req.uid, slug, now, now - SESSION]);
   let id = (await pool.query("SELECT id FROM practice_sessions WHERE user_id=$1 AND slug=$2 AND status='active' ORDER BY started DESC", [req.uid, slug])).rows[0]?.id;
   if (!id) await pool.query('INSERT INTO practice_sessions(id,user_id,slug,started) VALUES($1,$2,$3,$4)', [id = randomUUID(), req.uid, slug, now]);
@@ -317,10 +328,10 @@ const WHY = {
 app.post('/api/practice/:id/complete', requireAuth, ah(async (req, res) => {
   const s = await sessionOf(req.params.id, req.uid), now = Date.now();
   if (!s) return noSession(res);
+  // counted in the sheet they follow; without one, over every problem
   const reply = async (extra) => {
-    const { rows } = await pool.query(`SELECT COUNT(c.slug) AS completed, COUNT(*) AS total, COUNT(c.slug) FILTER (WHERE p.topic=$2) AS tc, COUNT(*) FILTER (WHERE p.topic=$2) AS tt
-      FROM problems p LEFT JOIN completions c ON c.slug=p.slug AND c.user_id=$1`, [req.uid, s.topic]), r = rows[0];
-    res.json({ ...extra, slug: s.slug, progress: { completed: r.completed, total: r.total }, topicProgress: { topic: s.topic, completed: r.tc, total: r.tt } });
+    const [f, done] = await Promise.all([followed(req.uid), solved(req.uid)]);
+    res.json({ ...extra, slug: s.slug, progress: f ? sheets.progress(f, done) : { completed: done.size, total: require('./problems.json').length } });
   };
   if ((await pool.query('SELECT 1 FROM completions WHERE user_id=$1 AND slug=$2', [req.uid, s.slug])).rowCount) {
     await pool.query("UPDATE practice_sessions SET status='completed', ended=$2 WHERE id=$1 AND status='active'", [s.id, now]);
@@ -337,14 +348,7 @@ app.post('/api/practice/:id/complete', requireAuth, ah(async (req, res) => {
       SELECT user_id, slug, id, $2, jsonb_array_length(hints), $3 FROM practice_sessions WHERE id=$1 ON CONFLICT DO NOTHING`, [s.id, ts, now]);
     await db.query("UPDATE practice_sessions SET status='completed', ended=$2 WHERE id=$1", [s.id, now]);
     if (!rowCount) return;
-    // it counts as solved on the DSA, Home and Friends pages too
-    const { rows } = await db.query('SELECT json FROM dsa WHERE user_id=$1 AND slug=$2 FOR UPDATE', [req.uid, s.slug]);
-    let p = { notes: '', code: {} }; try { p = { ...p, ...JSON.parse(rows[0].json) }; } catch { /* no row yet */ }
-    if (p.status === 'revisit') p.rev = true; // how older saves marked revision, see Shell.dsa
-    if (p.status !== 'solved') Object.assign(p, { status: 'solved', solvedAt: now });
-    await db.query(`INSERT INTO dsa(user_id,slug,json,updated) VALUES($1,$2,$3,$4)
-      ON CONFLICT(user_id,slug) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, s.slug, JSON.stringify(p), now]);
-    await finished(req.uid, 'dsa', s.slug, p.solvedAt || now, db);
+    await finished(req.uid, 'dsa', s.slug, now, db); // solved on the Home and Friends pages too
   });
   await reply({ verified: true });
 }));
@@ -444,11 +448,10 @@ app.use((err, req, res, next) => {
 (async () => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, created BIGINT);
-    ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT, ADD COLUMN IF NOT EXISTS dob DATE, ADD COLUMN IF NOT EXISTS goal TEXT;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT, ADD COLUMN IF NOT EXISTS dob DATE, ADD COLUMN IF NOT EXISTS goal TEXT,
+      ADD COLUMN IF NOT EXISTS sheet TEXT;
     CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
-    CREATE TABLE IF NOT EXISTS dsa(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
-      json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(user_id, slug));
     CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,
       json JSONB NOT NULL, updated BIGINT, PRIMARY KEY(user_id, id));
     CREATE TABLE IF NOT EXISTS friends(a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -457,9 +460,9 @@ app.use((err, req, res, next) => {
     CREATE INDEX IF NOT EXISTS friends_b ON friends(b);
     CREATE TABLE IF NOT EXISTS activity(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, item TEXT NOT NULL,
       at BIGINT NOT NULL, PRIMARY KEY(user_id, kind, item));
-    CREATE TABLE IF NOT EXISTS problems(slug TEXT PRIMARY KEY, ord INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL,
-      difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL, judge JSONB);
-    ALTER TABLE problems ADD COLUMN IF NOT EXISTS premium BOOLEAN;
+    CREATE TABLE IF NOT EXISTS problems(slug TEXT PRIMARY KEY, title TEXT NOT NULL,
+      difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL);
+    ALTER TABLE problems ADD COLUMN IF NOT EXISTS premium BOOLEAN, ADD COLUMN IF NOT EXISTS num INTEGER;
     CREATE TABLE IF NOT EXISTS leetcode_accounts(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, username TEXT NOT NULL,
       verified BOOLEAN NOT NULL DEFAULT FALSE, code TEXT, expires BIGINT);
     CREATE UNIQUE INDEX IF NOT EXISTS leetcode_accounts_name ON leetcode_accounts(lower(username)) WHERE verified;
@@ -470,12 +473,12 @@ app.use((err, req, res, next) => {
     CREATE TABLE IF NOT EXISTS completions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
       session_id TEXT REFERENCES practice_sessions(id), lc_ts BIGINT NOT NULL, hints INTEGER NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, slug));`);
   await pool.query('DELETE FROM users WHERE created IS NULL OR created < $1', [RESET]); // their data goes with them; questions are not tied to users
-  // Seed questions from problems.json: inserts missing slugs and fills in judge and premium where a row has none.
+  // Seed questions from problems.json: inserts missing slugs and fills in num and premium where a row has none.
   // Existing values are never overwritten, so edits made in the database are kept.
-  await pool.query(`INSERT INTO problems(slug,ord,title,difficulty,topic,judge,premium)
-    SELECT slug,ord,title,difficulty,topic,judge,COALESCE(premium,FALSE) FROM jsonb_to_recordset($1::jsonb)
-      AS x(slug TEXT, ord INTEGER, title TEXT, difficulty TEXT, topic TEXT, judge JSONB, premium BOOLEAN)
-    ON CONFLICT(slug) DO UPDATE SET judge=COALESCE(problems.judge,EXCLUDED.judge), premium=COALESCE(problems.premium,EXCLUDED.premium)
-    WHERE problems.judge IS NULL OR problems.premium IS NULL`, [JSON.stringify(require('./problems.json'))]);
+  await pool.query(`INSERT INTO problems(slug,num,title,difficulty,topic,premium)
+    SELECT slug,num,title,difficulty,topic,COALESCE(premium,FALSE) FROM jsonb_to_recordset($1::jsonb)
+      AS x(slug TEXT, num INTEGER, title TEXT, difficulty TEXT, topic TEXT, premium BOOLEAN)
+    ON CONFLICT(slug) DO UPDATE SET num=COALESCE(problems.num,EXCLUDED.num), premium=COALESCE(problems.premium,EXCLUDED.premium)
+    WHERE problems.num IS NULL OR problems.premium IS NULL`, [JSON.stringify(require('./problems.json'))]);
   app.listen(PORT, () => console.log(`API listening on ${PORT}`));
 })().catch((e) => { console.error('Startup failed:', e.message); process.exit(1); });

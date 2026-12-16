@@ -72,7 +72,7 @@
    <div class=tally><div class=ticks id=ticks></div><p id=sum aria-live=polite></p></div></section>
   <div class=low>
    <section class=panel aria-labelledby=ph2><h2 id=ph2>Progress</h2><ul class=bars id=diff></ul></section>
-   <section class=panel aria-labelledby=wh><h2 id=wh>Weakest topics</h2><ul class=bars id=weak></ul></section>
+   <section class=panel aria-labelledby=wh><h2 id=wh>Least complete</h2><ul class=bars id=weak></ul></section>
    <section class=panel aria-labelledby=sh><h2 id=sh>Recently solved</h2><ul class=rows id=recent></ul></section>
    <section class=panel aria-labelledby=rh><div class=ph><h2 id=rh>Resume</h2><span class=sp></span><a class="b s" href="resume.html#new">New resume</a></div><ul class=rows id=res></ul></section>
   </div>
@@ -103,37 +103,35 @@ const btn=(href,key,label,p)=>`<a class="b${p?' p':''}" href="${href}" data-k=${
 
 async function render(){
  $('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(new Date());
- const[q,p,r]=await Promise.allSettled([Shell.problems(),Shell.dsa(TOKEN),API('GET','/api/resumes')]);
- if(p.status=='rejected'&&p.reason?.status==401)return logout();
+ const[q,p,r]=await Promise.allSettled([Shell.api('GET','sheet/mine'),Shell.api('GET','solved'),API('GET','/api/resumes')]);
+ if(q.reason?.status==401)return logout();
  const L=r.status=='fulfilled'?r.value.slice().sort((a,b)=>b.updated-a.updated):[];
  $('#res').innerHTML=L.slice(0,3).map((x,i)=>`<li><a href="resume.html#${encodeURIComponent(x.id)}"${i?'':' data-k=e'}><span>${esc(x.title||'Untitled resume')}</span><small>Edited ${Shell.ago(x.updated)}</small>${i?'':'<kbd>E</kbd>'}</a></li>`).join('')||none(r.status=='fulfilled'?'No resumes yet':'Could not load your resumes');
- if(q.status!='fulfilled'){$('#th').textContent='Could not load the problems';$('#twhy').textContent='Check your connection and reload';return}
- const Q=q.value,P=p.status=='fulfilled'?p.value:{},by=Object.fromEntries(Q.map(x=>[x.slug,x])),ok=x=>P[x.slug]?.status=='solved';
- const done=Q.filter(ok),rev=Q.filter(x=>P[x.slug]?.rev),m=Shell.days(P),s=Shell.streak(m);Shell.count(rev.length);
+ if(q.status!='fulfilled'||p.status!='fulfilled'){$('#th').textContent='Could not load your progress';$('#twhy').textContent='Check your connection and reload';return}
+ // D: everything solved, newest first; S and Q: the sheet they follow and its questions
+ const D=p.value,{sheet:S,questions:Q,active}=q.value,m=Shell.days(D),s=Shell.streak(m),url=S&&'sheet.html?s='+S.id;
  // figures: this week vs last week, by solve date
- const now=Date.now(),wk=7*864e5,inWk=a=>done.filter(x=>{const t=now-(P[x.slug].solvedAt||0);return t>=a*wk&&t<(a+1)*wk}).length,w=inWk(0),dw=w-inWk(1);
- $('#fs').textContent=s;$('#fd').textContent=done.length;$('#fdl').textContent='of '+Q.length+' solved';$('#fw').textContent=w;
+ const now=Date.now(),wk=7*864e5,inWk=a=>D.filter(x=>now-x.at>=a*wk&&now-x.at<(a+1)*wk).length,w=inWk(0),dw=w-inWk(1);
+ $('#fs').textContent=s;$('#fd').textContent=D.length;$('#fw').textContent=w;
  $('#fwd').textContent=dw>0?dw+' more than last week':dw<0?-dw+' fewer than last week':'same as last week';
- Shell.tally($('#ticks'),$('#sum'),m,`${done.length} solved on ${Object.keys(m).length} days`);
- // today: continue an unsolved last problem, otherwise the next unsolved one
- const last=by[localStorage.getItem('rf_last:'+localStorage.getItem('rf_email'))],nxt=Q.find(x=>!ok(x)&&x!=last),go=last&&!ok(last)?last:nxt;
- if(go){$('#tlabel').textContent=go==last?'Pick up where you left off':'Up next';$('#tmeta').innerHTML=`<span class="dif ${go.d}">${DN[go.d]}</span><span>${esc(go.topic)}</span>`;
-  $('#th').innerHTML=`<a href="dsa.html#/p/${go.slug}">${esc(go.t)}</a>`;
-  const today=done.some(x=>new Date(P[x.slug].solvedAt||0).toDateString()==new Date().toDateString());
+ Shell.tally($('#ticks'),$('#sum'),m,`${D.length} solved on ${Object.keys(m).length} days`);
+ // today: the problem they are practising, otherwise the next one in their sheet. A problem opens on its sheet, which starts the practice
+ const nxt=Q.find(x=>!x.done),go=active||nxt,href=active?url||'sheet.html':`${url}#${nxt?.slug}`;
+ if(go){$('#tlabel').textContent=active?'Pick up where you left off':'Up next in '+S.name;$('#tmeta').innerHTML=`<span class="dif ${go.difficulty}">${DN[go.difficulty]}</span>${go.group?`<span>${esc(go.group)}</span>`:''}`;
+  $('#th').innerHTML=`<a href="${href}">${esc(go.title)}</a>`;
+  const today=D.some(x=>new Date(x.at).toDateString()==new Date().toDateString());
   $('#twhy').textContent=today?`${s}-day streak is safe for today. One more keeps the momentum`:s?`Solve it today to make it a ${s+1}-day streak`:'Solve one today to start a streak';
- }else{$('#tlabel').textContent='All done';$('#th').textContent='Every problem is solved';$('#twhy').textContent='Revise the ones you queued to keep them fresh'}
- $('#acts').innerHTML=(go?btn('dsa.html#/p/'+go.slug,'n',go==last?'Continue':'Start',1):'')
-  +(last&&last!=go?btn('dsa.html#/p/'+last.slug,'c','Back to '+last.t):'')
-  +(rev.length?btn('dsa.html#/p/'+rev[0].slug,'r',`Revise ${rev.length}`):'');
+ }else if(S){$('#tlabel').textContent='All done';$('#th').textContent=S.name+' is complete';$('#twhy').textContent='Follow another sheet to keep going'}
+ else{$('#tlabel').textContent='Start here';$('#th').textContent='Pick a sheet to follow';$('#twhy').textContent='Its next problem shows up here each day'}
+ $('#acts').innerHTML=(go?btn(href,'n',active?'Continue':'Start',1):btn('sheet.html','n','Choose a sheet',1))+(S?btn(url,'c','Open '+S.name):'');
  // recently solved
- $('#recent').innerHTML=done.filter(x=>P[x.slug].solvedAt).sort((a,b)=>P[b.slug].solvedAt-P[a.slug].solvedAt).slice(0,4)
-  .map(x=>`<li><a href="dsa.html#/p/${x.slug}"><span class="dif ${x.d}">${esc(x.t)}</span><small>${Shell.ago(P[x.slug].solvedAt)}</small></a></li>`).join('')||none('Problems you solve show up here');
- // progress by difficulty, then the topics with the lowest share solved
- $('#diff').innerHTML=['E','M','H'].map(d=>{const a=Q.filter(x=>x.d==d);return bar(DN[d],a.filter(ok).length,a.length,'',d)}).join('');
- const T={};for(const x of Q){(T[x.topic]||=[0,0])[1]++;if(ok(x))T[x.topic][0]++}
- $('#weak').innerHTML=Object.entries(T).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]||b[1][1]-a[1][1]).slice(0,3).map(([t,[n,of]])=>bar(t,n,of,'dsa.html#/t/'+encodeURIComponent(t))).join('');
+ $('#recent').innerHTML=D.slice(0,4).map(x=>`<li><a href="https://leetcode.com/problems/${x.slug}/" target=_blank rel=noopener><span class="dif ${x.difficulty}">${esc(x.title)}</span><small>${Shell.ago(x.at)}</small></a></li>`).join('')||none('Problems you solve show up here');
+ // the followed sheet by difficulty, then its groups with the lowest share done
+ const share=a=>[a.filter(x=>x.done).length,a.length];$('#ph2').textContent=S?'Progress in '+S.name:'Progress';
+ $('#diff').innerHTML=S?['E','M','H'].map(d=>bar(DN[d],...share(Q.filter(x=>x.difficulty==d)),'',d)).join(''):none('Follow a sheet to see your progress in it');
+ $('#weak').innerHTML=[...new Set(Q.map(x=>x.group))].map(g=>[g,...share(Q.filter(x=>x.group==g))]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]).slice(0,3).map(([g,n,of])=>bar(g,n,of,`${url}#${encodeURIComponent(g)}`)).join('')||none('The parts of your sheet to work on show up here');
 }
-// N C R E: the keys shown on the buttons
+// N C E: the keys shown on the buttons
 addEventListener('keydown',e=>{if(Shell.typing(e)||!$('#auth').hidden||document.querySelector('dialog[open]'))return;const a=document.querySelector(`.home [data-k="${e.key.toLowerCase()}"]`);if(a){e.preventDefault();a.click()}});
 
 /* login */

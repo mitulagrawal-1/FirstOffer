@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>LeetCode sheet – ResumeForge</title>
+<html lang="en"><head><meta charset="utf-8"><title>LeetCode sheets – ResumeForge</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
@@ -12,20 +12,25 @@
 .err{color:var(--bad)!important}
 #said:empty{display:none}
 #act{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#act p{flex:1 1 200px}#act small{display:block;font-size:12px;line-height:16px;color:var(--tx3)}
-.ov{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.ov>div{flex:1 1 260px}.ov .meter{margin-top:8px}
+.ov{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.ov>div:not(.lk){flex:1 1 260px}.ov>.lk:empty,#all:empty,#topics:empty{display:none}.ov .meter{margin-top:8px}
 .lk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .flt{display:flex;flex-wrap:wrap;gap:8px}.flt input{flex:1;min-width:180px}
-/* topics */
+/* the sheets to choose from */
+#all{display:grid;gap:24px}#all h2{font-size:17px;line-height:24px;font-weight:600}#all h2+p{color:var(--tx3)}
+#all ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px}
+#all a{display:grid;align-content:start;gap:4px;height:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--s1);font-size:14px;line-height:20px;text-decoration:none;transition:background-color 120ms var(--ease)}#all a:hover{background:var(--s2)}
+#all a>span:first-child{display:flex;gap:8px}#all b{flex:1;font-weight:600}#all em{font:13px/20px var(--mono);color:var(--tx3)}#all small{font-size:12px;line-height:16px;color:var(--tx3)}#all .meter{margin-top:4px;align-self:end}#all .on{border-color:var(--ac)}#all small.fl{color:var(--ac)}
+/* groups of questions in one sheet */
 #topics{display:grid;gap:8px}
 #topics details{border:1px solid var(--line);border-radius:12px;background:var(--s1)}
-#topics summary{display:grid;grid-template-columns:16px minmax(0,1fr) 48px 120px;align-items:center;gap:12px;min-height:52px;padding:0 20px;border-radius:12px;cursor:pointer;list-style:none}
+#topics summary{scroll-margin-top:72px;display:grid;grid-template-columns:16px minmax(0,1fr) 48px 120px;align-items:center;gap:12px;min-height:52px;padding:0 20px;border-radius:12px;cursor:pointer;list-style:none}
 #topics summary::-webkit-details-marker{display:none}#topics summary:hover{background:var(--s2)}
 #topics summary .ic{color:var(--tx3);transition:transform 120ms var(--ease)}#topics details[open] summary .ic{transform:rotate(90deg)}
 #topics h2{font-size:15px;line-height:24px;font-weight:600}#topics em{font:13px/20px var(--mono);color:var(--tx3);text-align:right}
 #topics ul{list-style:none;margin:0;padding:0 20px 8px}
 #topics li{display:grid;grid-template-columns:16px minmax(0,1fr) 96px 80px 104px;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:14px;line-height:20px}
 #topics li>.ic{color:var(--tx3)}#topics li>.ic.on{color:var(--ac);stroke-width:2}
-#topics small{font-size:12px;line-height:16px;color:var(--tx3)}#topics .tt small{margin-left:8px}#topics .dif{color:var(--tx3)}
+#topics small{font-size:12px;line-height:16px;color:var(--tx3)}#topics .tt small{margin-left:8px}#topics .tt i{display:inline-block;min-width:44px;font:13px/20px var(--mono);color:var(--tx3)}#topics li:has(a:focus){background:var(--s2)}#topics .dif{color:var(--tx3)}
 .sk0{height:52px;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
 /* linking dialog */
 #ld{width:min(520px,calc(100vw - 32px));padding:24px}#ld h2{font-size:20px;line-height:28px;font-weight:600}
@@ -40,12 +45,13 @@
 </style></head><body class=shell>
 <script>Shell.init('sheet')</script>
 <main id=main>
- <div class=bar><h1>LeetCode sheet</h1></div><script>Pomo.place()</script>
+ <div class=bar><h1 id=h>LeetCode sheets</h1><span class=sp></span><a class="b g" id=bk href="sheet.html" hidden>All sheets</a></div><script>Pomo.place()</script>
  <div class=sh>
   <section class=panel id=act aria-label="Current practice" hidden><p>Practicing <b id=an></b><small id=ah></small></p><button class="b p s" id=am>Mark complete</button><a class="b s" id=ao target=_blank rel=noopener>Open on LeetCode</a><button class="b g s" id=ae>End session</button></section>
   <p id=said role=status></p>
-  <section class="panel ov" aria-label=Progress><div><p id=pt>Loading</p><span class=meter id=pm role=progressbar aria-label="Sheet completed" aria-valuemin=0 aria-valuemax=100 aria-valuenow=0><i style="width:0"></i></span></div><div class=lk id=lk></div></section>
-  <div class=flt role=search><input type=search id=q placeholder=Search aria-label="Search problems">
+  <section class="panel ov" aria-label=Progress><div><p id=pt>Loading</p><p class=muted id=ab></p><span class=meter id=pm role=progressbar aria-label="Sheet completed" aria-valuemin=0 aria-valuemax=100 aria-valuenow=0><i style="width:0"></i></span></div><div class=lk id=fo></div><div class=lk id=lk></div></section>
+  <div id=all></div>
+  <div class=flt role=search hidden><input type=search id=q placeholder="Title or number" aria-label="Search by title or number">
    <select id=fd aria-label=Difficulty><option value="">Any difficulty</option><option value=E>Easy</option><option value=M>Medium</option><option value=H>Hard</option></select>
    <select id=fs aria-label=Status><option value="">Any status</option><option value=todo>Todo</option><option value=done>Done</option></select></div>
   <div id=topics aria-busy=true><div class=sk0></div><div class=sk0></div><div class=sk0></div></div>
@@ -62,31 +68,48 @@ const DOT='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',TICK=DOT+'M8 12l3 3 5-6';
 const say=(m,bad)=>{$('#said').textContent=m;$('#said').className=bad?'err':''};
 let D=null;const LC=s=>`https://leetcode.com/problems/${encodeURIComponent(s)}/`;
 
-/* filters live in the address, closed topics in this browser */
-const U=new URLSearchParams(location.search);for(const k of['q','fd','fs'])$('#'+k).value=U.get(k)||'';
-const CK='rf_sheet:'+localStorage.getItem('rf_email');let shut=new Set();try{shut=new Set(JSON.parse(localStorage.getItem(CK)))}catch(_){}
-$('.flt').oninput=()=>{const u=new URLSearchParams();for(const k of['q','fd','fs'])if($('#'+k).value)u.set(k,$('#'+k).value);history.replaceState(null,'',u.size?'?'+u:location.pathname);list()};
+/* sheet.html lists the sheets, ?s=<id> opens one. Filters live in the address too, opened and closed groups in this browser */
+const U=new URLSearchParams(location.search),ID=U.get('s');for(const k of['q','fd','fs'])$('#'+k).value=U.get(k)||'';
+$('#bk').hidden=$('.flt').hidden=!ID;
+const CK='rf_groups:'+localStorage.getItem('rf_email');let OPEN={};try{OPEN=JSON.parse(localStorage.getItem(CK))||{}}catch(_){}
+$('.flt').oninput=()=>{const u=new URLSearchParams({s:ID});for(const k of['q','fd','fs'])if($('#'+k).value)u.set(k,$('#'+k).value);history.replaceState(null,'','?'+u);list()};
 $('#topics').onclick=e=>{
  const b=e.target.closest('[data-s]');if(b)return solve(e,b.dataset.s);
  if(e.target.closest('[data-again]'))return load();
- const d=e.target.closest('summary')?.parentNode;if(d&&!filtering()){d.open?shut.add(d.dataset.t):shut.delete(d.dataset.t);localStorage.setItem(CK,JSON.stringify([...shut]))}};
+ const d=e.target.closest('summary')?.parentNode;if(d&&!filtering()){OPEN[ID+'|'+d.dataset.t]=!d.open;localStorage.setItem(CK,JSON.stringify(OPEN))}};
 const filtering=()=>$('#q').value.trim()||$('#fd').value||$('#fs').value;
 
+/* every sheet, with how much of it is done */
+const KINDS=[['road','Roadmaps','Follow one from start to finish'],['topic','By topic','The most solved questions on each topic, easy to hard'],['number','By number','Every LeetCode question in order, 500 to a sheet']];
+function sheets(){const k=document.activeElement?.getAttribute('href');
+ $('#topics').innerHTML='';$('#all').innerHTML=KINDS.map(([kind,name,about])=>`<section aria-label="${name}"><h2>${name}</h2><p>${about}</p><ul>${D.sheets.filter(s=>s.kind==kind).map(s=>{const on=s.id==D.followed;
+  return `<li><a href="sheet.html?s=${s.id}"${on?' class=on':''}><span><b>${esc(s.name)}</b><em aria-label="${s.completed} of ${s.total} done">${s.completed}/${s.total}</em></span>${kind=='road'?`<small>${esc(s.about)}</small>`:''}${on?'<small class=fl>Following</small>':''}<span class=meter aria-hidden=true><i style="width:${s.completed/s.total*100}%"></i></span></a></li>`}).join('')}</ul></section>`).join('');
+ if(k)$(`#all a[href="${CSS.escape(k)}"]`)?.focus()}
 function list(){if(!D)return;
  const q=$('#q').value.trim().toLowerCase(),d=$('#fd').value,s=$('#fs').value,T=new Map();
- for(const p of D.questions)T.set(p.topic,[...(T.get(p.topic)||[]),p]);
+ for(const p of D.questions)T.has(p.group)?T.get(p.group).push(p):T.set(p.group,[p]);
+ const first=D.questions.find(p=>!p.done)?.group; // open until they choose otherwise
  const focus=document.activeElement?.dataset.s;
- $('#topics').innerHTML=[...T].map(([t,all])=>{const a=all.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!d||p.difficulty==d)&&(!s||(s=='done')==!!p.done)),n=all.filter(p=>p.done).length;
-  return a.length?`<details data-t="${esc(t)}"${filtering()||!shut.has(t)?' open':''}><summary>${ic('M9 6l6 6-6 6')}<h2>${esc(t)}</h2><em>${n}/${all.length}</em><span class=meter aria-hidden=true><i style="width:${n/all.length*100}%"></i></span></summary><ul>${a.map(p=>`<li>${ic(p.done?TICK:DOT,p.done?'on':'')}<span class=tt>${p.done?`<span title="Completed ${Shell.ago(p.done)}">${esc(p.title)}</span><small>Done</small>`:esc(p.title)}${p.premium?'<small>Premium</small>':''}</span><small class=hu>${p.hints?`${p.hints} hint${p.hints>1?'s':''} used`:''}</small><span class="dif ${p.difficulty}">${DN[p.difficulty]}</span><a class="b s" data-s="${esc(p.slug)}" href="${LC(p.slug)}" target=_blank rel=noopener aria-label="${p.done?'Solve again':'Solve'}: ${esc(p.title)}">${p.done?'Solve again':'Solve'}</a></li>`).join('')}</ul></details>`:''}).join('')||`<p class="panel muted">${D.questions.length?'No problems match these filters':'The sheet has no problems yet'}</p>`;
+ $('#topics').innerHTML=[...T].map(([t,all])=>{const a=all.filter(p=>(!q||p.title.toLowerCase().includes(q)||String(p.num)==q)&&(!d||p.difficulty==d)&&(!s||(s=='done')==!!p.done)),n=all.filter(p=>p.done).length;
+  return a.length?`<details data-t="${esc(t)}"${filtering()||(OPEN[ID+'|'+t]??t==first)?' open':''}><summary>${ic('M9 6l6 6-6 6')}<h2>${esc(t)}</h2><em>${n}/${all.length}</em><span class=meter aria-hidden=true><i style="width:${n/all.length*100}%"></i></span></summary><ul>${a.map(p=>`<li>${ic(p.done?TICK:DOT,p.done?'on':'')}<span class=tt><i>${p.num??''}</i>${p.done?`<span title="Completed ${Shell.ago(p.done)}">${esc(p.title)}</span><small>Done</small>`:esc(p.title)}${p.premium?'<small>Premium</small>':''}</span><small class=hu>${p.hints?`${p.hints} hint${p.hints>1?'s':''} used`:''}</small><span class="dif ${p.difficulty}">${DN[p.difficulty]}</span><a class="b s" data-s="${esc(p.slug)}" href="${LC(p.slug)}" target=_blank rel=noopener aria-label="${p.done?'Solve again':'Solve'}: ${esc(p.title)}">${p.done?'Solve again':'Solve'}</a></li>`).join('')}</ul></details>`:''}).join('')||`<p class="panel muted">${D.questions.length?'No problems match these filters':'This sheet has no problems yet'}</p>`;
  if(focus)$(`[data-s="${focus}"]`)?.focus()}
-function draw(){const of=D.questions.length,n=D.questions.filter(p=>p.done).length,pc=of?Math.round(n/of*100):0,a=D.account;
- $('#pt').textContent=`${n} of ${of} completed, ${pc}%`;$('#pm').setAttribute('aria-valuenow',pc);$('#pm i').style.width=pc+'%';
- $('#lk').innerHTML=a?.verified?`<span>Linked as ${esc(a.username)}</span><button class="b g s d" id=ul>Unlink</button>`:`<span class=muted>Progress counts once LeetCode confirms it</span><button class="b p s" id=li>${a?'Finish linking':'Link LeetCode'}</button>`;
+function draw(){const s=ID?{...D.sheet,completed:D.questions.filter(p=>p.done).length,total:D.questions.length}:D.sheets.find(s=>s.id==D.followed),pc=s?.total?Math.floor(s.completed/s.total*100):0,a=D.account;
+ $('#pt').textContent=s?`${ID?'':s.name+': '}${s.completed} of ${s.total} completed, ${pc}%`:'You are not following a sheet yet';$('#ab').textContent=ID?s.about:s?'':'Open one below and follow it. Home then shows its next problem';
+ $('#pm').hidden=!s;$('#pm').setAttribute('aria-valuenow',pc);$('#pm i').style.width=pc+'%';
+ const on=ID&&D.followed==ID;$('#fo').innerHTML=ID?`<button class="b s${on||D.active?'':' p'}" id=fb>${on?'Stop following':'Follow this sheet'}</button>`:s?`<a class="b p s" href="sheet.html?s=${s.id}">Continue</a>`:'';
+ if(ID)$('#fb').onclick=async()=>{$('#fb').disabled=true;try{D.followed=(await Shell.api('PUT','sheet',{id:on?null:ID})).followed;say(on?'You no longer follow this sheet. What you completed is kept':'Following. Home shows its next problem')}catch(x){if(x.status==401)return out();say(x.message,1)}draw();$('#fb').focus()};
+ $('#lk').innerHTML=a?.verified?`<span>Linked as ${esc(a.username)}</span><button class="b g s d" id=ul>Unlink</button>`:`<span class=muted>Progress counts once LeetCode confirms it</span><button class="b s" id=li>${a?'Finish linking':'Link LeetCode'}</button>`;
  if($('#li'))$('#li').onclick=()=>link();
  if($('#ul'))$('#ul').onclick=async e=>{const b=e.target;if(!b.classList.contains('cf')){b.classList.add('cf');b.textContent='Unlink?';return}
   try{await Shell.api('DELETE','leetcode');D.account=null;draw();say('Unlinked. What you completed is kept')}catch(x){say(x.message,1)}};
- list()}
-async function load(){try{D=await Shell.api('GET','sheet')}catch(e){if(e.status==401)return out();if(!D){$('#pt').textContent='Not loaded';$('#topics').innerHTML=`<div class=panel><p class=err>Could not load the sheet: ${esc(e.message)}</p><p style="margin-top:12px"><button class=b data-again>Try again</button></p></div>`}return}
+ if(!ID)return sheets();
+ $('#h').textContent=D.sheet.name;document.title=D.sheet.name+' – ResumeForge';list()}
+/* links from Home end in #<problem> or #<group>: open that group and go there. Once, on arrival */
+function arrive(){let t='';try{t=decodeURIComponent(location.hash.slice(1))}catch(_){}
+ const p=D.questions?.find(p=>p.slug==t||p.group==t);if(!p)return;
+ OPEN[ID+'|'+p.group]=true;list();const d=$(`[data-t="${CSS.escape(p.group)}"]`);if(!d)return; // not there when a filter hides it
+ const e=p.slug==t?$(`[data-s="${t}"]`):d.querySelector('summary');if(!e)return;e.focus({focusVisible:true,preventScroll:true});(p.slug==t?e:d).scrollIntoView({block:p.slug==t?'center':'start'})}
+async function load(){try{D=await Shell.api('GET',ID?'sheet/'+encodeURIComponent(ID):'sheet')}catch(e){if(e.status==401)return out();if(!D){$('#pt').textContent='Not loaded';$('#topics').innerHTML=`<div class=panel><p class=err>Could not load the ${ID?'sheet':'sheets'}: ${esc(e.message)}</p><p style="margin-top:12px"><button class=b data-again>Try again</button></p></div>`}return}
  finally{$('#topics').removeAttribute('aria-busy')}
  act();draw()}
 
@@ -102,7 +125,7 @@ $('#am').onclick=async()=>{const b=$('#am'),s=D.active;b.disabled=true;b.textCon
  b.disabled=false;b.textContent='Mark complete'};
 $('#ae').onclick=async()=>{try{await Shell.api('DELETE','practice/'+D.active.id);D.active=null;act();say('Session ended')}catch(e){say(e.message,1)}};
 // the extension completed a problem (extension/site.js), or the user is back from LeetCode
-addEventListener('message',async e=>{if(e.source!=window||e.data?.rf!='done')return;await load();const p=D?.questions.find(p=>p.slug==e.data.slug);if(p?.done)say(p.title+' verified')});
+addEventListener('message',async e=>{if(e.source!=window||e.data?.rf!='done')return;await load();const p=D?.questions?.find(p=>p.slug==e.data.slug);if(p?.done)say(p.title+' verified')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 
 /* linking: username, then a code in the LeetCode profile. slug: the problem to start once it is done */
@@ -126,5 +149,5 @@ function step(){clearInterval(tick);const a=D.account,err=m=>$('#le').textConten
   $('#ln').onclick=e=>run(e.target,()=>ask(a.username));
   $('#lv').onclick=e=>run(e.target,async()=>{D.account=await Shell.api('POST','leetcode/verify');draw();step()})}
  const x=$('#lb [data-x]');if(x)x.onclick=()=>$('#ld').close()}
-load();
+load().then(()=>D&&arrive());
 </script></body></html>

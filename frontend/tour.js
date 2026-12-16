@@ -15,14 +15,13 @@ const Tour = (() => {
 
   const SCENES = {
     solve: {
-      len: 10500, art: WIN('Practise here, or on LeetCode') + '<path class="hr" d="M320 48V244M20 244H620"/>' +
-        T(40, 76, 'In the app: Two Sum', 'h') + G('a', T(40, 104, 'seen = {}', 'c')) + G('b', T(40, 126, 'for i, n in enumerate(nums):', 'c')) + G('c', T(56, 148, 'if target - n in seen:', 'c')) + G('d', T(72, 170, 'return [seen[target-n], i]', 'c')) +
-        B(40, 200, 70, 'Hint') + B(120, 200, 80, 'Submit', 'pri') + G('acc', TICK(216, 214), T(234, 219, 'Accepted', 'm1 ac')) +
-        T(340, 76, 'On LeetCode: Coin Change', 'h') + R(340, 90, 260, 138, 'pan', 12) + G('hint', T(356, 118, 'What is the fewest coins for', 'm1'), T(356, 138, 'each smaller amount first?', 'm1')) + G('ask', B(356, 184, 228, 'Help with AI', 'pri')) + G('ok', R(350, 100, 240, 118, 'panf', 0), TICK(358, 154), T(378, 158, 'Accepted, and marked done', 'm1 ac')) +
-        T(40, 276, 'Your progress', 'h') + G('n0', T(600, 276, '46 of 94 solved', 'm1 end')) + G('n1', T(600, 276, '47 of 94 solved', 'm1 end')) + G('n2', T(600, 276, '48 of 94 solved', 'm1 end ac')) + BAR('bar', 40, 288, 560) + G('streak', TICK(42, 317), T(60, 321, '5-day streak', 'm1 ac')),
-      mouse: [[0, 250, 300], [2700, 160, 214, 1], [4700, 470, 198, 1], [10500, 500, 320]],
-      go: [['a', 'in', 400], ['b', 'in', 800], ['c', 'in', 1200], ['d', 'in', 1600], ['acc', 'in', 3000], ['n0', 'out', 3200], ['n1', 'in', 3300], ['hint', 'in', 5100], ['ask', 'out', 7300], ['ok', 'in', 7400], ['n1', 'out', 7800], ['n2', 'in', 7900], ['bar', 'grow', 7900, [.49, .51]], ['streak', 'in', 8600]],
-      say: [[0, 'Solve in the app, with tests on the page'], [4000, 'Or on LeetCode, with hints from your own code'], [7200, 'Both count towards your progress and streak']]
+      len: 10500, art: WIN('Follow a sheet, solve on LeetCode') + '<path class="hr" d="M320 48V244M20 244H620"/>' +
+        T(40, 76, 'Blind 75', 'h') + ['House Robber', 'Coin Change', 'Word Break', 'Jump Game'].map((n, i) => O(48, 103 + i * 36) + T(66, 108 + i * 36, n, 'm1') + B(236, 89 + i * 36, 68, 'Solve')).join('') + DONE('r0', 48, 103) + DONE('r1', 48, 139) +
+        G('lc', T(340, 76, 'On LeetCode: Coin Change', 'h'), R(340, 90, 260, 138, 'pan', 12), G('hint', T(356, 118, 'What is the fewest coins for', 'm1'), T(356, 138, 'each smaller amount first?', 'm1')), G('ask', B(356, 184, 228, 'Help with AI', 'pri')), G('ok', R(350, 100, 240, 118, 'panf', 0), TICK(358, 154), T(378, 158, 'Accepted, and marked done', 'm1 ac'))) +
+        T(40, 276, 'Your progress', 'h') + G('n1', T(600, 276, '46 of 75 solved', 'm1 end')) + G('n2', T(600, 276, '47 of 75 solved', 'm1 end ac')) + BAR('bar', 40, 288, 560) + G('streak', TICK(42, 317), T(60, 321, '5-day streak', 'm1 ac')),
+      mouse: [[0, 250, 300], [2000, 270, 140, 1], [4700, 470, 198, 1], [10500, 500, 320]],
+      go: [['r0', 'pop', 600], ['lc', 'in', 2400], ['hint', 'in', 5100], ['ask', 'out', 7000], ['ok', 'in', 7100], ['r1', 'pop', 7500], ['n1', 'out', 7600], ['n2', 'in', 7700], ['bar', 'grow', 7700, [.61, .63]], ['streak', 'in', 8600]],
+      say: [[0, 'Pick a sheet and follow it'], [2200, 'Solve on LeetCode, with hints from your own code'], [7000, 'It is marked done for you, and your streak grows']]
     },
     plan: {
       len: 10500, art: WIN('Plan, focus and friends') + '<path class="hr" d="M330 48V344"/>' + T(40, 76, 'CAT 2027', 'h') + ['Mon', 'Tue'].map((d, i) => R(40 + i * 138, 90, 130, 168, 'q') + T(54 + i * 138, 113, d, 'h')).join('') +
@@ -46,7 +45,7 @@ const Tour = (() => {
     },
     ai: {
       len: 11500, art: G('g', WIN('aistudio.google.com'), T(40, 82, 'API keys', 'h'), B(480, 64, 120, 'Create API key', 'pri'), G('key', R(40, 110, 560, 56, 'q'), T(58, 144, 'AIza••••••••••••••••', 'c'), B(520, 124, 64, 'Copy'))) +
-        G('rf', WIN('ResumeForge: AI settings'), T(160, 86, 'Your Gemini API key', 'm1'), R(160, 98, 320, 34, 'q'), G('paste', T(174, 120, '••••••••••••••••••••', 'c')), G('works', T(160, 158, 'Key works', 'm1 ac')), ...['DSA and LeetCode hints', 'Resume fixes and job match', 'CAT resources and quiz'].map((n, i) => T(190, 196 + i * 28, n, 'm1') + G('f' + i, TICK(162, 192 + i * 28))), B(400, 286, 80, 'Save', 'pri')),
+        G('rf', WIN('ResumeForge: AI settings'), T(160, 86, 'Your Gemini API key', 'm1'), R(160, 98, 320, 34, 'q'), G('paste', T(174, 120, '••••••••••••••••••••', 'c')), G('works', T(160, 158, 'Key works', 'm1 ac')), ...['LeetCode hints', 'Resume fixes and job match', 'CAT resources and quiz'].map((n, i) => T(190, 196 + i * 28, n, 'm1') + G('f' + i, TICK(162, 192 + i * 28))), B(400, 286, 80, 'Save', 'pri')),
       mouse: [[0, 320, 330], [1300, 540, 78, 1], [3200, 552, 138, 1], [5400, 320, 115, 1], [8600, 440, 300, 1], [11500, 470, 325]],
       go: [['key', 'in', 1700], ['g', 'out', 4000], ['rf', 'in', 4200], ['paste', 'in', 5800], ['works', 'in', 6800], ['f0', 'pop', 9100], ['f1', 'pop', 9400], ['f2', 'pop', 9700]],
       say: [[0, 'Create a key in Google AI Studio'], [2900, 'Copy it'], [4100, 'Paste it under AI settings'], [8300, 'Save. Every AI feature is now on']]

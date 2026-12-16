@@ -147,11 +147,11 @@ const Pomo = (() => {
     } catch (_) { }
   }
 
-  /* put the header timer where this view has room: beside the page title, in the editor's toolbar on a DSA problem, in the top bar on phones.
+  /* put the header timer where this view has room: beside the page title, in the top bar on phones.
      Pages call it right after their header, before the first paint, so the flight has somewhere to land */
   const narrow = typeof matchMedia != 'undefined' && matchMedia('(max-width:899px)');
   function place() {
-    document.querySelector(narrow.matches ? '.wm' : document.querySelector('#ide:not([hidden])') ? '#fz' : '.bar h1').after(el);
+    document.querySelector(narrow.matches ? '.wm' : '.bar h1').after(el);
     tick();
   }
   /* header: false on the timer page, which shows the timer itself */

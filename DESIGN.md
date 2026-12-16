@@ -1,10 +1,10 @@
 # Design
 
-A personal study desk for interview prep and the resume it feeds. One person uses it for hours at a time, mostly at night. The interface should be the quietest thing on screen; problems, notes, code and resume text are what you look at.
+A personal study desk for interview prep and the resume it feeds. One person uses it for hours at a time, mostly at night. The interface should be the quietest thing on screen; problems and resume text are what you look at.
 
 ## Direction
 
-- **Product**: track and solve ~95 core DSA problems, keep notes, and turn the progress into resume lines.
+- **Product**: follow a sheet of LeetCode problems, track what is solved, and turn the progress into resume lines.
 - **Character**: steady, legible, a little warm.
 - **World**: a desk lamp over a squared notebook. Warm paper, graphite, one green pencil for ticks.
 - **Moment**: the tally strip (below). The only place the accent appears in quantity.
@@ -18,7 +18,7 @@ The first pass was too quiet; the app should feel like doing reps. Changes on to
 - **Buttons:** 36px tall, 8px radius, filled `--s2` by default, solid accent for the one primary action, a 0.97 press scale. Keys show as keycaps inside the button.
 - **Difficulty dots** (`.dif E|M|H`): `--easy` / `--med` / `--hard` (dark `#7CC4A4` / `#E2B866` / `#E08A7C`, light `#3E8A6E` / `#B5832A` / `#C0533D`). Dots and bar fills only, never body text.
 - **Meters** (`.meter`): 6px bars with rounded ends on `--s3`; ticks in the tally strip are 3px wide and 16/28/40px tall for 1/2/3+ solved.
-- **Home** leads with a Today panel: the next problem as a big title with Start (N), Back to (C) and Revise (R) buttons, next to the three figures.
+- **Home** leads with a Today panel: the next problem as a big title with Start (N) and Open sheet (C) buttons, next to the three figures.
 
 ## Anti-slop rules
 
@@ -29,7 +29,7 @@ These never ship. Checked again at the end with unslop.
 - No emoji anywhere in the UI. Icons are one line set (the existing inline SVGs), 16px, stroke 1.5, text color
 - No rows of identical stat cards. The current 5-card `.stats` grid is replaced by the tally strip and one sentence
 - No hero sections. The login page loses its marketing split ("A clean, one-page resume that...") and is just a form
-- No greetings or filler ("Welcome back", "Track the core interview problems..."). Titles name the place: `Home`, `DSA`, `Resume`
+- No greetings or filler ("Welcome back", "Track the core interview problems..."). Titles name the place: `Home`, `LeetCode sheets`, `Resume`
 - No exclamation marks, no trailing periods on labels or buttons, no hype words
 - No Inter. No uppercase tracked labels (the resume document's own section headings are exempt; that is ATS convention, not UI)
 - No toasts. Saves and results show as quiet inline status text where the action happened
@@ -116,65 +116,37 @@ Strict 4px grid, from this scale only: `4 8 12 16 24 32 48 64`.
 
 ## The tally strip (signature)
 
-A single row of thin ticks at the top of the Problems view, one per day for the last 26 weeks (182 ticks). Each tick is a 2px-wide, 4px-gap vertical line on a hairline baseline:
+A single row of thin ticks on Home, one per day for the last 26 weeks (182 ticks). Each tick is a 2px-wide, 4px-gap vertical line on a hairline baseline:
 
 - 0 solved: a 2px dot on the baseline in `--line`
 - 1, 2, 3+ solved: a 8 / 16 / 24px tall line in `--ac`
 - Today is the rightmost tick; on narrow screens the oldest days are clipped on the left
 
-To the right, one sentence in `--tx2`, no cards: `12-day streak, 47 of 95 solved, 6 to revise`. Hovering a tick shows its date and count in that same sentence slot (no tooltip). Below it, solved-by-topic as a plain two-column list: topic name and a mono `7/9`, with a 2px `--ac` bar under the name filled to the ratio.
+To the right, one sentence in `--tx2`, no cards: `48 solved on 31 days`. Hovering a tick shows its date and count in that same sentence slot (no tooltip).
 
 It reads like pencil tallies in a margin: dense, quiet, and only colored where work happened.
 
 ## Layout
 
-Seven pages in the sidebar: Home, DSA, LeetCode sheet, CAT 2027, Pomodoro, Friends, Resume, with the Setup guide among the tools below them: four numbered tabs, the demo with a few words beside it (above them on phones), and Back and Next at the bottom. It always fits the window: the demo takes the height that is left, and only the words may scroll on very small phones. Friends has one small card per friend with two meters on one scale, yours in `--ac` over theirs in `--tx2`, which opens a 640px dialog with a pair of 12px meters per kind of work and both lists; the cards sit beside the add form, requests and a list of what was done today. The LeetCode sheet is one collapsible panel per topic, rows on hairlines, its solved tick read-only. The extension's panel on LeetCode is a 320px dark card, bottom right: title, one status line, the newest hint, then the two actions. Pomodoro is a sheet of rounded squares beside a large mono clock: one square a minute (every 2 or 3 minutes above 30 and 60, so never more than 30), filled from the bottom as it passes, `--ac` for focus and amber `--med` for breaks. Under its buttons, on a hairline, is the lobby: its code, the names of who is there, and the invite button. On other pages an active timer sits in the page bar beside the title, with the same squares in a row (hidden below 1280px). The DSA editor toolbar and the top bar on phones show only the clock and its button. CAT 2027 colours events by section (dot plus a 16% tint): QA blue `#7DB3D8` / light `#2F78A8`, RC `--med`, VA rose `#D99BB5` / light `#A8507A`, DILR `--easy`, Full test `--hard`, General `--tx3`. Its top panel has four figures (days to CAT, days active, streak, done) over an activity map: one square a day for the whole plan, `--ac` at 40/70/100% for 1/2/3+ done, rest days outlined, the exam in `--hard`. A day's learning score is a mono figure with a meter on the day view and `n/100` in a grid cell. AI resources and the quiz share one 820px dialog: rows on hairlines, the clock in mono in its header (`--bad` in the last minute), right and wrong options outlined in `--ac` and `--bad` and named in words. Home opens with the tally strip (same code as DSA, from shell.js), then two columns: quick access (C continue, N next unsolved, R revise, E last resume, plus New) above recently solved; progress by difficulty above the three weakest topics (each opens DSA filtered to that topic). Lists and thin bars, no cards. The DSA page holds the revise queue above the practice list; there is no separate Revise view.
-
-```
-Desktop (≥ 900px)                         Mobile (< 900px)
-┌────────┬───────────────────────────┐    ┌──────────────────────┐
-│ Prep   │ Problems                  │    │ ≡  Problems     ⌘K   │
-│        │ ||. |  ||| .|  12-day ... │    ├──────────────────────┤
-│Home    │ [search] [topic] [diff]   │    │ ||.|  ||| .|         │
-│DSA    6│ ───────────────────────── │    │ 12-day streak, ...   │
-│Resume  │ ✓ Two Sum       Easy  Arr │    │ [search]             │
-│        │ ○ 3Sum          Med   Two │    │ ✓ Two Sum      Easy  │
-│ ⌘K     │ ...                       │    │ ...                  │
-│ ◐ theme│                           │    └──────────────────────┘
-└────────┴───────────────────────────┘
-
-Problem view                              Problem view, focus mode (F)
-┌────────┬──────────┬────────────────┐    ┌───────────┬──────────────────┐
-│sidebar │statement │ editor         │    │ statement │ editor           │
-│        │──────────│                │    │───────────│                  │
-│        │ notes    │────────────────│    │ notes     │──────────────────│
-│        │          │ results        │    │           │ results          │
-└────────┴──────────┴────────────────┘    └───────────┴──────────────────┘
-```
+Six pages in the sidebar: Home, LeetCode sheets, CAT 2027, Pomodoro, Friends, Resume, with the Setup guide among the tools below them: four numbered tabs, the demo with a few words beside it (above them on phones), and Back and Next at the bottom. It always fits the window: the demo takes the height that is left, and only the words may scroll on very small phones. Friends has one small card per friend with two meters on one scale, yours in `--ac` over theirs in `--tx2`, which opens a 640px dialog with a pair of 12px meters per kind of work and both lists; the cards sit beside the add form, requests and a list of what was done today. LeetCode sheets is a grid of small link cards under three headings (roadmaps, by topic, by number), each with its count and a meter, the followed one outlined in `--ac` and named Following. A sheet is one collapsible panel per group, the first unfinished one open, rows on hairlines with the LeetCode number in mono, the solved tick read-only. The extension's panel on LeetCode is a 320px dark card, bottom right: title, one status line, the newest hint, then the two actions. Pomodoro is a sheet of rounded squares beside a large mono clock: one square a minute (every 2 or 3 minutes above 30 and 60, so never more than 30), filled from the bottom as it passes, `--ac` for focus and amber `--med` for breaks. Under its buttons, on a hairline, is the lobby: its code, the names of who is there, and the invite button. On other pages an active timer sits in the page bar beside the title, with the same squares in a row (hidden below 1280px). The top bar on phones shows only the clock and its button. CAT 2027 colours events by section (dot plus a 16% tint): QA blue `#7DB3D8` / light `#2F78A8`, RC `--med`, VA rose `#D99BB5` / light `#A8507A`, DILR `--easy`, Full test `--hard`, General `--tx3`. Its top panel has four figures (days to CAT, days active, streak, done) over an activity map: one square a day for the whole plan, `--ac` at 40/70/100% for 1/2/3+ done, rest days outlined, the exam in `--hard`. A day's learning score is a mono figure with a meter on the day view and `n/100` in a grid cell. AI resources and the quiz share one 820px dialog: rows on hairlines, the clock in mono in its header (`--bad` in the last minute), right and wrong options outlined in `--ac` and `--bad` and named in words. Home has the Today panel beside the three figures, the tally strip, then progress in the followed sheet by difficulty, its three least complete groups (each opens the sheet there), recently solved and resumes.
 
 - Sidebar 232px, `--s1`, 1px right border. Nav rows 36px, 2px apart, icon + label, count right-aligned in `--tx3` mono
-- Content left-aligned, max 1200px for lists. The problem view uses the full width
-- Focus mode removes the sidebar and the problem header; only statement, notes and editor remain. `Esc` or `F` restores
+- Content left-aligned, max 1200px for lists.
 - Resume: editor left (420px), live A4 preview right on `--s2`, page itself pure white in both themes (it is paper)
-- Below 900px: sidebar becomes a top bar with a menu button; problem view stacks statement, editor, results; resume preview moves below the editor behind a toggle
+- Below 900px: sidebar becomes a top bar with a menu button; resume preview moves below the editor behind a toggle
 
 ## Keyboard
 
 | Key | Action |
 | --- | --- |
-| `Ctrl/⌘ K` | command palette (go to problem, page, action) |
-| `J` / `K` | next / previous problem (list and problem view) |
-| `S` | mark solved / unsolved |
-| `R` | add to / remove from revise queue (a flag separate from solved, so a solved problem can still be queued) |
-| `F` | focus mode |
-| `/` | focus search |
-| `Ctrl/⌘ Enter` | run tests; `Ctrl/⌘ Shift Enter` submit |
+| `Ctrl/⌘ K` | command palette (go to page, sheet, action) |
+| `N` / `C` / `E` | on Home: start the next problem, open the followed sheet, open the last resume |
 | `Ctrl/⌘ S` | save resume |
 
-Single-letter shortcuts are off while typing in an input or the editor. Keycaps render as 12px mono, 4px radius, 1px `--line`, `--s2` fill.
+Single-letter shortcuts are off while typing in an input. Keycaps render as 12px mono, 4px radius, 1px `--line`, `--s2` fill.
 
 ## Copy
 
-- Titles name the place. Buttons say what happens: `Run`, `Submit`, `Mark solved`, `Revise later`, `Export PDF`, `Insert DSA stats`
-- Status is inline and past tense: `Saved`, `3 of 5 passed`, `Exported`
-- Empty states give the next action: `Nothing to revise. Press R on a problem to queue it`
+- Titles name the place. Buttons say what happens: `Solve`, `Mark complete`, `Follow this sheet`, `Export PDF`, `Insert LeetCode stats`
+- Status is inline and past tense: `Saved`, `Exported`
+- Empty states give the next action: `Follow a sheet to see your progress in it`

@@ -1,8 +1,8 @@
 /* Shared app shell: sidebar, theme toggle, Ctrl/Cmd+K command palette.
-   Usage: Shell.init('home'|'dsa'|'sheet'|'cat'|'pomo'|'friends'|'resume'|'welcome', () => [{label, hint, run}]) after <body class=shell> starts. */
+   Usage: Shell.init('home'|'sheet'|'cat'|'pomo'|'friends'|'resume'|'welcome', () => [{label, hint, run}]) after <body class=shell> starts. */
 const Shell = (() => {
   const I = {
-    home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', cal: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', mark: 'M6 4h12v16l-6-4-6 4z', sheet: 'M11 7h9M11 17h9M4 7l1.5 1.5L8 5.5M4 17l1.5 1.5L8 15.5', file: 'M14 3H6v18h12V7zM14 3v4h4',
+    home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', cal: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', sheet: 'M11 7h9M11 17h9M4 7l1.5 1.5L8 5.5M4 17l1.5 1.5L8 15.5', file: 'M14 3H6v18h12V7zM14 3v4h4',
     find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
     people: 'M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 6M18 14.8c2 .8 3 2.6 3 5.2',
     play: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l5.5-3.5z', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', key: 'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3', menu: 'M4 7h16M4 12h16M4 17h16'
@@ -21,11 +21,11 @@ const Shell = (() => {
 
   function init(page, cmds) {
     if (cmds) extra = cmds;
-    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'dsa' ? '<span class=n id=revn title="To revise"></span>' : k == 'friends' ? '<span class=n id=frn title="Requests and lobby invites"></span>' : ''}</a>`;
+    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'friends' ? '<span class=n id=frn title="Requests and lobby invites"></span>' : ''}</a>`;
     document.body.insertAdjacentHTML('afterbegin', `<nav id=side aria-label=Main>
       <a class=wm href="./">ResumeForge</a>
       <button class="b g i" id=mnu aria-label=Menu aria-expanded=false>${ic('menu')}</button>
-      ${nav('./', 'home', 'home', 'Home')}${nav('dsa.html', 'dsa', 'list', 'DSA')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheet')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('pomodoro.html', 'pomo', 'clock', 'Pomodoro')}${nav('friends.html', 'friends', 'people', 'Friends')}${nav('resume.html', 'resume', 'file', 'Resume')}
+      ${nav('./', 'home', 'home', 'Home')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('pomodoro.html', 'pomo', 'clock', 'Pomodoro')}${nav('friends.html', 'friends', 'people', 'Friends')}${nav('resume.html', 'resume', 'file', 'Resume')}
       <span class=side-sp></span>
       <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
       ${nav('welcome.html', 'welcome', 'play', 'Setup guide')}
@@ -33,7 +33,7 @@ const Shell = (() => {
       <button class=nv id=theme>${ic('moon')}Theme</button>
       <button class=nv id=lo>${ic('out')}Log out</button>
       <div class=side-who id=who></div></nav>
-      <dialog id=pal aria-label="Command palette"><input id=palq placeholder="Go to a problem or run a command" aria-label=Command autocomplete=off spellcheck=false><ul id=pall role=listbox></ul></dialog>`);
+      <dialog id=pal aria-label="Command palette"><input id=palq placeholder="Go to a page or sheet, or run a command" aria-label=Command autocomplete=off spellcheck=false><ul id=pall role=listbox></ul></dialog>`);
     document.getElementById('who').textContent = localStorage.getItem('rf_email') || '';
     document.getElementById('theme').onclick = theme;
     document.getElementById('aib').onclick = () => aiSettings();
@@ -66,16 +66,14 @@ const Shell = (() => {
   const done = (method, body) => { if (localStorage.getItem('rf_token')) api(method, 'activity', body).catch(() => { }) };
 
   /* palette */
-  let items = [], sel = 0;
+  let items = [], sel = 0, loaded = null; // the sheets, fetched when the palette first opens
   function all() {
     const go = h => () => { location.href = h };
     const base = [
-      { label: 'Home', hint: 'Page', run: go('./') }, { label: 'DSA', hint: 'Page', run: go('dsa.html') }, { label: 'LeetCode sheet', hint: 'Page', run: go('sheet.html') },
+      { label: 'Home', hint: 'Page', run: go('./') }, { label: 'LeetCode sheets', hint: 'Page', run: go('sheet.html') },
       { label: 'CAT 2027', hint: 'Page', run: go('cat.html') }, { label: 'Pomodoro', hint: 'Page', run: go('pomodoro.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Setup guide', hint: 'Page', run: go('welcome.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
-    const list = typeof SHEET != 'undefined' && SHEET.length ? SHEET : loaded || [];
-    const probs = list.map(p => ({ label: p.t, hint: p.topic, run: go('dsa.html#/p/' + p.slug) }));
-    return [...extra(), ...base, ...probs];
+    return [...extra(), ...base, ...(loaded || []).map(s => ({ label: s.name, hint: s.kind == 'number' ? 'LeetCode numbers' : 'Sheet', run: go('sheet.html?s=' + s.id) }))];
   }
   function draw() {
     const q = document.getElementById('palq').value.trim().toLowerCase();
@@ -88,7 +86,7 @@ const Shell = (() => {
     const d = document.getElementById('pal'), q = document.getElementById('palq');
     if (d.open) return d.close();
     q.value = ''; sel = 0; draw(); d.showModal(); q.focus();
-    if (!loaded && typeof SHEET == 'undefined') problems().then(draw, () => { });
+    if (!loaded && localStorage.getItem('rf_token')) api('GET', 'sheet').then(d => { loaded = d.sheets; draw() }, () => { });
   }
   function pick(i) { const x = items[i]; if (!x) return; document.getElementById('pal').close(); x.run() }
   document.addEventListener('input', e => { if (e.target.id == 'palq') { sel = 0; draw() } });
@@ -101,42 +99,19 @@ const Shell = (() => {
   }, true);
 
   /* true while the user is typing somewhere, so single-letter shortcuts stay off */
-  const typing = e => !!e.target.closest?.('input,textarea,select,[contenteditable],.monaco-editor') || e.ctrlKey || e.metaKey || e.altKey;
+  const typing = e => !!e.target.closest?.('input,textarea,select,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey;
 
-  /* DSA progress, shared by the problems page and the resume's "Insert DSA stats" */
-  async function dsa(token) {
-    const r = await fetch((window.API_URL || '') + '/api/dsa', { headers: { Authorization: 'Bearer ' + token } });
-    if (!r.ok) throw Object.assign(new Error('Could not load progress'), { status: r.status });
-    const P = {};
-    for (const row of await r.json()) {
-      try {
-        const p = JSON.parse(row.json);
-        // older saves had a single "revisit" status; it is now a separate flag
-        if (p.status == 'revisit') { p.rev = true; p.status = p.solvedAt ? 'solved' : 'todo' }
-        P[row.slug] = p;
-      } catch (_) { }
-    }
-    return P;
-  }
-  /* the question list (public, no login), for pages that do not load it themselves */
-  let loaded = null;
-  async function problems() {
-    if (loaded) return loaded;
-    const r = await fetch((window.API_URL || '') + '/api/problems');
-    if (!r.ok) throw new Error('Could not load the problems');
-    return loaded = (await r.json()).map(q => ({ slug: q.slug, t: q.title, d: q.difficulty, topic: q.topic }));
-  }
-  /* one resume line from DSA progress (P: progress by slug, Q: problem list); '' when nothing is solved */
-  function dsaLine(P, Q) {
-    const done = Q.filter(p => P[p.slug]?.status == 'solved'); if (!done.length) return '';
-    const by = d => done.filter(p => p.d == d).length, tc = {}; done.forEach(p => tc[p.topic] = (tc[p.topic] || 0) + 1);
+  /* one resume line from what GET /api/solved returns; '' when nothing is solved */
+  function solvedLine(done) {
+    if (!done.length) return '';
+    const by = d => done.filter(p => p.difficulty == d).length, tc = {}; done.forEach(p => tc[p.topic] = (tc[p.topic] || 0) + 1);
     const tops = Object.entries(tc).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     const mix = [['E', 'easy'], ['M', 'medium'], ['H', 'hard']].filter(([d]) => by(d)).map(([d, n]) => by(d) + ' ' + n).join(', ');
-    return `Solved ${done.length} core data structures and algorithms problems (${mix}) across ${tops.length} topic${tops.length > 1 ? 's' : ''}, including ${tops.slice(0, 2).join(' and ')}`;
+    return `Solved ${done.length} data structures and algorithms problem${done.length > 1 ? 's' : ''} on LeetCode (${mix}) across ${tops.length} topic${tops.length > 1 ? 's' : ''}, including ${tops.slice(0, 2).join(' and ')}`;
   }
   const ago = t => { const s = (Date.now() - t) / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); for (const [u, n] of [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return f.format(-Math.floor(s / n), u); return 'just now' };
   /* AI settings: one Gemini key and a model per feature, saved per account in this browser. Pages read Shell.ai() and listen for 'aichange' */
-  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'DSA hints', 'The Hint button on a problem, and Help with AI in the LeetCode extension'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['quiz', 'CAT quiz', 'Writing the AI quiz for a CAT task']];
+  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'LeetCode hints', 'Help with AI in the LeetCode extension'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['quiz', 'CAT quiz', 'Writing the AI quiz for a CAT task']];
   // picked when the key has it, and assumed for keys saved before the feature existed
   const PREFER = { hint: 'gemini-2.5-flash', res: 'gemini-3.5-flash-lite', quiz: 'gemini-4-hydrogen' };
   const aiStore = () => 'rf_ai_' + localStorage.getItem('rf_email');
@@ -201,7 +176,7 @@ const Shell = (() => {
   }
   /* tally strip (the signature): one tick per day for 26 weeks, today on the right; 1/2/3+ solved = 16/28/40px. Hovering a tick puts its date in the summary slot */
   const dkey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() };
-  const days = P => { const m = {}; for (const p of Object.values(P)) if (p.status == 'solved' && p.solvedAt) { const k = dkey(p.solvedAt); m[k] = (m[k] || 0) + 1 } return m };
+  const days = done => { const m = {}; for (const p of done) { const k = dkey(p.at); m[k] = (m[k] || 0) + 1 } return m };
   const streak = m => { let n = 0; const d = new Date(); if (!m[dkey(d)]) d.setDate(d.getDate() - 1); while (m[dkey(d)]) { n++; d.setDate(d.getDate() - 1) } return n };
   function tally(ticks, sum, m, summary) {
     const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }), d = new Date(); let h = ''; d.setDate(d.getDate() - 181);
@@ -210,7 +185,6 @@ const Shell = (() => {
     ticks.onmouseover = e => { if (e.target.dataset.t) sum.textContent = e.target.dataset.t };
     ticks.onmouseleave = () => sum.textContent = summary;
   }
-  const count = n => { const e = document.getElementById('revn'); if (e) e.textContent = n || '' };
 
-  return { init, api, friends, done, typing, dsa, problems, dsaLine, ago, days, streak, tally, count, mod, theme, ai, aiSettings };
+  return { init, api, friends, done, typing, solvedLine, ago, days, streak, tally, mod, theme, ai, aiSettings };
 })();

@@ -210,7 +210,7 @@ function form(){let h=`<div class=tabs role=tablist>${[['c','Content'],['d','Des
   h+=`<h3 class=gh>Sections</h3><p class=hint>Empty sections are left off the resume. Click any part of the preview to jump to it here.</p>`;
   R.order.forEach((k,si)=>{const F=FLD[k],n=R.secs[k].length;
    h+=`<details class=sec data-k=${k}${open.has(k)?' open':''}><summary>${ic('chev')}<span style="flex:1">${SEC[k]}</span>${n?`<span class=cnt>${n}</span>`:''}${ib('su','up','Move section up',`data-k=${k}`,!si)}${ib('sd','down','Move section down',`data-k=${k}`,si==R.order.length-1)}</summary><div class=in>`;
-   if(k=='ach')h+=`<div class=dsa><span>Add your solved-problem count from Problems</span><button class="b s" data-a=dsa>Insert DSA stats</button></div>`;
+   if(k=='ach')h+=`<div class=dsa><span>Add your solved-problem count from LeetCode</span><button class="b s" data-a=dsa>Insert LeetCode stats</button></div>`;
    R.secs[k].forEach((e,i)=>{const t=e.h||e.s,at=`data-k=${k} data-i=${i}`,fa=f=>`data-s="${k}" data-i="${i}" data-f="${f}"`;
     h+=`<div class=ent><div class=ent-h><span class="ent-t${t?'':' empty'}">${esc(t||'New entry')}</span>${ib('eu','up','Move up',at,!i)}${ib('ed','down','Move down',at,i==n-1)}${ib('rm','trash','Remove entry',at)}</div>`;
     const g=['h','s','d','l'].map((f,j)=>F[j]?inp(fa(f),F[j],e[f],0,PH[k][j]):'').join('');if(g)h+=`<div class=g2>${g}</div>`;
@@ -428,12 +428,12 @@ async function boot(){if(!TOKEN)return location.replace('./');$('#who').textCont
  const h=decodeURIComponent(location.hash.slice(1)),hit=list.find(z=>z.id==h);history.replaceState(null,'',location.pathname);
  if(h=='new'){R=blank();show(false)}else if(hit){R=JSON.parse(hit.json);show(false)}else dashboard()}
 $('#lo').onclick=async()=>{if(dirty)await save();logout()};
-/* DSA progress as a resume line, from the same data as the Problems page */
-async function insertDSA(){let P,Q;try{[P,Q]=await Promise.all([Shell.dsa(TOKEN),Shell.problems()])}catch(e){toast(e.message,'err');return}
- const line=Shell.dsaLine(P,Q);if(!line){toast('No solved problems yet','err');return}
- const a=R.secs.ach;if(!a.length)a.push({b:''});a[0].b=bl(a[0].b).filter(x=>!/^Solved \d+ core data structures/.test(x)).concat(line).join('\n');
- open.add('ach');form();touch(1);toast('Inserted DSA stats')}
-window.resumeCmds=()=>$('#app').hidden?[]:[{label:'Export PDF',hint:'Command',run:pdf},{label:'Insert DSA stats',hint:'Command',run:insertDSA},{label:'Import resume',hint:'Command',run:openImport},{label:'Save resume',hint:'Command',run:save}];
+/* what was solved on LeetCode as a resume line, from the same data as Home */
+async function insertDSA(){let done;try{done=await Shell.api('GET','solved')}catch(e){toast(e.message,'err');return}
+ const line=Shell.solvedLine(done);if(!line){toast('No solved problems yet','err');return}
+ const a=R.secs.ach;if(!a.length)a.push({b:''});a[0].b=bl(a[0].b).filter(x=>!/^Solved \d+ (core )?data structures/.test(x)).concat(line).join('\n');
+ open.add('ach');form();touch(1);toast('Inserted LeetCode stats')}
+window.resumeCmds=()=>$('#app').hidden?[]:[{label:'Export PDF',hint:'Command',run:pdf},{label:'Insert LeetCode stats',hint:'Command',run:insertDSA},{label:'Import resume',hint:'Command',run:openImport},{label:'Save resume',hint:'Command',run:save}];
 /* text-based PDF export (ATS-readable) */
 function pdf(){const J=window.jspdf;if(!J){toast('PDF library did not load, check your connection','err');return}const d=new J.jsPDF({unit:'pt',format:'a4'}),fam=R.font=='serif'?'times':'helvetica',fs=R.fs*K,lh=R.lh,m=R.mg*2.8346,W=595.28-2*m,H=841.89;let y=m;
  const cl=t=>String(t||'').replace(/[^\x20-\xFF–—‘’“”•]/g,'?'),acc=[1,3,5].map(i=>parseInt(accent(R).slice(i,i+2),16));

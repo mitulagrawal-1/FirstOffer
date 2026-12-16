@@ -76,7 +76,7 @@ function draw(d){
   const w=name(f),t=of(f.id),duo=k=>`<ul class=duo>${[['You',me],[w,t]].map(([who,c])=>`<li><b title="${esc(who)}">${esc(who)}</b>${meter(c[k])}<em>${c[k]}</em></li>`).join('')}</ul>`;
   const did=(who,id)=>`<div><h3>${esc(who)}</h3><ul class=rows>${d.done.filter(x=>x.uid==id).map(x=>`<li>${esc(WHAT[x.kind](x.title).replace(/^./,c=>c.toUpperCase()))}<small>${Shell.ago(x.at)}</small></li>`).join('')||'<li class=muted>Nothing yet today</li>'}</ul></div>`;
   put($('#fb'),`<div class=who><h2 id=fh>You and ${esc(w)} today</h2><small>${esc(f.email)}</small><button class="b s" data-close data-k=close>Close</button></div>
-   ${[['all','Total'],['dsa','DSA problems'],['cat','CAT tasks'],['focus','Focus sessions']].map(([k,l])=>`<h3>${l}</h3>${duo(k)}`).join('')}
+   ${[['all','Total'],['dsa','LeetCode problems'],['cat','CAT tasks'],['focus','Focus sessions']].map(([k,l])=>`<h3>${l}</h3>${duo(k)}`).join('')}
    <div class=two>${did('You finished',d.me)}${did(w+' finished',f.id)}</div><div class=acts>${lobby(f)}<span class=sp></span>${btn('del',f.id,'Remove friend','g d')}</div>`)}
  const R=d.friends.filter(f=>!f.ok).sort((a,b)=>a.mine-b.mine);$('#reqs').hidden=!R.length;
  put($('#req'),R.map(f=>`<li>${esc(f.email)}<small>${f.mine?'Waiting for them to accept':'Wants to be friends. You will see what each other finishes'}</small><div class=acts>${f.mine?btn('del',f.id,'Withdraw'):btn('ok',f.id,'Accept','p')+btn('del',f.id,'Decline')}</div></li>`).join(''));

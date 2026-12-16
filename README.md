@@ -3,9 +3,9 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html (home + login), welcome.html, resume.html, dsa.html, sheet.html, cat.html, pomodoro.html, friends.html, shell.js, pomo.js, tour.js, base.css, config.js -> Vercel
-backend/    server.js, rooms.js, leetcode.js, practice.js, profile.js, package.json -> Render
-extension/  browser extension for LeetCode (not deployed, see LeetCode sheet below)
+frontend/   index.html (home + login), welcome.html, resume.html, sheet.html, cat.html, pomodoro.html, friends.html, shell.js, pomo.js, tour.js, base.css, config.js -> Vercel
+backend/    server.js, rooms.js, leetcode.js, practice.js, profile.js, sheets.js, package.json -> Render
+extension/  browser extension for LeetCode (not deployed, see LeetCode sheets below)
 render.yaml                              -> Render blueprint (API + database)
 ```
 
@@ -42,32 +42,30 @@ Creating an account asks for email, password (twice), full name, date of birth a
 
 `frontend/welcome.html` (**Setup guide** in the sidebar) opens after sign-up. It has four steps that fit the window without scrolling: practise, plan and focus, resume, and set up. Each has a short animated demo that covers several features, and the last one checks the Gemini key, the extension and the LeetCode link. People preparing only for CAT see the plan first and are not asked to set up LeetCode. The demos are SVG drawings with a timeline in `frontend/tour.js`, not video files: edit a scene there when the app changes. The extension is offered as a ZIP of this repository's `main` branch, so the repository must stay public for that link to work.
 
-## DSA prep
-`frontend/dsa.html` (**DSA** in the sidebar; practice list and revise queue on one page) has a tracker for ~95 core interview problems (status, notes, topic progress, streak, LeetCode links) and a LeetCode-style judge for all of them. Code is edited in Monaco (the VS Code editor) and runs in a Web Worker in the student's browser: JavaScript in `frontend/judge-worker.js`, Python through Pyodide with `frontend/judge.py`. There is a time limit; **Run** checks the examples, **Submit** checks every test.
+## LeetCode sheets
+`frontend/sheet.html` (**LeetCode sheets** in the sidebar) lists sheets of LeetCode questions to solve on LeetCode itself; `sheet.html?s=<id>` opens one.
+- **Roadmaps:** A to Z sheet (326 questions from first loops to hard DP), Blind 75, NeetCode 150, Top Interview 150, LeetCode 75 and Top 100 Liked.
+- **By topic:** 21 sheets with the most solved free questions on a topic, easy to hard.
+- **By number:** every algorithm question on LeetCode (3,725 in December 2026), 500 numbers to a sheet.
 
-**Where things are stored (Postgres):**
-- `problems`: the questions, one row per LeetCode slug: `title`, `difficulty` (E/M/H), `topic`, `ord` (list order), `premium` (LeetCode Premium only), and `judge` (JSONB, null when the problem only links to LeetCode). `GET /api/problems` returns the whole table; the page loads it on open.
-- `dsa`: each student's progress per problem (status, notes, saved code) via `GET/PUT /api/dsa`.
+Each sheet has its own tracker: progress in all and per group, search by title or number, and filters. **Follow this sheet** makes it the one Home takes its next problem and progress from; a person follows one at a time (`users.sheet`). Progress belongs to the question, so a solved one counts in every sheet it is in.
 
-**Adding or editing questions:** edit rows in `problems` directly (e.g. in your database's table editor), or add them to `backend/problems.json`. On every start the server inserts any slug from `problems.json` that is missing from the table, and fills in `judge` and `premium` for rows where they are empty. It never overwrites existing values, so database edits are kept. To remove a question for good, delete it from both the table and `problems.json`.
+**Where things are:** `backend/sheets.json` has the roadmaps and topic sheets as groups of LeetCode slugs, `backend/sheets.js` adds the number sheets, and `backend/problems.json` has every question: `num`, `slug`, `title`, `difficulty` (E/M/H), `topic` and `premium` (LeetCode Premium only). On every start the server copies questions missing from the `problems` table into it and fills in empty `num` and `premium`; it never overwrites other values. To add a sheet or a question, edit those two files and run `node --test tests/*.test.js`. New LeetCode questions are not added by themselves.
 
-`judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
-
-## LeetCode sheet
-`frontend/sheet.html` (**LeetCode sheet** in the sidebar) lists the same `problems` table by topic, for solving on LeetCode itself. A problem is complete only when LeetCode confirms it; nobody can tick one by hand.
+A problem is complete only when LeetCode confirms it; nobody can tick one by hand.
 
 1. **Link LeetCode:** the user puts a short code in their LeetCode profile summary, which proves the account is theirs. A username can be linked to one account here.
 2. **Solve** opens the problem on LeetCode and starts a practice session.
 3. With the **browser extension**, a panel on the LeetCode page has **Help with AI**: up to 3 hints a session from the code in the editor, each more specific, never a solution. When LeetCode accepts a submission the problem is marked complete by itself, also if the tab is closed right away: the extension keeps asking for about two minutes, and open sheet pages update without a reload. Closing a problem's tab checks it once more in any case.
-4. Without the extension, **Mark complete** on the sheet does the check.
+4. Without the extension, **Mark complete** on the sheets page does the check.
 
-Either way the server asks LeetCode for the account's accepted submissions and counts only one made since the session started. The problem is then solved on the DSA, Home and Friends pages too.
+Either way the server asks LeetCode for the account's accepted submissions and counts only one made since the session started. The problem is then solved on the Home and Friends pages too.
 
 **Installing the extension** (Chrome or Edge on a computer): open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and choose the `extension` folder. Then open ResumeForge once while logged in; the extension takes the login and the Gemini key from there and keeps them in its own storage in that browser. After changing its files, press its reload button on that page and reload open tabs. The site and API addresses are written at the top of `background.js`, in `panel.js` and in `manifest.json`; change them there if either moves.
 
 **LeetCode has no official API.** `backend/leetcode.js` is the only file that talks to it, using the queries its own site uses. If they change, checks fail with "Could not reach LeetCode", nothing is marked complete, and the server log shows the new answer. LeetCode lists only about the last 20 accepted submissions, so mark a problem complete soon after solving it.
 
-Tables: `leetcode_accounts`, `practice_sessions` (with the hints) and `completions`, from which all counts are derived. Limits are optional environment variables, listed in `backend/.env.example`. After adding questions to `problems.json`, run `node validate-slugs.js` in `backend/` to check them against LeetCode (about a second each).
+Tables: `leetcode_accounts`, `practice_sessions` (with the hints), `completions` and `activity` (what each person solved and when, from which all counts are derived). The `dsa` table and the `judge` and `ord` columns of `problems` are left from the old in-app editor and are no longer read. Limits are optional environment variables, listed in `backend/.env.example`. After adding questions to `problems.json`, run `node validate-slugs.js <slug> ...` in `backend/` to check them against LeetCode (about a second each; without slugs it checks all of them, which takes over an hour).
 
 ## CAT 2027 tracker
 `frontend/cat.html` (**CAT 2027** in the sidebar) is a checklist of two things a day, from `frontend/cat-2027.md`: RC every 3rd study day, VA every 2nd, Quant and DILR in the rest; a mock day has the mock and its analysis. It has Today, Week and Month views, section and phase filters and an .ics export (all-day entries). The markdown file is the only copy of the plan: edit its tables and reload. Ticks are keyed by date and title, so changing either in a row clears its tick and detaches its saved resources and quiz scores.
@@ -88,20 +86,19 @@ Resources, chat (last 40 messages), the latest quiz and all quiz scores are stor
 
 ## Friends
 `frontend/friends.html` (**Friends** in the sidebar) adds people by the email of their account; nothing is shared until they accept, and either side can remove the other.
-- **Compare:** each friend is a small card with two bars, yours over theirs; clicking it opens a window with the same for each kind of work and what each of you finished. The bars show what was finished since midnight on your clock: DSA problems, CAT tasks and focus sessions, one point each. **Done today** lists the same things as they happen. The page asks the server every 5 seconds, other pages once a minute for the sidebar count (requests and lobby invites).
+- **Compare:** each friend is a small card with two bars, yours over theirs; clicking it opens a window with the same for each kind of work and what each of you finished. The bars show what was finished since midnight on your clock: LeetCode problems, CAT tasks and focus sessions, one point each. **Done today** lists the same things as they happen. The page asks the server every 5 seconds, other pages once a minute for the sidebar count (requests and lobby invites).
 - **Lobby:** **Invite to lobby** opens a Pomodoro lobby if you are not in one and shows the friend a **Join their lobby** button for as long as you are there.
 
-Postgres holds `friends` (one row per pair, `ok` once accepted) and `activity` (one row per finished item). Solved problems are recorded when DSA progress is saved; the browser reports CAT ticks and focus sessions (`/api/activity`) and does not resend one that fails. Only things finished from this version on are counted.
+Postgres holds `friends` (one row per pair, `ok` once accepted) and `activity` (one row per finished item). Solved problems are recorded when LeetCode confirms them; the browser reports CAT ticks and focus sessions (`/api/activity`) and does not resend one that fails. Only things finished from this version on are counted.
 
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
 
-- **Models:** AI settings lists every Gemini model the key can use and has one model per feature: quick fixes (Flash-Lite picked), analysis (ATS check, job match, import; Pro picked) DSA hints (gemini-2.5-flash picked), CAT resources (gemini-3.5-flash-lite picked) and CAT quiz (gemini-4-hydrogen picked); any can be changed
+- **Models:** AI settings lists every Gemini model the key can use and has one model per feature: quick fixes (Flash-Lite picked), analysis (ATS check, job match, import; Pro picked), LeetCode hints (gemini-2.5-flash picked), CAT resources (gemini-3.5-flash-lite picked) and CAT quiz (gemini-4-hydrogen picked); any can be changed
 - **Busy models:** when Google says a model is overloaded, the server tries it twice more. The CAT page also works in small requests (key points, videos and links apart; a quiz as its passage, then up to 5 questions at a time) and keeps the parts that arrive.
-- **Hints (DSA):** the Hint button on a problem sends the problem and your current code to the hint model and gets back a short nudge, never code; each press goes one step further.
 - **ATS check tab:** paste or upload (PDF) a job description, or give a target role if there is none. Each suggestion points at one line of the resume and has **Fix with AI**, which rewrites that line (Action–Context–Result) and updates the resume.
 - **Job match tab:** skills that match or are missing, strong points to emphasise, and a recommended order for sections, entries and bullets, which can be applied with one click (undo with Ctrl+Z).
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
 
 ## Interface
-Pages: **Setup guide** (`welcome.html`), **Home** (`index.html`: login, then what to practice next, the revise queue, recent resumes and a resume line built from your DSA progress), **DSA** (`dsa.html`), **LeetCode sheet** (`sheet.html`), **CAT 2027** (`cat.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. Keys on the Problems page: J/K move, Enter open, S solved, R revise later, F focus mode, / search. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert DSA stats**).
+Pages: **Setup guide** (`welcome.html`), **Home** (`index.html`: login, then the next problem in the sheet you follow, your progress in it and recent resumes), **LeetCode sheets** (`sheet.html`), **CAT 2027** (`cat.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert LeetCode stats**).
