@@ -215,9 +215,10 @@ const fail = (res, status, code, error) => res.status(status).json({ error, code
 const lcLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, keyGenerator: (req) => String(req.uid), message: { error: 'Too many tries, wait a few minutes', code: 'RATE_LIMIT' } });
 const SESSION = 6 * 36e5; // pressing Solve again within this time goes on with the same session
 const account = async (uid) => (await pool.query('SELECT * FROM leetcode_accounts WHERE user_id=$1', [uid])).rows[0];
-const sessionOf = async (id, uid) => (await pool.query(`SELECT s.*, p.title, p.difficulty, p.topic FROM practice_sessions s JOIN problems p ON p.slug=s.slug
+const sessionOf = async (id, uid) => (await pool.query(`SELECT s.*, p.title, p.difficulty, p.topic, EXISTS(SELECT 1 FROM completions c WHERE c.user_id=s.user_id AND c.slug=s.slug) AS done
+  FROM practice_sessions s JOIN problems p ON p.slug=s.slug
   WHERE s.id=$1 AND s.user_id=$2`, [id, uid])).rows[0];
-const sessionView = (s) => s && { id: s.id, slug: s.slug, title: s.title, difficulty: s.difficulty, started: s.started, hints: s.hints, maxHints: MAX_HINTS };
+const sessionView = (s) => s && { id: s.id, slug: s.slug, title: s.title, difficulty: s.difficulty, started: s.started, done: !!s.done, hints: s.hints, maxHints: MAX_HINTS };
 const noSession = (res) => fail(res, 404, 'SESSION_OVER', 'This practice session has ended. Press Solve to start a new one');
 const tx = async (fn) => {
   const db = await pool.connect();
@@ -232,7 +233,7 @@ app.get('/api/sheet', requireAuth, ah(async (req, res) => {
       LEFT JOIN completions c ON c.slug=p.slug AND c.user_id=$1 ORDER BY p.ord, p.slug`, [req.uid]),
     account(req.uid),
     pool.query(`SELECT s.*, p.title, p.difficulty FROM practice_sessions s JOIN problems p ON p.slug=s.slug
-      WHERE s.user_id=$1 AND s.status='active' AND s.started>$2 ORDER BY s.started DESC LIMIT 1`, [req.uid, Date.now() - SESSION]),
+      WHERE s.user_id=$1 AND s.status='active' AND s.started>$2 AND NOT EXISTS (SELECT 1 FROM completions c WHERE c.user_id=$1 AND c.slug=s.slug) ORDER BY s.started DESC LIMIT 1`, [req.uid, Date.now() - SESSION]),
   ]);
   res.json({ questions: q.rows, account: a ? { username: a.username, verified: a.verified, code: a.code, expires: a.expires } : null, active: sessionView(s.rows[0]) || null });
 }));
@@ -273,7 +274,7 @@ const notLinked = (res) => fail(res, 403, 'LC_NOT_LINKED', 'Link your LeetCode a
 app.post('/api/practice', requireAuth, ah(async (req, res) => {
   const slug = String(req.body.slug), now = Date.now();
   if (!(await account(req.uid))?.verified) return notLinked(res);
-  if (!(await pool.query('SELECT 1 FROM problems WHERE slug=$1', [slug])).rowCount) return res.status(404).json({ error: 'No such problem' });
+  if (!(await pool.query('SELECT 1 FROM problems WHERE slug=$1', [slug])).rowCount) return fail(res, 404, 'NOT_IN_SHEET', 'This problem is not in the sheet');
   await pool.query("UPDATE practice_sessions SET status='abandoned', ended=$3 WHERE user_id=$1 AND slug=$2 AND status='active' AND started<=$4", [req.uid, slug, now, now - SESSION]);
   let id = (await pool.query("SELECT id FROM practice_sessions WHERE user_id=$1 AND slug=$2 AND status='active' ORDER BY started DESC", [req.uid, slug])).rows[0]?.id;
   if (!id) await pool.query('INSERT INTO practice_sessions(id,user_id,slug,started) VALUES($1,$2,$3,$4)', [id = randomUUID(), req.uid, slug, now]);
@@ -281,7 +282,9 @@ app.post('/api/practice', requireAuth, ah(async (req, res) => {
 }));
 
 app.delete('/api/practice/:id', requireAuth, ah(async (req, res) => {
-  await pool.query("UPDATE practice_sessions SET status='abandoned', ended=$3 WHERE id=$1 AND user_id=$2 AND status='active'", [req.params.id, req.uid, Date.now()]);
+  // every open session of that problem: the sheet and the extension can each have opened one at the same moment
+  await pool.query(`UPDATE practice_sessions SET status='abandoned', ended=$3 WHERE user_id=$2 AND status='active'
+    AND slug=(SELECT slug FROM practice_sessions WHERE id=$1 AND user_id=$2)`, [req.params.id, req.uid, Date.now()]);
   res.json({ ok: true });
 }));
 
@@ -386,28 +389,27 @@ app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async
   } catch (e) { aiError(res, e); }
 });
 
-/* One hint for a practice session, from a screenshot of the LeetCode tab. The screenshot goes to Google with the request and is kept nowhere; only the hint is saved */
+/* One hint for a practice session, from the code in the LeetCode editor, which the browser extension reads. The code goes to Google with the request; only the hint is saved */
 const hintLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: HINT_RATE, keyGenerator: (req) => String(req.uid), message: { error: 'Too many hints asked for, wait a few minutes', code: 'RATE_LIMIT' } });
-app.post('/api/ai/practice/:id/hint', requireAuth, hintLimit, express.json({ limit: '6mb' }), async (req, res) => {
+app.post('/api/ai/practice/:id/hint', requireAuth, hintLimit, express.json({ limit: '300kb' }), async (req, res) => {
   try {
-    const key = userKey(req.body), name = modelName(req.body.model), note = String(req.body.note || '').slice(0, 500);
+    const key = userKey(req.body), name = modelName(req.body.model), clip = (v, n) => String(v ?? '').slice(0, n);
     const s = await sessionOf(req.params.id, req.uid);
     if (s?.status !== 'active') return noSession(res);
     const n = s.hints.length;
     if (n >= MAX_HINTS) return fail(res, 429, 'HINT_LIMIT_REACHED', `You have used all ${MAX_HINTS} hints. Try a bit more, or look at the editorial`);
-    const img = practice.image(req.body.image);
-    if (!img) return fail(res, 400, 'BAD_IMAGE', 'The screenshot must be a JPEG or PNG of at most 4 MB');
+    const seen = { statement: clip(req.body.statement, 10000), code: clip(req.body.code, 20000), note: clip(req.body.note, 500) };
     const h = await practice.hint(async (text) => {
       const d = await gemini(`${GOOGLE}/${name}:generateContent`, key, {
         systemInstruction: { parts: [{ text: practice.SYSTEM }] }, generationConfig: { temperature: 0.3 },
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.data } }, { text }] }],
+        contents: [{ role: 'user', parts: [{ text }] }],
       }, undefined, AbortSignal.timeout(20e3));
-      console.log(`Hint: ${Math.round(img.data.length * 0.75 / 1024)} KB image, ${d.usageMetadata?.totalTokenCount} tokens`);
+      console.log(`Hint: ${d.usageMetadata?.totalTokenCount} tokens`);
       return answer(d);
-    }, practice.prompt(s, n + 1, MAX_HINTS, s.hints, note), n + 1);
+    }, practice.prompt(s, n + 1, MAX_HINTS, s.hints, seen), n + 1);
     // counted only now, so a failed request costs nothing; two at once cannot both take the same step
     const { rowCount } = await pool.query("UPDATE practice_sessions SET hints = hints || $2::jsonb WHERE id=$1 AND status='active' AND jsonb_array_length(hints)=$3", [s.id, JSON.stringify([{ ...h, at: Date.now() }]), n]);
-    if (!rowCount) return fail(res, 409, 'HINT_RACE', 'Another hint was already on its way. Reopen the helper to see it');
+    if (!rowCount) return fail(res, 409, 'HINT_RACE', 'Another hint was already on its way. Reload the page to see it');
     res.json({ hints: [...s.hints, h] });
   } catch (e) { aiError(res, e.name === 'TimeoutError' ? new Error('Gemini took too long, try again') : e); }
 });

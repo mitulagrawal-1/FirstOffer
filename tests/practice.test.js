@@ -19,12 +19,6 @@ test('usernames, profile links and codes', () => {
   assert.match(X.newCode(), /^dsa-[a-z0-9]{6}$/);
 });
 
-test('only real JPEG and PNG data of at most 4 MB is taken', () => {
-  const url = (mime, b) => `data:${mime};base64,${Buffer.from(b).toString('base64')}`, jpg = [0xff, 0xd8, 0xff, 0xe0, 1, 2];
-  assert.equal(X.image(url('image/jpeg', jpg)).mime, 'image/jpeg');
-  for (const bad of [undefined, 'x', url('image/gif', jpg), url('image/png', jpg), url('image/jpeg', [...jpg, ...new Uint8Array(4.1 * 1024 * 1024)])]) assert.equal(X.image(bad), null);
-});
-
 test('hints are read from the answer, and code never gets through', async () => {
   assert.deepEqual(X.parse('HINT: Look at seen.\nAnd why.\nFOCUS: bug'), { text: 'Look at seen.\nAnd why.', focus: 'bug' });
   assert.deepEqual(X.parse('Just text'), { text: 'Just text', focus: 'approach' });
@@ -66,8 +60,7 @@ test('network errors and 5xx are tried once more, 4xx are not', () => answers([n
   await assert.rejects(LC.recentAccepted('c'), down); assert.equal(calls(), 5);
 }));
 
-test('blank pictures are noticed, and big ones scaled down', () => {
-  const P = require('../frontend/practice.js'), px = (...ys) => ys.flatMap((y) => [y, y, y, 255]);
-  assert.ok(P.blank(px(0, 0, 3, 0))); assert.ok(P.blank(px(255, 255, 254))); assert.ok(!P.blank(px(20, 20, 200, 20)));
-  assert.deepEqual(P.fit(3200, 1800), [1600, 900]); assert.deepEqual(P.fit(800, 600), [800, 600]);
+test('the prompt carries the code, the statement and earlier hints', () => {
+  const t = X.prompt({ title: 'Two Sum', slug: 'two-sum', difficulty: 'E', topic: 'Arrays' }, 2, 3, [{ text: 'Think back' }], { statement: 'Given nums', code: 'x = 1', note: '' });
+  for (const part of ['Two Sum (Easy)', '1. Think back', '<CODE>\nx = 1\n</CODE>', 'Given nums', 'level-2 hint']) assert.ok(t.includes(part), part);
 });

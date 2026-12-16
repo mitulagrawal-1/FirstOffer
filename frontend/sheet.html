@@ -6,13 +6,12 @@
 <link rel="stylesheet" href="base.css">
 <link rel="expect" href="#main" blocking="render"><!-- paint once the timer is in, so it can fly there -->
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
-<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="practice.js"></script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script>
 <style>
 .sh{max-width:1000px;padding:24px 32px 48px;display:grid;gap:16px}.sh p{margin:0;font-size:14px;line-height:20px}.sh>*{min-width:0}
 .err{color:var(--bad)!important}
-.ln{padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #said:empty{display:none}
-#act{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#act p{flex:1 1 200px}
+#act{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#act p{flex:1 1 200px}#act small{display:block;font-size:12px;line-height:16px;color:var(--tx3)}
 .ov{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}.ov>div{flex:1 1 260px}.ov .meter{margin-top:8px}
 .lk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .flt{display:flex;flex-wrap:wrap;gap:8px}.flt input{flex:1;min-width:180px}
@@ -28,29 +27,13 @@
 #topics li>.ic{color:var(--tx3)}#topics li>.ic.on{color:var(--ac);stroke-width:2}
 #topics small{font-size:12px;line-height:16px;color:var(--tx3)}#topics .tt small{margin-left:8px}#topics .dif{color:var(--tx3)}
 .sk0{height:52px;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
-/* dialogs */
-#pl,#ld{width:min(520px,calc(100vw - 32px));padding:24px}#pl h2,#ld h2{font-size:20px;line-height:28px;font-weight:600}
-#pl p,#ld p{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--tx2)}#pl p:empty,#ld p:empty{display:none}
-#pl ol{list-style:none;counter-reset:n;margin:16px 0 0;padding:0}
-#pl li{counter-increment:n;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-#pl li::before{content:counter(n);font:500 15px/20px var(--mono);color:var(--tx3)}#pl li.did::before{content:"✓";color:var(--ac)}
-#pl b{display:block;font-size:14px;line-height:20px;font-weight:500}#pl small{display:block;font-size:12px;line-height:16px;color:var(--tx3)}
+/* linking dialog */
+#ld{width:min(520px,calc(100vw - 32px));padding:24px}#ld h2{font-size:20px;line-height:28px;font-weight:600}
+#ld p{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--tx2)}#ld p:empty{display:none}
 .dfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 #ld label{display:block;margin-top:12px;font-size:13px;line-height:20px;color:var(--tx2)}#ld input{display:block;width:100%;margin-top:4px;font-size:15px}
 #ld .code{display:flex;align-items:center;gap:12px;margin-top:12px}#ld .code b{font:500 24px/32px var(--mono);user-select:all}
 #ld ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:24px;color:var(--tx2)}
-/* the floating helper: its own window, or a panel in the page */
-.hp-win{overflow:hidden}.hp{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px 16px;background:var(--bg);font-size:14px;line-height:20px}
-.hp-win .hp{height:100vh;overflow:auto}
-.hp.inpage{position:fixed;right:16px;bottom:16px;z-index:25;width:min(360px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 32px));overflow:auto;border:1px solid var(--line2);border-radius:12px;background:var(--s1)}
-.hp header{display:flex;align-items:center;gap:8px}.hp h1{flex:1;min-width:0;font-size:15px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp .dif{font-size:13px;color:var(--tx3)}
-.hp p{margin:0}.hp>:is(header,p,label,textarea,.b,.hp-ask){flex:none}
-.hp-meta{display:flex;justify-content:space-between;font:13px/20px var(--mono);color:var(--tx3)}
-.hp-hints{flex:1 1 96px;min-height:72px;overflow:auto;padding:8px 0;border-block:1px solid var(--line)}.hp-hints h2{font-size:13px;line-height:20px;font-weight:600;color:var(--ac)}.hp-hints p{white-space:pre-wrap;overflow-wrap:anywhere}
-.hp-hints details{margin-top:8px}.hp-hints summary{font-size:13px;color:var(--tx3);cursor:pointer}.hp-hints details div{margin-top:8px}.hp-hints details h2{color:var(--tx3)}
-.hp-shot img{display:block;width:100%;max-height:160px;object-fit:contain;background:var(--s2);border:1px solid var(--line);border-radius:8px}.hp-shot div,.hp-ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.hp-ask p{flex-basis:100%}
-.hp textarea{width:100%;resize:none}.hp-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2);cursor:pointer}.hp-chk input{margin:0;min-height:0;accent-color:var(--ac)}
-.hp-msg{color:var(--ac)}.hp-msg:empty{display:none}.hp-cap{display:flex;justify-content:space-between;align-items:center}.hp-cap .status{padding-left:0}
 @media(max-width:899px){.sh{padding:16px}#topics .b.s{height:40px}}
 @media(max-width:599px){#topics summary{grid-template-columns:16px minmax(0,1fr) 48px;padding:0 12px}#topics summary .meter{display:none}#topics ul{padding:0 12px 8px}
  #topics li{grid-template-columns:16px minmax(0,1fr) auto;padding:8px 0;gap:4px 12px}#topics li .b{grid-column:3;grid-row:1/4}#topics li>:is(.dif,.hu){grid-column:2}#topics .hu:empty{display:none}}
@@ -59,7 +42,7 @@
 <main id=main>
  <div class=bar><h1>LeetCode sheet</h1></div><script>Pomo.place()</script>
  <div class=sh>
-  <section class=panel id=act aria-label="Current practice" hidden><p>Practicing <b id=an></b></p><button class="b p s" id=ar>Resume</button><button class="b g s" id=ae>End session</button></section>
+  <section class=panel id=act aria-label="Current practice" hidden><p>Practicing <b id=an></b><small id=ah></small></p><button class="b p s" id=am>Mark complete</button><a class="b s" id=ao target=_blank rel=noopener>Open on LeetCode</a><button class="b g s" id=ae>End session</button></section>
   <p id=said role=status></p>
   <section class="panel ov" aria-label=Progress><div><p id=pt>Loading</p><span class=meter id=pm role=progressbar aria-label="Sheet completed" aria-valuemin=0 aria-valuemax=100 aria-valuenow=0><i style="width:0"></i></span></div><div class=lk id=lk></div></section>
   <div class=flt role=search><input type=search id=q placeholder=Search aria-label="Search problems">
@@ -77,14 +60,14 @@ $('#lo').onclick=out;
 const DN={E:'Easy',M:'Medium',H:'Hard'},ic=(d,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`;
 const DOT='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',TICK=DOT+'M8 12l3 3 5-6';
 const say=(m,bad)=>{$('#said').textContent=m;$('#said').className=bad?'err':''};
-let D=null;
+let D=null;const LC=s=>`https://leetcode.com/problems/${encodeURIComponent(s)}/`;
 
 /* filters live in the address, closed topics in this browser */
 const U=new URLSearchParams(location.search);for(const k of['q','fd','fs'])$('#'+k).value=U.get(k)||'';
 const CK='rf_sheet:'+localStorage.getItem('rf_email');let shut=new Set();try{shut=new Set(JSON.parse(localStorage.getItem(CK)))}catch(_){}
 $('.flt').oninput=()=>{const u=new URLSearchParams();for(const k of['q','fd','fs'])if($('#'+k).value)u.set(k,$('#'+k).value);history.replaceState(null,'',u.size?'?'+u:location.pathname);list()};
 $('#topics').onclick=e=>{
- const b=e.target.closest('[data-s]');if(b)return solve(b);
+ const b=e.target.closest('[data-s]');if(b)return solve(e,b.dataset.s);
  if(e.target.closest('[data-again]'))return load();
  const d=e.target.closest('summary')?.parentNode;if(d&&!filtering()){d.open?shut.add(d.dataset.t):shut.delete(d.dataset.t);localStorage.setItem(CK,JSON.stringify([...shut]))}};
 const filtering=()=>$('#q').value.trim()||$('#fd').value||$('#fs').value;
@@ -94,7 +77,7 @@ function list(){if(!D)return;
  for(const p of D.questions)T.set(p.topic,[...(T.get(p.topic)||[]),p]);
  const focus=document.activeElement?.dataset.s;
  $('#topics').innerHTML=[...T].map(([t,all])=>{const a=all.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!d||p.difficulty==d)&&(!s||(s=='done')==!!p.done)),n=all.filter(p=>p.done).length;
-  return a.length?`<details data-t="${esc(t)}"${filtering()||!shut.has(t)?' open':''}><summary>${ic('M9 6l6 6-6 6')}<h2>${esc(t)}</h2><em>${n}/${all.length}</em><span class=meter aria-hidden=true><i style="width:${n/all.length*100}%"></i></span></summary><ul>${a.map(p=>`<li>${ic(p.done?TICK:DOT,p.done?'on':'')}<span class=tt>${p.done?`<span title="Completed ${Shell.ago(p.done)}">${esc(p.title)}</span><small>Done</small>`:esc(p.title)}${p.premium?'<small>Premium</small>':''}</span><small class=hu>${p.hints?`${p.hints} hint${p.hints>1?'s':''} used`:''}</small><span class="dif ${p.difficulty}">${DN[p.difficulty]}</span><button class="b s" data-s="${esc(p.slug)}" aria-label="${p.done?'Solve again':'Solve'}: ${esc(p.title)}">${p.done?'Solve again':'Solve'}</button></li>`).join('')}</ul></details>`:''}).join('')||`<p class="panel muted">${D.questions.length?'No problems match these filters':'The sheet has no problems yet'}</p>`;
+  return a.length?`<details data-t="${esc(t)}"${filtering()||!shut.has(t)?' open':''}><summary>${ic('M9 6l6 6-6 6')}<h2>${esc(t)}</h2><em>${n}/${all.length}</em><span class=meter aria-hidden=true><i style="width:${n/all.length*100}%"></i></span></summary><ul>${a.map(p=>`<li>${ic(p.done?TICK:DOT,p.done?'on':'')}<span class=tt>${p.done?`<span title="Completed ${Shell.ago(p.done)}">${esc(p.title)}</span><small>Done</small>`:esc(p.title)}${p.premium?'<small>Premium</small>':''}</span><small class=hu>${p.hints?`${p.hints} hint${p.hints>1?'s':''} used`:''}</small><span class="dif ${p.difficulty}">${DN[p.difficulty]}</span><a class="b s" data-s="${esc(p.slug)}" href="${LC(p.slug)}" target=_blank rel=noopener aria-label="${p.done?'Solve again':'Solve'}: ${esc(p.title)}">${p.done?'Solve again':'Solve'}</a></li>`).join('')}</ul></details>`:''}).join('')||`<p class="panel muted">${D.questions.length?'No problems match these filters':'The sheet has no problems yet'}</p>`;
  if(focus)$(`[data-s="${focus}"]`)?.focus()}
 function draw(){const of=D.questions.length,n=D.questions.filter(p=>p.done).length,pc=of?Math.round(n/of*100):0,a=D.account;
  $('#pt').textContent=`${n} of ${of} completed, ${pc}%`;$('#pm').setAttribute('aria-valuenow',pc);$('#pm i').style.width=pc+'%';
@@ -105,16 +88,22 @@ function draw(){const of=D.questions.length,n=D.questions.filter(p=>p.done).leng
  list()}
 async function load(){try{D=await Shell.api('GET','sheet')}catch(e){if(e.status==401)return out();if(!D){$('#pt').textContent='Not loaded';$('#topics').innerHTML=`<div class=panel><p class=err>Could not load the sheet: ${esc(e.message)}</p><p style="margin-top:12px"><button class=b data-again>Try again</button></p></div>`}return}
  finally{$('#topics').removeAttribute('aria-busy')}
- Practice.restore(D.active);draw()}
+ act();draw()}
 
-/* practice */
+/* practice: Solve is a plain link to LeetCode. The session starts beside it, and the extension (extension/) takes over there;
+   without the extension, Mark complete here does the checking */
 let want='';
-async function solve(b){const slug=b.dataset.s;if(!D.account?.verified)return link(slug);
- b.disabled=true;say('');try{await Practice.start(slug)}catch(e){if(e.status==401)return out();e.code=='LC_NOT_LINKED'?(D.account=null,draw(),link(slug)):say(e.message,1)}b.disabled=false}
-Practice.init({change(){const s=Practice.session();$('#act').hidden=!s;if(s)$('#an').textContent=s.title},
- done(s,r){say(`${s.title} ${r.alreadyCompleted?'was already complete':'verified'}`);load()}});
-$('#ar').onclick=()=>Practice.resume();
-$('#ae').onclick=()=>Practice.end().then(()=>say('Session ended'),e=>say(e.message,1));
+function act(){const s=D.active;$('#act').hidden=!s;if(!s)return;$('#an').textContent=s.title;$('#ao').href=LC(s.slug);
+ $('#ah').textContent=document.documentElement.dataset.rfExt?'The extension marks it complete when LeetCode accepts your solution':'Press Mark complete once LeetCode says Accepted. The browser extension does it for you, and gives AI hints'}
+function solve(e,slug){if(!D.account?.verified){e.preventDefault();return link(slug)}
+ say('');Shell.api('POST','practice',{slug}).then(s=>{if(!s.done){D.active=s;act()}},x=>{if(x.status==401)return out();x.code=='LC_NOT_LINKED'?(D.account=null,draw(),link(slug)):say(x.message,1)})}
+$('#am').onclick=async()=>{const b=$('#am'),s=D.active;b.disabled=true;b.textContent='Checking LeetCode';say('');
+ try{await Shell.api('POST',`practice/${s.id}/complete`);await load();say(s.title+' verified')}catch(e){if(e.status==401)return out();say(e.message,1)}
+ b.disabled=false;b.textContent='Mark complete'};
+$('#ae').onclick=async()=>{try{await Shell.api('DELETE','practice/'+D.active.id);D.active=null;act();say('Session ended')}catch(e){say(e.message,1)}};
+// the extension completed a problem (extension/site.js), or the user is back from LeetCode
+addEventListener('message',async e=>{if(e.source!=window||e.data?.rf!='done')return;await load();const p=D?.questions.find(p=>p.slug==e.data.slug);if(p?.done)say(p.title+' verified')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 
 /* linking: username, then a code in the LeetCode profile. slug: the problem to start once it is done */
 let tick;
@@ -126,8 +115,8 @@ function step(){clearInterval(tick);const a=D.account,err=m=>$('#le').textConten
  let left=()=>{};
  if(!a){$('#lb').innerHTML=`<form><label>LeetCode username or profile link<input id=lu required autocomplete=off spellcheck=false></label><div class=dfoot><button type=button class="b g" data-x>Cancel</button><button class="b p">Continue</button></div></form>`;
   $('#lb form').onsubmit=e=>{e.preventDefault();run($('#lb .p'),()=>ask($('#lu').value))}}
- else if(a.verified){$('#lb').innerHTML=`<p>Linked as ${esc(a.username)}. You can remove the code from your profile now</p><div class=dfoot><button class="b p" ${want?`data-s="${esc(want)}"`:'data-x'}>${want?'Start solving':'Done'}</button></div>`;
-  const b=$('#lb [data-s]');if(b)b.onclick=()=>{$('#ld').close();solve(b)}}
+ else if(a.verified){$('#lb').innerHTML=`<p>Linked as ${esc(a.username)}. You can remove the code from your profile now</p><div class=dfoot>${want?`<a class="b p" data-s href="${LC(want)}" target=_blank rel=noopener>Start solving</a>`:'<button class="b p" data-x>Done</button>'}</div>`;
+  const b=$('#lb [data-s]');if(b)b.onclick=e=>{$('#ld').close();solve(e,want)}}
  else{$('#lb').innerHTML=`<p>This shows that ${esc(a.username)} is your account</p><div class=code><b>${esc(a.code)}</b><button class="b s" id=lc>Copy</button></div>
   <ol><li>Open <a href="https://leetcode.com/profile/" target=_blank rel=noopener>your LeetCode profile settings</a></li><li>Paste the code into your Summary (README) and save</li><li>Come back and verify</li></ol><p id=lt></p>
   <div class=dfoot><button class="b g" id=lo2>Use another username</button><button class=b id=ln>New code</button><button class="b p" id=lv>Verify</button></div>`;

@@ -48,9 +48,7 @@ const Shell = (() => {
   }
 
   async function api(method, path, body) {
-    const json = body && JSON.stringify(body);
-    // keepalive lets a request outlive the page, but browsers refuse it for bodies over 64 KB (screenshots)
-    const r = await fetch((window.API_URL || '') + '/api/' + path, { method, keepalive: !(json?.length > 6e4), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('rf_token') }, body: json })
+    const r = await fetch((window.API_URL || '') + '/api/' + path, { method, keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('rf_token') }, body: body && JSON.stringify(body) })
       .catch(() => { throw new Error('Could not reach the server') });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status, code: j.code });
@@ -137,7 +135,7 @@ const Shell = (() => {
   }
   const ago = t => { const s = (Date.now() - t) / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); for (const [u, n] of [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return f.format(-Math.floor(s / n), u); return 'just now' };
   /* AI settings: one Gemini key and a model per feature, saved per account in this browser. Pages read Shell.ai() and listen for 'aichange' */
-  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'DSA hints', 'The Hint button on a problem, and Help with AI on the LeetCode sheet'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['quiz', 'CAT quiz', 'Writing the AI quiz for a CAT task']];
+  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'DSA hints', 'The Hint button on a problem, and Help with AI in the LeetCode extension'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['quiz', 'CAT quiz', 'Writing the AI quiz for a CAT task']];
   // picked when the key has it, and assumed for keys saved before the feature existed
   const PREFER = { hint: 'gemini-2.5-flash', res: 'gemini-3.5-flash-lite', quiz: 'gemini-4-hydrogen' };
   const aiStore = () => 'rf_ai_' + localStorage.getItem('rf_email');

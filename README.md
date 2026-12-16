@@ -3,8 +3,9 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html (home + login), resume.html, dsa.html, sheet.html, cat.html, pomodoro.html, friends.html, shell.js, pomo.js, practice.js, base.css, config.js -> Vercel
+frontend/   index.html (home + login), resume.html, dsa.html, sheet.html, cat.html, pomodoro.html, friends.html, shell.js, pomo.js, base.css, config.js -> Vercel
 backend/    server.js, rooms.js, leetcode.js, practice.js, package.json -> Render
+extension/  browser extension for LeetCode (not deployed, see LeetCode sheet below)
 render.yaml                              -> Render blueprint (API + database)
 ```
 
@@ -51,9 +52,13 @@ Create a repo and push this whole folder.
 `frontend/sheet.html` (**LeetCode sheet** in the sidebar) lists the same `problems` table by topic, for solving on LeetCode itself. A problem is complete only when LeetCode confirms it; nobody can tick one by hand.
 
 1. **Link LeetCode:** the user puts a short code in their LeetCode profile summary, which proves the account is theirs. A username can be linked to one account here.
-2. **Solve** opens three steps, each with its own click because browsers demand it: open the problem, share its tab, open the floating helper. The helper is a Document Picture-in-Picture window in Chrome and Edge, a popup elsewhere, or a panel in the page if popups are blocked (`frontend/practice.js`). It lives as long as the sheet page stays open; after a reload **Resume** brings it back.
-3. **Help with AI** takes one picture of the shared tab, shows it, and sends it to the user's Gemini hint model: up to 3 hints a session, each more specific, never code. The picture is not stored or logged.
-4. **Mark complete** asks LeetCode for the account's accepted submissions and counts one made since the session started. It also marks the problem solved on the DSA, Home and Friends pages.
+2. **Solve** opens the problem on LeetCode and starts a practice session.
+3. With the **browser extension**, a panel on the LeetCode page has **Help with AI**: up to 3 hints a session from the code in the editor, each more specific, never a solution. When LeetCode accepts a submission the problem is marked complete by itself, also if the tab is closed right away: the extension keeps asking for about two minutes, and open sheet pages update without a reload. Closing a problem's tab checks it once more in any case.
+4. Without the extension, **Mark complete** on the sheet does the check.
+
+Either way the server asks LeetCode for the account's accepted submissions and counts only one made since the session started. The problem is then solved on the DSA, Home and Friends pages too.
+
+**Installing the extension** (Chrome or Edge on a computer): open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and choose the `extension` folder. Then open ResumeForge once while logged in; the extension takes the login and the Gemini key from there and keeps them in its own storage in that browser. After changing its files, press its reload button on that page and reload open tabs. The site and API addresses are written at the top of `background.js`, in `panel.js` and in `manifest.json`; change them there if either moves.
 
 **LeetCode has no official API.** `backend/leetcode.js` is the only file that talks to it, using the queries its own site uses. If they change, checks fail with "Could not reach LeetCode", nothing is marked complete, and the server log shows the new answer. LeetCode lists only about the last 20 accepted submissions, so mark a problem complete soon after solving it.
 
