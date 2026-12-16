@@ -13,7 +13,13 @@
 .fr .panel{min-width:0;overflow-wrap:anywhere}
 #lob{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}#lob p{flex:1 1 240px}#lob b{font:500 15px/20px var(--mono)}
 #err{color:var(--bad)}
-/* one friend: name and actions, then your bar over theirs */
+/* one friend, small: your bar over theirs; the whole card opens the detailed window */
+#list{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}#list>p{grid-column:1/-1}
+.card{display:grid;align-content:start;gap:8px;width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--s1);text-align:left;font-size:14px;line-height:20px;cursor:pointer;transition:background-color 120ms var(--ease)}.card:hover{background:var(--s2)}
+.card>span:not(.meter){display:flex;gap:8px}.card b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card em{font:500 14px/20px var(--mono)}.card small{font-size:12px;line-height:16px;color:var(--ac)}
+.card .meter+.meter i{background:var(--tx2)}
+#fd{width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:24px;overflow-wrap:anywhere}#fd h3{margin:24px 0 0;font-size:15px;line-height:24px;font-weight:600}#fd .duo{margin-top:8px;gap:8px}
+#fd .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#fd .rows li{padding:8px 0}#fd .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:24px}#fd p{margin:12px 0 0;font-size:14px;color:var(--bad)}#fd p:empty{display:none}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.who h2{font-size:17px;line-height:24px;font-weight:600}.who small{flex:1 1 120px;font-size:12px;line-height:16px;color:var(--tx3)}
 .duo{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
 .duo li{display:grid;grid-template-columns:112px minmax(0,1fr) 32px;align-items:center;gap:0 12px;font-size:14px;line-height:20px}
@@ -26,7 +32,8 @@
 .rows small{display:block;font-size:12px;line-height:16px;color:var(--tx3)}.rows .acts{display:flex;gap:8px;margin-top:8px}
 #feed{max-height:480px;overflow:auto}
 @media(max-width:1099px){.fr{grid-template-columns:1fr}}
-@media(max-width:899px){.fr{padding:16px}.duo li{grid-template-columns:80px minmax(0,1fr) 32px}.fr .b.s{height:40px}}
+@media(max-width:899px){.fr{padding:16px}.duo li{grid-template-columns:80px minmax(0,1fr) 32px}.fr .b.s,#fd .b.s{height:40px}}
+@media(max-width:559px){#fd .two{grid-template-columns:1fr}}
 </style></head><body class=shell>
 <script>Shell.init('friends')</script>
 <main id=main>
@@ -46,6 +53,7 @@
   </div>
  </div>
 </main>
+<dialog id=fd aria-labelledby=fh><div id=fb></div><p id=ferr role=alert></p></dialog>
 <script>
 const out=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')};
 if(!localStorage.getItem('rf_token'))location.replace('./');
@@ -60,16 +68,25 @@ const WHAT={dsa:t=>'solved '+t,cat:t=>'finished '+t.slice(11),focus:()=>'finishe
 function draw(d){
  const day={};for(const x of d.done)(day[x.uid]||={dsa:0,cat:0,focus:0})[x.kind]++;
  const of=id=>{const c=day[id]||{dsa:0,cat:0,focus:0};return{...c,all:c.dsa+c.cat+c.focus}},F=d.friends.filter(f=>f.ok),top=Math.max(1,...[d.me,...F.map(f=>f.id)].map(id=>of(id).all)); // one scale for every friend
- const bar=(who,c)=>`<li><b title="${esc(who)}">${esc(who)}</b><span class=meter><i style="width:${c.all/top*100}%"></i></span><em>${c.all}</em><small>${c.all?[c.dsa&&c.dsa+' DSA',c.cat&&c.cat+' CAT',c.focus&&n(c.focus,'focus session','focus sessions')].filter(Boolean).join(', '):'Nothing yet today'}</small></li>`;
+ me=of(d.me),meter=c=>`<span class=meter><i style="width:${c/top*100}%"></i></span>`;
  const lobby=f=>({invite:()=>btn('join',f.id,'Join their lobby','p'),invited:()=>'<span class=muted>Invited to your lobby</span>',together:()=>'<span class=muted>In your lobby</span>'}[f.lobby?.state]||(()=>btn('invite',f.id,'Invite to lobby')))();
- put($('#list'),F.map(f=>`<section class=panel aria-label="You and ${esc(name(f.email))}"><div class=who><h2>${esc(name(f.email))}</h2><small>${esc(f.email)}</small>${lobby(f)}${btn('del',f.id,'Remove','g d')}</div>
-  <ul class=duo>${bar('You',of(d.me))}${bar(name(f.email),of(f.id))}</ul></section>`).join('')||'<section class=panel><p class=muted>No friends yet. Add one by email to compare your days and share a pomodoro lobby</p></section>');
+ put($('#list'),F.map(f=>{const w=esc(name(f.email)),t=of(f.id);return `<button class=card data-open=${f.id} data-k=open${f.id} aria-haspopup=dialog aria-label="${w}: you ${me.all}, ${w} ${t.all} done today${f.lobby?.state=='invite'?', invited you to a lobby':''}"><span><b>${w}</b><em title="You, then ${w}">${me.all} / ${t.all}</em></span>${meter(me.all)}${meter(t.all)}${f.lobby?.state=='invite'?'<small>Invited you to a lobby</small>':''}</button>`}).join('')||'<p class="panel muted">No friends yet. Add one by email to compare your days and share a pomodoro lobby</p>');
+ // the window: each kind of work side by side, then what each of you finished
+ const f=F.find(f=>f.id==shown);if(!f)$('#fd').close();else{
+  const w=name(f.email),t=of(f.id),duo=k=>`<ul class=duo>${[['You',me],[w,t]].map(([who,c])=>`<li><b title="${esc(who)}">${esc(who)}</b>${meter(c[k])}<em>${c[k]}</em></li>`).join('')}</ul>`;
+  const did=(who,id)=>`<div><h3>${esc(who)}</h3><ul class=rows>${d.done.filter(x=>x.uid==id).map(x=>`<li>${esc(WHAT[x.kind](x.title).replace(/^./,c=>c.toUpperCase()))}<small>${Shell.ago(x.at)}</small></li>`).join('')||'<li class=muted>Nothing yet today</li>'}</ul></div>`;
+  put($('#fb'),`<div class=who><h2 id=fh>You and ${esc(w)} today</h2><small>${esc(f.email)}</small><button class="b s" data-close data-k=close>Close</button></div>
+   ${[['all','Total'],['dsa','DSA problems'],['cat','CAT tasks'],['focus','Focus sessions']].map(([k,l])=>`<h3>${l}</h3>${duo(k)}`).join('')}
+   <div class=two>${did('You finished',d.me)}${did(w+' finished',f.id)}</div><div class=acts>${lobby(f)}<span class=sp></span>${btn('del',f.id,'Remove friend','g d')}</div>`)}
  const R=d.friends.filter(f=>!f.ok).sort((a,b)=>a.mine-b.mine);$('#reqs').hidden=!R.length;
  put($('#req'),R.map(f=>`<li>${esc(f.email)}<small>${f.mine?'Waiting for them to accept':'Wants to be friends. You will see what each other finishes'}</small><div class=acts>${f.mine?btn('del',f.id,'Withdraw'):btn('ok',f.id,'Accept','p')+btn('del',f.id,'Decline')}</div></li>`).join(''));
  const N=Object.fromEntries(F.map(f=>[f.id,name(f.email)]));N[d.me]='You';
  put($('#feed'),d.done.map(x=>`<li>${esc(N[x.uid])} ${esc(WHAT[x.kind](x.title))}<small>${Shell.ago(x.at)}</small></li>`).join('')||'<li class=muted>Solved problems, CAT tasks and focus sessions show up here as they happen</li>');
 }
-let D;const fail=m=>{$('#err').textContent=m;$('#err').hidden=!m};
+let D,shown=0;const fail=m=>{$('#err').textContent=$('#ferr').textContent=m;$('#err').hidden=!m};
+$('#fd').onclose=()=>shown=0;
+$('#fd').onclick=e=>{if(e.target.closest('[data-close]'))$('#fd').close()};
+$('#list').onclick=e=>{const c=e.target.closest('[data-open]');if(!c)return;shown=+c.dataset.open;draw(D);$('#fd').showModal()};
 let seq=0;
 async function load(){const mine=++seq;try{const d=await Shell.friends();if(mine!=seq)return;D=d;draw(D);fail('')}catch(e){if(e.status==401)return out();if(mine!=seq)return;if(!D)$('#list').replaceChildren();fail('Could not load your friends: '+e.message)}}
 load();setInterval(()=>document.hidden||load(),5000);document.addEventListener('visibilitychange',()=>document.hidden||load());

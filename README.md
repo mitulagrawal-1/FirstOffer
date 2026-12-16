@@ -66,7 +66,7 @@ Resources, chat (last 40 messages), the latest quiz and all quiz scores are stor
 
 ## Friends
 `frontend/friends.html` (**Friends** in the sidebar) adds people by the email of their account; nothing is shared until they accept, and either side can remove the other.
-- **Compare:** each friend has two bars, yours over theirs, of what was finished since midnight on your clock: DSA problems, CAT tasks and focus sessions, one point each. **Done today** lists the same things as they happen. The page asks the server every 5 seconds, other pages once a minute for the sidebar count (requests and lobby invites).
+- **Compare:** each friend is a small card with two bars, yours over theirs; clicking it opens a window with the same for each kind of work and what each of you finished. The bars show what was finished since midnight on your clock: DSA problems, CAT tasks and focus sessions, one point each. **Done today** lists the same things as they happen. The page asks the server every 5 seconds, other pages once a minute for the sidebar count (requests and lobby invites).
 - **Lobby:** **Invite to lobby** opens a Pomodoro lobby if you are not in one and shows the friend a **Join their lobby** button for as long as you are there.
 
 Postgres holds `friends` (one row per pair, `ok` once accepted) and `activity` (one row per finished item). Solved problems are recorded when DSA progress is saved; the browser reports CAT ticks and focus sessions (`/api/activity`) and does not resend one that fails. Only things finished from this version on are counted.
