@@ -111,23 +111,24 @@ const Shell = (() => {
   }
   const ago = t => { const s = (Date.now() - t) / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); for (const [u, n] of [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return f.format(-Math.floor(s / n), u); return 'just now' };
   /* AI settings: one Gemini key and a model per feature, saved per account in this browser. Pages read Shell.ai() and listen for 'aichange' */
-  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'DSA hints', 'The Hint button on a problem']];
+  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'DSA hints', 'The Hint button on a problem'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['quiz', 'CAT quiz', 'Writing the AI quiz for a CAT task']];
+  // picked when the key has it, and assumed for keys saved before the feature existed
+  const PREFER = { hint: 'gemini-2.5-flash', res: 'gemini-3.5-flash-lite', quiz: 'gemini-4-hydrogen' };
   const aiStore = () => 'rf_ai_' + localStorage.getItem('rf_email');
   function ai() {
     let c; try { c = JSON.parse(localStorage.getItem(aiStore())) } catch (_) { }
     if (c && !c.quick) c = c.provider == 'google' && c.model ? { key: c.key, quick: c.model, deep: c.model } : null; // keys saved before Gemini-only
-    if (c && !c.hint) c.hint = 'gemini-2.5-flash';
-    return c?.key ? c : null;
+    return c?.key ? { ...PREFER, ...c } : null;
   }
-  // Auto-pick per feature: Flash-Lite for quick fixes, Pro for analysis, Flash for hints (gemini-2.5-flash when the key has it); newest stable first
+  // Auto-pick per feature: PREFER first, else Flash-Lite for quick fixes and resources, Pro for analysis, Flash for hints and quizzes (Pro needs a paid key); newest stable first
   const mrank = (m, u) => {
     if (/tts|image|audio|live|embed|vision|robotics|computer|learnlm|gemma|aqa/i.test(m)) return -1;
     const v = parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
-    const f = /pro/.test(m) ? (u == 'deep' ? 3 : 0) : /lite/.test(m) ? (u == 'quick' ? 3 : 0) : /flash/.test(m) ? (u == 'deep' ? 1 : u == 'hint' ? 3 : 2) : 0;
+    const f = /pro/.test(m) ? (u == 'deep' ? 3 : 0) : /lite/.test(m) ? (u == 'quick' || u == 'res' ? 3 : 0) : /flash/.test(m) ? (u == 'deep' ? 1 : u == 'hint' || u == 'quiz' ? 3 : 2) : 0;
     return f * 100 + v * 10 + (/preview|exp/.test(m) ? 0 : 1);
   };
   let MODELS = [], loadedFor = '';
-  const best = u => u == 'hint' && MODELS.includes('gemini-2.5-flash') ? 'gemini-2.5-flash' : MODELS.reduce((b, m) => mrank(m, u) > mrank(b, u) ? m : b, MODELS[0] || '');
+  const best = u => MODELS.includes(PREFER[u]) ? PREFER[u] : MODELS.reduce((b, m) => mrank(m, u) > mrank(b, u) ? m : b, MODELS[0] || '');
   const $i = id => document.getElementById(id), ar = (m, c) => { $i('aires').textContent = m; $i('aires').className = c || '' };
   function fillModels(cur) {
     const o = MODELS.map(m => `<option>${esc(m)}</option>`).join('');

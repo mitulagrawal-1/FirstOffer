@@ -48,16 +48,21 @@ Create a repo and push this whole folder.
 `judge` fields: `fn` (method name), `p` (params, comma separated), `desc` (HTML), `tests` as `[[args], expected]` (the first `ex`, default 3, are shown as examples). Optional: `any: 1` (answer array in any order), `any: 2` (nested arrays too), `check: "palindrome"` (custom check), param types `name:list|lists|cycle|tree|node|graph` with `ret: list|tree|graph|val`, `inplace: 1`, and `mode: "design"|"codec"` with `m` (method signatures) for class problems.
 
 ## CAT 2027 tracker
-`frontend/cat.html` (**CAT 2027** in the sidebar) is a checklist of two things a day, from `frontend/cat-2027.md`: RC every 3rd study day, VA every 2nd, Quant and DILR in the rest; a mock day has the mock and its analysis. It has Today, Week and Month views, section and phase filters and an .ics export (all-day entries). The markdown file is the only copy of the plan: edit its tables and reload. Ticks are keyed by date and title, so changing either in a row clears its tick.
+`frontend/cat.html` (**CAT 2027** in the sidebar) is a checklist of two things a day, from `frontend/cat-2027.md`: RC every 3rd study day, VA every 2nd, Quant and DILR in the rest; a mock day has the mock and its analysis. It has Today, Week and Month views, section and phase filters and an .ics export (all-day entries). The markdown file is the only copy of the plan: edit its tables and reload. Ticks are keyed by date and title, so changing either in a row clears its tick and detaches its saved resources and quiz scores.
 
 **Rest and missed days:** rows of type `rest` are the planned rest days, 10 weekdays in a full month. Switching one on a day view slides that month's pairs along, so days keep two things (an extra rest day doubles up at the end of the month). Work left undone on a past day moves to the next study day until it is ticked, never onto exam day.
 
-Ticks and rest-day changes are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
+**AI resources and quiz:** every task except reminders and the exam has both buttons (they need the user's Gemini key).
+- **AI resources** writes a summary, key points, steps, videos and links, with a chat for more. A YouTube link is kept only when YouTube confirms the video; a web link only when Gemini really searched Google, which free keys cannot do. The rest open a YouTube or Google search.
+- **AI quiz** is 5 to 10 timed multiple-choice questions by section, handed in when the time runs out. Reloading the page during a quiz drops that attempt.
+- **Learning score** of a day, 0 to 100: for each task on it, half for ticking it and half for its best quiz, averaged.
+
+Resources, chat (last 40 messages), the latest quiz and all quiz scores are stored in Postgres (`cat_ai`, one row per task, `GET/PUT /api/cat`). Ticks and rest-day changes are saved only in that browser (`localStorage`, per account), not on the server. Tests: `node --test tests/*.test.js`.
 
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
 
-- **Models:** AI settings lists every Gemini model the key can use and has one model per feature: quick fixes (Flash-Lite picked), analysis (ATS check, job match, import; Pro picked) and DSA hints (gemini-2.5-flash picked); any can be changed
+- **Models:** AI settings lists every Gemini model the key can use and has one model per feature: quick fixes (Flash-Lite picked), analysis (ATS check, job match, import; Pro picked) DSA hints (gemini-2.5-flash picked), CAT resources (gemini-3.5-flash-lite picked) and CAT quiz (gemini-4-hydrogen picked); any can be changed
 - **Hints (DSA):** the Hint button on a problem sends the problem and your current code to the hint model and gets back a short nudge, never code; each press goes one step further.
 - **ATS check tab:** paste or upload (PDF) a job description, or give a target role if there is none. Each suggestion points at one line of the resume and has **Fix with AI**, which rewrites that line (Action–Context–Result) and updates the resume.
 - **Job match tab:** skills that match or are missing, strong points to emphasise, and a recommended order for sections, entries and bullets, which can be applied with one click (undo with Ctrl+Z).

@@ -83,6 +83,27 @@ app.put('/api/dsa/:slug', requireAuth, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/* CAT tracker AI content: one row per task (id: date and title) with its resources, chat, last quiz and quiz scores.
+   The list has only the scores; a task's full row is read when it is opened */
+app.get('/api/cat', requireAuth, ah(async (req, res) => {
+  const { rows } = await pool.query("SELECT id, json->'tries' AS tries FROM cat_ai WHERE user_id=$1", [req.uid]);
+  res.json(rows);
+}));
+
+app.get('/api/cat/:id', requireAuth, ah(async (req, res) => {
+  const { rows } = await pool.query('SELECT json FROM cat_ai WHERE user_id=$1 AND id=$2', [req.uid, req.params.id]);
+  res.json(rows[0]?.json || {});
+}));
+
+app.put('/api/cat/:id', requireAuth, ah(async (req, res) => {
+  const { data } = req.body;
+  const json = data && typeof data === 'object' && !Array.isArray(data) ? JSON.stringify(data).replace(/\\u0000/g, '') : '';
+  if (!json || json.length > 300000 || !/^\d{4}-\d\d-\d\d .{1,200}$/.test(req.params.id)) return res.status(400).json({ error: 'Bad request' });
+  await pool.query(`INSERT INTO cat_ai(user_id,id,json,updated) VALUES($1,$2,$3,$4)
+    ON CONFLICT(user_id,id) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, req.params.id, json, Date.now()]);
+  res.json({ ok: true });
+}));
+
 app.delete('/api/resumes/:id', requireAuth, ah(async (req, res) => {
   await pool.query('DELETE FROM resumes WHERE id=$1 AND user_id=$2', [req.params.id, req.uid]);
   res.json({ ok: true });
@@ -114,23 +135,25 @@ app.post('/api/ai/models', requireAuth, aiLimit, express.json(), async (req, res
 
 // Larger body limit only here, after auth, so a job-description PDF (max ~7 MB) fits.
 app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async (req, res) => {
-  const { prompt, json, model, pdf } = req.body;
+  const { prompt, json, model, pdf, search } = req.body;
   try {
     const key = userKey(req.body);
     if (typeof prompt !== 'string' || !prompt || prompt.length > 40000) throw bad('Bad prompt');
     if (typeof model !== 'string' || !/^[\w.:-]{1,100}$/.test(model)) throw bad('Choose a model in AI settings');
     if (pdf !== undefined && (typeof pdf !== 'string' || pdf.length > 10e6 || !/^[A-Za-z0-9+/]+=*$/.test(pdf))) throw bad('That PDF could not be read');
     const parts = [...(pdf ? [{ inlineData: { mimeType: 'application/pdf', data: pdf } }] : []), { text: prompt }];
-    const d = await gemini(`${GOOGLE}/${encodeURIComponent(model)}:generateContent`, key, {
+    const ask = (web) => gemini(`${GOOGLE}/${encodeURIComponent(model)}:generateContent`, key, {
       systemInstruction: { parts: [{ text: json ? 'Return only one valid JSON object, exactly in the requested shape.' : 'Follow the instructions exactly and output only what is asked.' }] },
       contents: [{ role: 'user', parts }],
-      ...(json && { generationConfig: { responseMimeType: 'application/json' } }),
+      ...(web ? { tools: [{ google_search: {} }] } : json && { generationConfig: { responseMimeType: 'application/json' } }),
     });
+    // Google Search is refused on free keys; answer without it then. `grounded` tells the page whether links came from a real search.
+    const d = search === true ? await ask(true).catch(() => ask(false)) : await ask(false);
     const text = (d.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
     if (!text) throw new Error('Gemini returned no answer' + (d.promptFeedback?.blockReason ? ` (${d.promptFeedback.blockReason})` : ''));
     const m = json && text.match(/\{[\s\S]*\}/);
     if (json && !m) throw new Error('The model did not return the expected format; try again');
-    res.json({ result: json ? JSON.parse(m[0]) : text });
+    res.json({ result: json ? JSON.parse(m[0]) : text, grounded: !!d.candidates[0].groundingMetadata?.webSearchQueries?.length });
   } catch (e) { aiError(res, e); }
 });
 
@@ -143,6 +166,8 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).json({ er
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS dsa(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
       json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(user_id, slug));
+    CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,
+      json JSONB NOT NULL, updated BIGINT, PRIMARY KEY(user_id, id));
     CREATE TABLE IF NOT EXISTS problems(slug TEXT PRIMARY KEY, ord INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL,
       difficulty CHAR(1) NOT NULL CHECK (difficulty IN ('E','M','H')), topic TEXT NOT NULL, judge JSONB);`);
   // Seed questions from problems.json: inserts missing slugs and fills in judge data where a row has none.
