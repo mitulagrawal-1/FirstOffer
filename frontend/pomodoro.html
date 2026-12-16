@@ -23,6 +23,11 @@
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .b{height:44px}.acts .b.p{padding:0 20px;font-size:15px}
 @media(max-width:1099px){.desk{--s:clamp(280px,100vw - 34px,448px)}.desk .panel{grid-template-columns:1fr}.sheet{order:1;width:auto;border:0;border-top:1px solid var(--line)}.sheet::before{width:var(--w);margin:auto}.ctl{width:100%;padding:24px}}
 @media(max-width:899px){.desk{padding:16px}}
+#lob{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;line-height:20px}#lob p{margin:0}#lob .acts{margin-top:12px}#lob .acts .b{height:36px}#lob b{font:500 15px/20px var(--mono)}
+#who2{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;padding:0;list-style:none;color:var(--tx2);overflow-wrap:anywhere}#lerr{color:var(--bad)}#lerr:not(:empty){margin-top:8px!important}
+#join{width:min(400px,calc(100vw - 32px));padding:24px}#join h2{font-size:20px;line-height:28px;font-weight:600}#join p{margin:8px 0 16px;font-size:13px;line-height:20px;color:var(--tx2)}
+#join label{display:block;font-size:13px;line-height:20px;color:var(--tx2)}#join input{display:block;width:100%;margin-top:4px;font-size:15px;line-height:24px}#join form{margin-top:16px}
+#code{font-family:var(--mono);text-transform:uppercase}#code::placeholder{text-transform:none;font-family:var(--ui)}#join .row{display:flex;gap:8px;align-items:end}#join .row label{flex:1}#join .acts{margin-top:24px;justify-content:space-between}#join .b{height:36px;padding:0 14px;font-size:14px}#join #jerr{margin:12px 0 0;color:var(--bad)}#jerr:empty{display:none}
 #set{width:min(400px,calc(100vw - 32px))}#set form{padding:24px}#set h2{font-size:20px;line-height:28px;font-weight:600;margin-bottom:16px}
 #set label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}#set label span{flex:1}#set input{width:72px;font:15px/24px var(--mono);text-align:right}#set small{font-size:13px;color:var(--tx3)}
 #set p{margin:12px 0 24px;font-size:13px;line-height:20px;color:var(--tx3)}#set .acts{justify-content:flex-end}#set .acts .b{height:36px;padding:0 14px;font-size:14px}
@@ -37,6 +42,11 @@
    <span class=pt data-p=time role=timer></span>
    <p id=note role=status></p><p id=round></p>
    <div class=acts><button class="b p" data-act=toggle><span data-p=go></span><kbd>Space</kbd></button><button class=b data-act=reset id=rst>Reset<kbd>R</kbd></button></div>
+   <section id=lob aria-label=Lobby>
+    <div id=solo><p class=muted>Work with friends on one shared timer</p><div class=acts><button class=b id=lobb>Open or join a lobby</button></div></div>
+    <div id=inl hidden><p>Lobby <b id=lcode></b> <span class=muted>Anyone here can start, pause or reset the timer</span></p><ul id=who2 aria-label="In this lobby"></ul>
+     <div class=acts><button class=b id=copy>Copy invite link</button><button class="b g" id=lv>Leave</button></div></div>
+    <p id=lerr role=status></p></section>
   </div></section></div>
  <dialog id=set aria-labelledby=seth><form id=setf><h2 id=seth>Timer settings</h2>
   <label><span>Focus</span><input name=focus type=number min=1 max=90 required><small>min</small></label>
@@ -44,26 +54,48 @@
   <label><span>Long break</span><input name=long type=number min=1 max=90 required><small>min</small></label>
   <p>From 1 to 90 minutes. A timer already under way keeps its time</p>
   <div class=acts><button type=button class=b id=setx>Cancel</button><button class="b p">Save</button></div></form></dialog>
+ <dialog id=join aria-labelledby=joinh><h2 id=joinh>Lobby</h2><p>Everyone in a lobby shares one timer. Your own timer pauses until you leave</p>
+  <label>Your name, shown to the others<input id=nm maxlength=30 autocomplete=nickname></label>
+  <form class=row id=joinf><label>Code from a friend<input id=code maxlength=6 placeholder="6 characters" autocomplete=off spellcheck=false required></label><button class=b id=joinb>Join</button></form>
+  <p id=jerr role=alert></p>
+  <div class=acts><button class=b id=joinx>Cancel</button><button class="b p" id=open>Open a new lobby</button></div></dialog>
 <script>
-if(!localStorage.getItem('rf_token'))location.replace('./');
+if(!localStorage.getItem('rf_token')){if(location.hash)sessionStorage.setItem('rf_join',location.hash.slice(1));location.replace('./')}
 const $=s=>document.querySelector(s);
 $('#lo').onclick=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.href='./'};
 const put=(e,t)=>{if(e.textContent!=t)e.textContent=t},at=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
-Pomo.onpaint=(s,ms)=>{
+Pomo.onpaint=(s,ms,r,err)=>{
  const c=Pomo.count(s),across=Math.max(5,Math.ceil(Math.sqrt(c))),sh=$('.sheet').style,min=s.total/6e4;
  sh.setProperty('--n',across);sh.setProperty('--o',(across+2-Math.ceil(c/across))>>1);
  const focus=s.mode=='focus',on=Pomo.active(s),n=s.done%4+1;
  for(const b of document.querySelectorAll('.modes button'))b.setAttribute('aria-pressed',b.dataset.act==s.mode);
  put($('#note'),s.over?(focus?'Break over, back to work':'Focus done, take a break'):s.end?'Ends at '+at.format(s.end):on?'Paused':min>30?`${min} minutes, about ${Math.ceil(min/30)} a square`:min==1?'1 minute':`${min} minutes, one square each`);
  put($('#round'),focus?`Session ${n} of 4, then a ${n==4?'long':'short'} break`:`Session ${n} of 4 is next`);
- put($('#today'),s.done?`${s.done} session${s.done==1?'':'s'} done today`:'');
+ put($('#today'),s.done?`${s.done} session${s.done==1?'':'s'} done ${r?'together':'today'}`:'');
  $('#rst').disabled=!on;
+ $('#solo').hidden=!!r;$('#inl').hidden=!r;put($('#lerr'),err);
+ if(r){put($('#lcode'),r.code);const who=JSON.stringify(r.members);
+  if($('#who2').dataset.m!=who){$('#who2').dataset.m=who;$('#who2').replaceChildren(...r.members.map(m=>Object.assign(document.createElement('li'),{textContent:m.name+(m.you?' (you)':'')})))}}
  document.title=(on?Pomo.clock(ms)+' ':'')+'Pomodoro – ResumeForge'};
 Pomo.tick();
 const L=$('#setf').elements,M=['focus','short','long'];
 $('#setb').onclick=()=>{const len=Pomo.read().len;for(const m of M)L[m].value=len[m];$('#set').showModal()};
 $('#setx').onclick=()=>$('#set').close();
 $('#setf').onsubmit=e=>{e.preventDefault();Pomo.lengths(Object.fromEntries(M.map(m=>[m,+L[m].value])));$('#set').close()};
+/* lobby: an invite link is this page with the code after # */
+const nk='rf_name:'+localStorage.getItem('rf_email');
+function lobby(code){$('#nm').value=localStorage.getItem(nk)||(localStorage.getItem('rf_email')||'').split('@')[0].slice(0,30);$('#code').value=code;$('#open').hidden=!!code;$('#joinb').classList.toggle('p',!!code);put($('#jerr'),'');if(!$('#join').open)$('#join').showModal();$(code?'#nm':'#code').focus()}
+function invited(){const c=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(!c)return;history.replaceState(null,'',location.pathname);if(/^[A-Z0-9]{6}$/.test(c)&&Pomo.room()?.code!=c)lobby(c)}
+async function enter(code){
+ const bs=document.querySelectorAll('#join .b:not(#joinx)');put($('#jerr'),'');bs.forEach(b=>b.disabled=true);
+ try{localStorage.setItem(nk,$('#nm').value.trim());await Pomo.enter($('#nm').value,code);$('#join').close()}catch(e){put($('#jerr'),e.message)}
+ bs.forEach(b=>b.disabled=false)}
+$('#lobb').onclick=()=>lobby('');$('#joinx').onclick=()=>$('#join').close();$('#open').onclick=()=>enter();
+$('#joinf').onsubmit=e=>{e.preventDefault();enter($('#code').value.trim().toUpperCase())};
+$('#lv').onclick=Pomo.leave;
+$('#copy').onclick=async()=>{const u=location.origin+location.pathname+'#'+Pomo.room().code;
+ try{await navigator.clipboard.writeText(u);put($('#copy'),'Link copied');setTimeout(()=>put($('#copy'),'Copy invite link'),2000)}catch(_){prompt('Invite link',u)}};
+invited();addEventListener('hashchange',invited);
 addEventListener('keydown',e=>{if(Shell.typing(e)||e.repeat||document.querySelector('dialog[open]'))return;
  if(e.key==' '&&!e.target.closest('button,a')){e.preventDefault();Pomo.act('toggle')}else if(e.key.toLowerCase()=='r')Pomo.act('reset')});
 </script>

@@ -130,7 +130,9 @@ addEventListener('keydown',e=>{if(Shell.typing(e)||!$('#auth').hidden||document.
 /* login */
 let mode='login';
 function logout(){TOKEN=null;localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');$('#who').textContent='';$('#auth').hidden=false;$('#em').focus()}
-function boot(){fetch((window.API_URL||'')+'/health').catch(()=>{});if(!TOKEN)return logout();$('#auth').hidden=true;$('#who').textContent=localStorage.getItem('rf_email')||'';render()}
+function boot(){fetch((window.API_URL||'')+'/health').catch(()=>{});if(!TOKEN)return logout();
+ const inv=sessionStorage.getItem('rf_join');if(inv){sessionStorage.removeItem('rf_join');return location.replace('pomodoro.html#'+inv)} // came from a lobby invite, see pomodoro.html
+ $('#auth').hidden=true;$('#who').textContent=localStorage.getItem('rf_email')||'';render()}
 $('#lo').onclick=logout;
 $('#swap').onclick=e=>{e.preventDefault();mode=mode=='login'?'register':'login';const L=mode=='login';$('#ae').textContent='';
  $('#at').textContent=L?'Log in':'Create an account';$('#ab').textContent=L?'Log in':'Create account';

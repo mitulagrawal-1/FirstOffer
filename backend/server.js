@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { Pool, types } = require('pg');
+const rooms = require('./rooms');
 types.setTypeParser(20, Number); // BIGINT -> number
 
 const { PORT = 3000, JWT_SECRET, DATABASE_URL, FRONTEND_URL = '',
@@ -108,6 +109,37 @@ app.delete('/api/resumes/:id', requireAuth, ah(async (req, res) => {
   await pool.query('DELETE FROM resumes WHERE id=$1 AND user_id=$2', [req.params.id, req.uid]);
   res.json({ ok: true });
 }));
+
+/* Pomodoro lobbies (rooms.js). Members poll the room every few seconds, which also shows them as present */
+const roomLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, keyGenerator: (req) => String(req.uid), message: { error: 'Too many lobbies opened or joined, try again in a few minutes' } });
+const noRoom = (res) => res.status(404).json({ error: 'No lobby with that code' });
+
+app.post('/api/rooms', requireAuth, roomLimit, (req, res) => {
+  const r = rooms.create(req.uid, req.body.name, req.body.timer, Date.now());
+  r ? res.json(r) : res.status(400).json({ error: 'Bad request' });
+});
+
+app.post('/api/rooms/:code/join', requireAuth, roomLimit, (req, res) => {
+  const r = rooms.join(req.params.code.toUpperCase(), req.uid, req.body.name, Date.now());
+  if (r === 'full') return res.status(403).json({ error: 'That lobby is full' });
+  r ? res.json(r) : noRoom(res);
+});
+
+app.get('/api/rooms/:code', requireAuth, (req, res) => {
+  const r = rooms.view(req.params.code, req.uid, Date.now());
+  r ? res.json(r) : noRoom(res);
+});
+
+app.put('/api/rooms/:code', requireAuth, (req, res) => {
+  const r = rooms.change(req.params.code, req.uid, req.body.v, req.body.timer, Date.now());
+  if (r === 'bad') return res.status(400).json({ error: 'Bad request' });
+  r ? res.status(r.ok ? 200 : 409).json(r.room) : noRoom(res);
+});
+
+app.delete('/api/rooms/:code', requireAuth, (req, res) => {
+  rooms.leave(req.params.code, req.uid);
+  res.json({ ok: true });
+});
 
 /* AI: bring-your-own-key, Google Gemini only. The server has no AI key of its own; each request carries
    the user's key, which is forwarded to Google and never stored or logged here. */

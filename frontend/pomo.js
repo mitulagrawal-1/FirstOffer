@@ -1,7 +1,8 @@
 /* Pomodoro timer, on every page. State lives in this browser, per account, as {mode, left, total, end, over, done, day, len}:
    end is when a running timer finishes (0 when not running), left is what remains while it is not running,
    total is the full length of this phase, over is the phase that just finished, done counts the focus sessions finished on day,
-   len holds the chosen minutes per mode. pomodoro.html is the timer itself; other pages show it in their header while it is active. */
+   len holds the chosen minutes per mode. pomodoro.html is the timer itself; other pages show it in their header while it is active.
+   In a lobby the timer is a separate one shared through the API (backend/rooms.js); it has room set, and the user's own waits until they leave. */
 const Pomo = (() => {
   const MIN = 6e4, LEN = { focus: 25, short: 5, long: 15 }, NAME = { focus: 'Focus', short: 'Short break', long: 'Long break' };
   const dayOf = t => new Date(t).toDateString();
@@ -14,20 +15,69 @@ const Pomo = (() => {
   /* finish a timer whose time has passed and line up the next phase: every 4th focus session earns the long break */
   function settle(s, now) {
     if (s.end && s.end <= now) {
-      const over = s.mode, day = dayOf(s.end), done = (s.day == day ? s.done : 0) + (over == 'focus');
+      // a lobby counts its own sessions: members in different time zones must agree on when the long break comes
+      const over = s.mode, day = s.room ? '' : dayOf(s.end), done = (s.day == day ? s.done : 0) + (over == 'focus');
       s = { ...fresh(over != 'focus' ? 'focus' : done % 4 ? 'short' : 'long', { ...s, done, day }), over: now - s.end < 36e5 ? over : '' };
     }
-    return s.day == dayOf(now) ? s : { ...s, day: dayOf(now), done: 0 };
+    return s.room || s.day == dayOf(now) ? s : { ...s, day: dayOf(now), done: 0 };
   }
   const clock = ms => { const n = Math.ceil(ms / 1000); return String(n / 60 | 0).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0') };
 
   /* storage */
-  const key = () => 'rf_pomo:' + localStorage.getItem('rf_email');
+  const rkey = () => 'rf_room:' + localStorage.getItem('rf_email');
+  function room() { try { return JSON.parse(localStorage.getItem(rkey())) } catch (_) { return null } }
+  const key = () => 'rf_pomo:' + localStorage.getItem('rf_email') + (room() ? ':room' : '');
   function read() {
     try { const s = JSON.parse(localStorage.getItem(key())); if (LEN[s.mode] && s.left >= 0 && s.end >= 0) return { len: LEN, total: LEN[s.mode] * MIN, ...s } } catch (_) { }
     return fresh('focus');
   }
   const save = s => localStorage.setItem(key(), JSON.stringify(s));
+
+  /* lobby. The timer travels as time left, not as an end time, so members' clocks need not agree */
+  const wire = (s, now) => ({ mode: s.mode, total: s.total, left: left(s, now), run: !!s.end, over: s.over, done: s.done, len: s.len });
+  const unwire = (t, now) => ({ ...t, room: 1, day: '', left: Math.max(0, t.left), end: t.run ? now + t.left : 0 });
+  let err = '';
+  async function api(method, path, body) {
+    const r = await fetch((window.API_URL || '') + '/api/rooms' + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('rf_token') }, body: body && JSON.stringify(body) })
+      .catch(() => { throw new Error('Could not reach the server') });
+    const j = await r.json().catch(() => ({}));
+    // 409: somebody else changed the timer first; the answer is the room as it is now
+    if (!r.ok && r.status != 409) throw Object.assign(new Error(j.error || 'Could not reach the lobby'), { status: r.status });
+    return j;
+  }
+  function adopt(j, entering) {
+    const r = room();
+    if (!entering && (r?.code != j.code || j.v < r.v)) return; // left meanwhile, or an answer that arrived late
+    localStorage.setItem(rkey(), JSON.stringify({ code: j.code, v: j.v, members: j.members }));
+    if (entering || j.v > r.v) save(unwire(j.timer, Date.now()));
+    err = ''; tick();
+  }
+  /* fetch the room, or send it a new timer */
+  async function talk(s) {
+    const r = room(); if (!r || !localStorage.getItem('rf_token')) return;
+    try { adopt(await (s ? api('PUT', '/' + r.code, { v: r.v, timer: wire(s, Date.now()) }) : api('GET', '/' + r.code))) }
+    catch (e) {
+      if (room()?.code != r.code) return;
+      err = e.message;
+      if (e.status == 404) {
+        // the server restarted: a timer that is running goes on as the user's own
+        const { mode, left, total, end } = settle(read(), Date.now());
+        localStorage.removeItem(rkey()); err = 'The lobby has closed';
+        if (end) save({ ...read(), mode, left, total, end, over: '' });
+      }
+      tick();
+    }
+  }
+  const put = s => { if (room()) talk(s); else { save(s); tick() } };
+  /* join the lobby with this code, or open a new one; throws with a message to show */
+  async function enter(name, code) {
+    const j = await api('POST', code ? '/' + encodeURIComponent(code) + '/join' : '', { name, timer: code ? undefined : wire(fresh('focus', { len: read().len }), 0) }), old = room();
+    if (old && old.code != j.code) api('DELETE', '/' + old.code).catch(() => { });
+    localStorage.removeItem(rkey());
+    const now = Date.now(), own = settle(read(), now); if (own.end) save(toggle(own, now)); // their own timer pauses
+    adopt(j, true);
+  }
+  function leave() { const r = room(); localStorage.removeItem(rkey()); err = ''; tick(); if (r) api('DELETE', '/' + r.code).catch(() => { }) }
 
   /* at most 30 squares: one a minute up to 30 minutes, one every 2 up to 60, every 3 up to 90 */
   const count = s => { const n = s.total / MIN; return Math.ceil(n / Math.ceil(n / 30)) };
@@ -45,7 +95,7 @@ const Pomo = (() => {
   const $$ = q => document.querySelectorAll(q), text = (q, t) => $$(q).forEach(e => { if (e.textContent != t) e.textContent = t });
   let armed = 0, el, onpaint = () => { };
   function tick() {
-    const now = Date.now(), was = read(), s = settle(was, now);
+    const now = Date.now(), was = read(), s = settle(was, now), r = room();
     if (s != was) { save(s); if (was.end && s.over) chime() }
     // the interval below can be slowed to once a minute in a hidden tab; a single timeout is not
     if (s.end != armed) { armed = s.end; if (armed) setTimeout(tick, armed - now + 20) }
@@ -53,7 +103,7 @@ const Pomo = (() => {
     document.documentElement.toggleAttribute('data-pomo', on);
     if (el) el.hidden = !on;
     text('[data-p=time]', clock(ms));
-    text('[data-p=mode]', s.over ? NAME[s.over] + ' done' : NAME[s.mode]);
+    text('[data-p=mode]', (s.over ? NAME[s.over] + ' done' : NAME[s.mode]) + (r ? err ? ', lobby offline' : `, ${r.members.length} in lobby` : ''));
     text('[data-p=go]', s.end ? 'Pause' : s.over ? s.mode == 'focus' ? 'Start focus' : 'Start break' : on ? 'Resume' : 'Start');
     text('#pomo [data-act=reset]', s.over ? 'Dismiss' : 'End');
     for (const g of $$('.sqs')) {
@@ -61,13 +111,12 @@ const Pomo = (() => {
       if (g.childElementCount != n) g.innerHTML = squares(n);
       [...g.children].forEach((sq, i) => { const f = Math.min(1, Math.max(0, gone - i)), p = sq.firstChild; p.style.strokeDashoffset = 1 - f; p.style.opacity = f ? 1 : 0 });
     }
-    onpaint(s, ms);
+    onpaint(s, ms, r, err);
   }
-  function lengths(len) { save(setLen(settle(read(), Date.now()), len)); tick() }
+  function lengths(len) { put(setLen(settle(read(), Date.now()), len)) }
   function act(name) {
     const now = Date.now(), s = settle(read(), now);
-    save(name == 'toggle' ? toggle(s, now) : fresh(name == 'reset' ? s.mode : name, s));
-    tick();
+    put(name == 'toggle' ? toggle(s, now) : fresh(name == 'reset' ? s.mode : name, s));
   }
   // two soft notes; stays silent if the browser blocks sound on a page nobody has clicked yet
   function chime() {
@@ -104,7 +153,9 @@ const Pomo = (() => {
     }
     document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act) });
     tick(); setInterval(tick, 250);
+    talk(); setInterval(talk, 3000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) talk() });
   }
-  return { init, place, lengths, setLen, count, act, read, tick, settle, toggle, active, left, clock, fresh, LEN, set onpaint(f) { onpaint = f } };
+  return { init, place, room, enter, leave, wire, unwire, lengths, setLen, count, act, read, tick, settle, toggle, active, left, clock, fresh, LEN, set onpaint(f) { onpaint = f } };
 })();
 if (typeof module != 'undefined') module.exports = Pomo;

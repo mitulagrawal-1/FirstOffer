@@ -4,7 +4,7 @@ Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
 frontend/   index.html (home + login), resume.html, dsa.html, cat.html, pomodoro.html, shell.js, pomo.js, base.css, config.js -> Vercel
-backend/    server.js, package.json      -> Render
+backend/    server.js, rooms.js, package.json-> Render
 render.yaml                              -> Render blueprint (API + database)
 ```
 
@@ -61,6 +61,8 @@ Resources, chat (last 40 messages), the latest quiz and all quiz scores are stor
 
 ## Pomodoro
 `frontend/pomodoro.html` (**Pomodoro** in the sidebar) runs 25 minutes of focus, then a 5 minute break, with 15 minutes after every 4th session (**Timer settings** changes all three, 1 to 90 minutes); each phase waits for you to start it. While a timer is running, paused or just finished, every other page shows it in its header, beside the title (`frontend/pomo.js`, loaded before `shell.js`). It is saved only in that browser (`localStorage`, per account), so it keeps counting across pages and reloads. Space starts and pauses, R resets. The flight between the page and the header is a cross-document view transition; browsers without it slide the timer in.
+
+**Lobby:** **Open or join a lobby** on that page gives a 6-character code and an invite link (`pomodoro.html#CODE`; someone signed out logs in first). Up to 20 people share one timer, and anyone in the lobby can start, pause, reset or change its lengths. Browsers fetch it every 3 seconds (`/api/rooms`, `backend/rooms.js`); someone not heard from for 90 seconds is no longer listed. The user's own timer pauses while they are in a lobby. Lobbies are kept in the API's memory, not in Postgres: a restart or deploy closes them, and a timer that was running goes on as each person's own.
 
 ## AI: bring your own key (Google Gemini)
 ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
