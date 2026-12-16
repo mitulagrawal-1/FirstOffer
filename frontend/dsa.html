@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
 <link rel="stylesheet" href="base.css">
-<link rel="expect" href="#list" blocking="render"><!-- paint once the timer strip is in, so it can fly there -->
+<link rel="expect" href="#list" blocking="render"><!-- paint once the timer is in, so it can fly there -->
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
 <script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script>
 <style>
@@ -81,7 +81,7 @@ body.drag{user-select:none}body.drag iframe,body.drag #cm{pointer-events:none}
 </style></head><body class=shell>
 <script>Shell.init('dsa')</script>
 <main id=list>
- <div class=bar><h1>DSA</h1><span class=sp></span><span id=lst></span><button class="b" id=pick>Pick one</button></div>
+ <div class=bar><h1>DSA</h1><span class=sp></span><span id=lst></span><button class="b" id=pick>Pick one</button></div><script>Pomo.place()</script>
  <div class=wrap>
   <section class="tally panel" id=tally aria-label="Problems solved per day, last 26 weeks"><div class=ticks id=ticks></div><p id=sum aria-live=polite></p></section>
   <section class="grp panel" aria-labelledby=rvh><h2 id=rvh>Revise later<span class=n id=rvn></span></h2>
@@ -252,7 +252,7 @@ function renderDesc(){const p=BY[cur];
   :`<p class=hintk>This problem has no built-in judge. Read and submit it on <a href="${LC(cur)}" target=_blank rel=noopener>LeetCode</a>, then keep your solution in the editor.</p>`;
  h+=`<div id=hint aria-live=polite></div><h2 id=nh>Notes</h2><textarea id=pn aria-labelledby=nh placeholder="Approach, complexity, edge cases">${esc(P[cur]?.notes||'')}</textarea>`;
  $('#desc').innerHTML=h;$('#desc').scrollTop=0;$('#pn').oninput=e=>{pr(cur).notes=e.target.value;queue(cur)};renderHead()}
-function openIde(s){if(!BY[s]){location.hash='#/';return}cur=s;J=JUDGE[s]||null;localStorage.setItem('rf_last:'+localStorage.getItem('rf_email'),s);$('#list').hidden=true;$('#ide').hidden=false;$('#ist').append($('#st'));document.title=BY[s].t+' – ResumeForge';
+function openIde(s){if(!BY[s]){location.hash='#/';return}cur=s;J=JUDGE[s]||null;localStorage.setItem('rf_last:'+localStorage.getItem('rf_email'),s);$('#list').hidden=true;$('#ide').hidden=false;$('#ist').append($('#st'));Pomo.place();document.title=BY[s].t+' – ResumeForge';
  $('#work').classList.toggle('nj',!J);$('#ext').href=LC(s);$('#lang').value=lang;renderDesc();$('#res').innerHTML='<p class=hintk>Run your code to see results here</p>';loadCode()}
 async function loadCode(){try{await editor()}catch(_){$('#cm').innerHTML='<p class=ld>The editor could not load. Check your connection and reload</p>';return}
  const k=cur+':'+lang;models[k]||=monaco.editor.createModel(P[cur]?.code?.[lang]||starter(J,lang),lang=='js'?'javascript':'python');
@@ -306,7 +306,7 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;
 function route(){const m=location.hash.match(/^#\/p\/([\w-]+)/);if(m)return openIde(m[1]);
  const t=location.hash.match(/^#\/t\/(.+)/);if(t){F.topic=decodeURIComponent(t[1]);history.replaceState(null,'','#/')}
  focusMode(false);
- $('#ide').hidden=true;$('#list').hidden=false;$('#lst').append($('#st'));document.title='DSA – ResumeForge';renderList();
+ $('#ide').hidden=true;$('#list').hidden=false;$('#lst').append($('#st'));Pomo.place();document.title='DSA – ResumeForge';renderList();
  if(location.hash=='#/revise')$('#rvh').scrollIntoView();
  if(cur){const i=ROWS.findIndex(p=>p.slug==cur);if(i>=0)select(i)}}
 addEventListener('hashchange',()=>{flush();route()});

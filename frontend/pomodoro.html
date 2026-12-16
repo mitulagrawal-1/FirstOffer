@@ -4,29 +4,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="base.css">
-<link rel="expect" href="#main" blocking="render"><!-- paint once the timer strip is in, so it can fly there -->
+<link rel="expect" href="#main" blocking="render"><!-- paint once the timer is in, so it can fly there -->
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
 <script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script>
 <style>
-/* --c is one notebook square; the sheet is 7 by 7 of them with the timer in the middle 5 by 5 */
-.desk{--c:clamp(48px,min((100vh - 104px)/7,(100vw - 296px)/14),88px);max-width:1304px;padding:24px 32px}
+/* the sheet is --s wide; --n timer squares across plus a margin of one each side make --c, one notebook square. --o is the empty rows above */
+.desk{--s:clamp(336px,min(100vh - 104px,(100vw - 296px)/2),616px);max-width:1304px;padding:24px 32px}
 .desk .panel{display:grid;grid-template-columns:auto minmax(0,1fr);padding:0;overflow:hidden}
-.sheet{position:relative;display:grid;place-items:center;width:calc(var(--c)*7);height:calc(var(--c)*7);border-right:1px solid var(--line);background:var(--bg)}
+.sheet{--n:5;--o:1;--c:round(down,var(--s)/(var(--n) + 2),1px);--w:calc(var(--c)*(var(--n) + 2));position:relative;display:grid;place-items:start center;width:calc(var(--w) + 1px);height:var(--w);border-right:1px solid var(--line);background:var(--bg)}
 .sheet::before{content:"";position:absolute;inset:0;background:var(--line);-webkit-mask:var(--grid) 0 0/var(--c) var(--c);mask:var(--grid) 0 0/var(--c) var(--c);
  --grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cpath d='M0 0H999M0 0V999' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
-.sheet .sqs{position:relative;display:grid;grid-template-columns:repeat(5,var(--c))}
+.sheet .sqs{position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c);margin-top:calc(var(--o)*var(--c))}
 .sheet svg{width:calc(var(--c) + 1px);height:calc(var(--c) + 1px)}
 .ctl{align-self:center;padding:32px 48px}
 .modes{display:flex;flex-wrap:wrap;gap:8px}.modes [aria-pressed=true]{background:var(--s3);color:var(--tx);border-color:var(--tx3)}
 .ctl .pt{display:block;width:fit-content;margin:24px 0 8px;font-size:clamp(72px,9vw,128px);line-height:1}
 #note{margin:0;font-size:17px;line-height:24px}#round{margin:4px 0 32px;font-size:14px;line-height:20px;color:var(--tx2)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .b{height:44px}.acts .b.p{padding:0 20px;font-size:15px}
-@media(max-width:1099px){.desk{--c:clamp(40px,(100vw - 34px)/7,64px)}.desk .panel{grid-template-columns:1fr}.sheet{order:1;width:auto;border:0;border-top:1px solid var(--line)}.sheet::before{width:calc(var(--c)*7);margin:auto}.ctl{width:100%;padding:24px}}
+@media(max-width:1099px){.desk{--s:clamp(280px,100vw - 34px,448px)}.desk .panel{grid-template-columns:1fr}.sheet{order:1;width:auto;border:0;border-top:1px solid var(--line)}.sheet::before{width:var(--w);margin:auto}.ctl{width:100%;padding:24px}}
 @media(max-width:899px){.desk{padding:16px}}
+#set{width:min(400px,calc(100vw - 32px))}#set form{padding:24px}#set h2{font-size:20px;line-height:28px;font-weight:600;margin-bottom:16px}
+#set label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}#set label span{flex:1}#set input{width:72px;font:15px/24px var(--mono);text-align:right}#set small{font-size:13px;color:var(--tx3)}
+#set p{margin:12px 0 24px;font-size:13px;line-height:20px;color:var(--tx3)}#set .acts{justify-content:flex-end}#set .acts .b{height:36px;padding:0 14px;font-size:14px}
 </style></head><body class=shell>
 <script>Shell.init('pomo')</script>
 <main id=main>
- <div class=bar><h1>Pomodoro</h1><span class=sp></span><span class=muted id=today></span></div>
+ <div class=bar><h1>Pomodoro</h1><span class=sp></span><span class=muted id=today></span><button class=b id=setb>Timer settings</button></div>
  <div class=desk><section class=panel aria-label=Timer>
   <div class=sheet aria-hidden=true><div class=sqs></div></div>
   <div class=ctl>
@@ -35,20 +38,32 @@
    <p id=note role=status></p><p id=round></p>
    <div class=acts><button class="b p" data-act=toggle><span data-p=go></span><kbd>Space</kbd></button><button class=b data-act=reset id=rst>Reset<kbd>R</kbd></button></div>
   </div></section></div>
+ <dialog id=set aria-labelledby=seth><form id=setf><h2 id=seth>Timer settings</h2>
+  <label><span>Focus</span><input name=focus type=number min=1 max=90 required><small>min</small></label>
+  <label><span>Short break</span><input name=short type=number min=1 max=90 required><small>min</small></label>
+  <label><span>Long break</span><input name=long type=number min=1 max=90 required><small>min</small></label>
+  <p>From 1 to 90 minutes. A timer already under way keeps its time</p>
+  <div class=acts><button type=button class=b id=setx>Cancel</button><button class="b p">Save</button></div></form></dialog>
 <script>
 if(!localStorage.getItem('rf_token'))location.replace('./');
 const $=s=>document.querySelector(s);
 $('#lo').onclick=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.href='./'};
 const put=(e,t)=>{if(e.textContent!=t)e.textContent=t},at=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 Pomo.onpaint=(s,ms)=>{
+ const c=Pomo.count(s),across=Math.max(5,Math.ceil(Math.sqrt(c))),sh=$('.sheet').style,min=s.total/6e4;
+ sh.setProperty('--n',across);sh.setProperty('--o',(across+2-Math.ceil(c/across))>>1);
  const focus=s.mode=='focus',on=Pomo.active(s),n=s.done%4+1;
  for(const b of document.querySelectorAll('.modes button'))b.setAttribute('aria-pressed',b.dataset.act==s.mode);
- put($('#note'),s.over?(focus?'Break over, back to work':'Focus done, take a break'):s.end?'Ends at '+at.format(s.end):on?'Paused':`${Pomo.LEN[s.mode]} minutes, one square each`);
+ put($('#note'),s.over?(focus?'Break over, back to work':'Focus done, take a break'):s.end?'Ends at '+at.format(s.end):on?'Paused':min>30?`${min} minutes, about ${Math.ceil(min/30)} a square`:min==1?'1 minute':`${min} minutes, one square each`);
  put($('#round'),focus?`Session ${n} of 4, then a ${n==4?'long':'short'} break`:`Session ${n} of 4 is next`);
  put($('#today'),s.done?`${s.done} session${s.done==1?'':'s'} done today`:'');
  $('#rst').disabled=!on;
  document.title=(on?Pomo.clock(ms)+' ':'')+'Pomodoro – ResumeForge'};
 Pomo.tick();
+const L=$('#setf').elements,M=['focus','short','long'];
+$('#setb').onclick=()=>{const len=Pomo.read().len;for(const m of M)L[m].value=len[m];$('#set').showModal()};
+$('#setx').onclick=()=>$('#set').close();
+$('#setf').onsubmit=e=>{e.preventDefault();Pomo.lengths(Object.fromEntries(M.map(m=>[m,+L[m].value])));$('#set').close()};
 addEventListener('keydown',e=>{if(Shell.typing(e)||e.repeat||document.querySelector('dialog[open]'))return;
  if(e.key==' '&&!e.target.closest('button,a')){e.preventDefault();Pomo.act('toggle')}else if(e.key.toLowerCase()=='r')Pomo.act('reset')});
 </script>
