@@ -445,5 +445,5 @@ function pdf(){const J=window.jspdf;if(!J){toast('PDF library did not load, chec
  if(R.sum.trim()){head('Summary');put(R.sum,fs,'normal',m,W)}
  R.order.forEach(k=>{const a=live(k);if(!a.length)return;head(SEC[k]);a.forEach(e=>{if(k=='skills'){d.setFont(fam,'bold');d.setFontSize(fs);const lb=e.h?cl(e.h)+': ':'',w0=d.getTextWidth(lb),y0=y;put(e.b,fs,'normal',m+w0,W-w0);if(lb){d.setFont(fam,'bold');d.text(lb,m,y0+fs*(lh/2+.32))}}else{row(e.h,e.d,'bold');row(e.s,e.l,'italic');bul(e.b)}y+=fs*.3})});
  d.save((R.title||'resume').replace(/[^\w\-]+/g,'_')+'.pdf');toast('Exported')}
-show(false);boot();
+show(!location.hash);boot(); // editor first only when Home linked a resume (#id / #new)
 </script></body></html>
