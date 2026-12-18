@@ -8,7 +8,7 @@ root.innerHTML = `<style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 section{width:min(320px,calc(100vw - 32px));max-height:min(480px,calc(100vh - 32px));overflow:auto;display:grid;gap:8px;padding:12px 16px;border:1px solid #3A3733;border-radius:12px;background:#1C1B19;color:#ECE8E1;font:14px/20px system-ui,sans-serif}
 header{display:flex;align-items:center;gap:8px}h1{flex:1;min-width:0;margin:0;font-size:15px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-p{margin:0}#state:empty{display:none}#pomo{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#968F86}#pomo b{color:#ECE8E1;font:500 20px/24px ui-monospace,Consolas,monospace}#pomo b:empty{display:none}.m{color:#968F86;font-size:13px}.ok{color:#7CC4A4}.bad{color:#E08A7C}a{color:inherit}
+p{margin:0}#state:empty{display:none}#pomo{display:flex;align-items:center;gap:8px;font-size:13px;color:#968F86}#pomo button{margin-left:auto;height:30px;padding:0 12px;font-size:13px}#pomo b{color:#ECE8E1;font:500 20px/24px ui-monospace,Consolas,monospace}#pomo b:empty{display:none}.m{color:#968F86;font-size:13px}.ok{color:#7CC4A4}.bad{color:#E08A7C}a{color:inherit}
 button{height:36px;padding:0 14px;border:1px solid #3A3733;border-radius:8px;background:#262421;color:inherit;font:500 14px/20px system-ui,sans-serif;cursor:pointer}button:hover{background:#2F2D29}
 button:disabled{opacity:.4;cursor:default}.p{background:#7CC4A4;border-color:#7CC4A4;color:#161513}.p:hover{background:#8CCBAE}
 .g{height:30px;padding:0 10px;border-color:transparent;background:none;color:#ABA59C;font-size:13px;font-weight:400}.open{height:40px;border-radius:12px;background:#1C1B19;color:#ECE8E1}
@@ -19,7 +19,7 @@ summary{cursor:pointer;color:#968F86;font-size:13px}details div{margin-top:8px}
 </style>
 <button class=open id=show></button>
 <section aria-label=ResumeForge><header><h1></h1><button class=g id=hide>Hide</button></header>
-<p id=pomo role=timer><span></span><b></b><span></span></p>
+<div id=pomo><span role=timer><span></span> <b></b></span><button id=play></button></div>
 <p id=state class=m role=status></p><a id=go target=_blank rel=noopener hidden></a>
 <div id=tools><div id=hints aria-live=polite></div><textarea rows=2 maxlength=500 placeholder="What are you stuck on? Optional" aria-label="What are you stuck on? Optional"></textarea></div>
 <button class=p id=help></button><button id=check>Check with LeetCode</button></section>`;
@@ -45,10 +45,10 @@ function paint() {
   if (old.length) { const d = document.createElement('details'); d.append(node('summary', 'Earlier hints'), ...old); $('#hints').append(d); }
 }
 function time() {
-  const f = face(timer, Date.now()), [name, left, spent] = $('#pomo').children;
+  const f = face(timer, Date.now()), [name, left] = $('#pomo [role=timer]').children;
   $('#pomo').hidden = !f;
   $('#show').textContent = f ? `${f.name} ${f.left || ''}` : S?.done ? 'ResumeForge: done' : 'ResumeForge';
-  if (f) { name.textContent = f.name; left.textContent = f.left || ''; spent.textContent = f.left ? `left, ${f.spent} spent` : ''; }
+  if (f) { name.textContent = f.name; left.textContent = f.left || ''; $('#play').hidden = !f.left || f.room; $('#play').textContent = f.run ? 'Pause' : 'Resume'; }
   else if (timer) { timer = null; paint(); } // finished long ago: the panel may have nothing left to show
 }
 const finished = (p) => { S.done = true; busy = ''; say(`Done. ${p.completed} of ${p.total} in your sheet`, 'ok'); paint(); };
@@ -100,6 +100,7 @@ $('#help').onclick = async () => {
   paint();
 };
 $('#check').onclick = () => check(0);
+$('#play').onclick = async () => { const r = await ask({ do: 'toggle' }); if (r.ok !== undefined) { timer = r.ok; time(); } };
 $('#hide').onclick = () => { small = true; paint(); $('#show').focus(); };
 $('#show').onclick = () => { small = false; paint(); $('#hide').focus(); };
 // typing in the panel must not trigger LeetCode's own shortcuts

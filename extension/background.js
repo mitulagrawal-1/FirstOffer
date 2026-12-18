@@ -1,5 +1,6 @@
 /* Talks to the ResumeForge API for the other scripts, and keeps asking LeetCode (through the API) after a tab is closed.
    The worker is stopped whenever it is idle, so anything it must remember is in chrome.storage and anything it must do later is an alarm */
+importScripts('timer.js');
 const API = 'https://firstoffer.onrender.com', SITE = 'https://firstofferai.vercel.app';
 // content scripts run inside web pages: keep the login and the Gemini key out of their reach
 chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
@@ -49,8 +50,21 @@ chrome.tabs.onRemoved.addListener(leave);
 
 const DO = {
   async login({ login }) { await (login ? chrome.storage.local.set({ login }) : chrome.storage.local.remove('login')); },
-  async timer({ timer }) { await chrome.storage.local.set({ timer }); await tell({ rf: 'timer', timer }); },
+  /* from ResumeForge. pending: paused or resumed on LeetCode and not yet written on ResumeForge, which is answered with that timer to write */
+  async timer({ timer }) {
+    const { timer: was, pending } = await chrome.storage.local.get(['timer', 'pending']);
+    if (pending && timer && !timer.room && JSON.stringify(timer) !== JSON.stringify(was)) return was;
+    await chrome.storage.local.set({ timer, pending: false }); await tell({ rf: 'timer', timer });
+  },
   pomo: async () => (await chrome.storage.local.get('timer')).timer,
+  /* from LeetCode; a lobby timer is shared through the API, so it is paused on ResumeForge only */
+  async toggle() {
+    const { timer } = await chrome.storage.local.get('timer'), f = face(timer, Date.now());
+    if (!f?.left || f.room) return timer;
+    const next = flip(timer, Date.now());
+    await chrome.storage.local.set({ timer: next, pending: true }); await tell({ rf: 'timer', timer: next });
+    return next;
+  },
   async start({ slug }, tab) {
     const s = await api('POST', 'practice', { slug }), k = key(tab);
     if ((await chrome.storage.session.get(k))[k] !== s.id) await leave(tab); // another problem was open in this tab
