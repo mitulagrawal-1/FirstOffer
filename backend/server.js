@@ -70,6 +70,27 @@ app.get('/api/me', requireAuth, ah(async (req, res) => {
   rows.length ? res.json(rows[0]) : res.status(401).json({ error: 'Session expired, please log in again' });
 }));
 
+/* the CAT plan's ticks (the activity rows Friends reads) and rest-day changes, so they follow the account to any browser */
+app.get('/api/me/cat', requireAuth, ah(async (req, res) => {
+  const [t, u] = await Promise.all([pool.query("SELECT item, at FROM activity WHERE user_id=$1 AND kind='cat'", [req.uid]),
+    pool.query('SELECT cat_rest FROM users WHERE id=$1', [req.uid])]);
+  res.json({ done: Object.fromEntries(t.rows.map(r => [r.item, Number(r.at)])), rest: u.rows[0]?.cat_rest || {} });
+}));
+
+app.put('/api/me/cat', requireAuth, ah(async (req, res) => {
+  const s = profile.catState(req.body);
+  if (!s) return res.status(400).json({ error: 'Bad request' });
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    if (s.rest) await db.query('UPDATE users SET cat_rest=$2 WHERE id=$1', [req.uid, JSON.stringify(s.rest)]);
+    if (s.ticks.length) await db.query(`INSERT INTO activity(user_id,kind,item,at) SELECT $1,'cat',i,a FROM unnest($2::text[],$3::bigint[]) AS x(i,a)
+      ON CONFLICT DO NOTHING`, [req.uid, s.ticks.map(x => x[0]), s.ticks.map(x => x[1])]);
+    await db.query('COMMIT');
+  } catch (e) { await db.query('ROLLBACK').catch(() => { }); throw e } finally { db.release() }
+  res.json({ ok: true });
+}));
+
 app.put('/api/me', requireAuth, ah(async (req, res) => {
   const { ok: me, error } = profile.read(req.body);
   if (error) return res.status(400).json({ error });
@@ -96,7 +117,7 @@ app.put('/api/resumes/:id', requireAuth, ah(async (req, res) => {
 const finished = (uid, kind, item, at, db = pool) => db.query(`INSERT INTO activity(user_id,kind,item,at) VALUES($1,$2,$3,$4)
   ON CONFLICT(user_id,kind,item) DO UPDATE SET at=EXCLUDED.at`, [uid, kind, item, Math.min(at, Date.now())]);
 const unfinished = (uid, kind, item) => pool.query('DELETE FROM activity WHERE user_id=$1 AND kind=$2 AND item=$3', [uid, kind, item]);
-const CAT_ID = /^\d{4}-\d\d-\d\d .{1,200}$/; // date and title
+const CAT_ID = profile.CAT_ID; // date and title
 
 /* what the user solved, newest first, for Home and the resume line. The rows Friends reads, so every page agrees */
 app.get('/api/solved', requireAuth, ah(async (req, res) => {
@@ -547,7 +568,7 @@ app.use((err, req, res, next) => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, created BIGINT);
     ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT, ADD COLUMN IF NOT EXISTS dob DATE, ADD COLUMN IF NOT EXISTS goal TEXT,
-      ADD COLUMN IF NOT EXISTS sheet TEXT;
+      ADD COLUMN IF NOT EXISTS sheet TEXT, ADD COLUMN IF NOT EXISTS cat_rest JSONB;
     CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,

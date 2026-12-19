@@ -55,10 +55,9 @@ main{display:flex;flex-direction:column;height:100dvh;min-width:0}.bar{position:
  </div>
 </main>
 <script>
-const out=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')};
+const out=Shell.logout;
 if(!localStorage.getItem('rf_token'))location.replace('./');
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('#lo').onclick=out;
 const ZIP='https://github.com/mitulagrawal-1/FirstOffer/archive/refs/heads/main.zip';
 let me=null,acc=null,cur='',row='',film=null;
 /* things to set up, in the last step. film: the demo that shows how; jobs: only for people who prepare for jobs */

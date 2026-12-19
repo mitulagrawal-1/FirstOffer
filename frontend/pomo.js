@@ -77,7 +77,7 @@ const Pomo = (() => {
     const now = Date.now(), own = settle(read(), now); if (own.end) save(toggle(own, now)); // their own timer pauses
     adopt(j, true);
   }
-  function leave() { const r = room(); localStorage.removeItem(rkey()); err = ''; tick(); if (r) api('DELETE', '/' + r.code).catch(() => { }) }
+  function leave() { const r = room(); localStorage.removeItem(rkey()); err = ''; tick(); if (r) return api('DELETE', '/' + r.code).catch(() => { }) }
 
   /* at most 30 squares: one a minute up to 30 minutes, one every 2 up to 60, every 3 up to 90 */
   const count = s => { const n = s.total / MIN; return Math.ceil(n / Math.ceil(n / 30)) };

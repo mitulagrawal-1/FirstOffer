@@ -60,7 +60,6 @@
 <script>
 if(!localStorage.getItem('rf_token')){if(location.hash)sessionStorage.setItem('rf_join',location.hash.slice(1));location.replace('./')}
 const $=s=>document.querySelector(s);
-$('#lo').onclick=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.href='./'};
 const put=(e,t)=>{if(e.textContent!=t)e.textContent=t},at=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 Pomo.onpaint=(s,ms,r,err)=>{
  const min=s.total/6e4;

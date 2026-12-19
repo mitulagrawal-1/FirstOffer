@@ -91,3 +91,11 @@ test('YouTube links: only real video addresses give an id, and titles must match
   assert.ok(Cat.alike('Percentages for CAT', 'CAT Percentages full class'));
   assert.ok(!Cat.alike('Percentages for CAT', 'Never Gonna Give You Up'));
 });
+
+test('an old browser-only copy adds only what the server lacks', () => {
+  const server = { done: { '2026-12-17 A': 5 }, rest: {} };
+  assert.deepStrictEqual(Cat.merge({ done: { '2026-12-17 A': 9, '2026-12-18 B': 7, '2026-12-19 C': 'x' }, rest: { '2026-12-20': true } }, server),
+    { done: { '2026-12-18 B': 7 }, rest: { '2026-12-20': true } });
+  assert.deepStrictEqual(Cat.merge({ rest: { '2026-12-20': true } }, { done: {}, rest: { '2026-12-21': false } }), { done: {} }); // server rest days win
+  assert.deepStrictEqual(Cat.merge(null, server), { done: {} });
+});

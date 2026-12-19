@@ -16,4 +16,15 @@ function read(b, now) {
   if (!GOALS.includes(b.goal)) return { error: 'Choose what you are preparing for' };
   return { ok: { name, dob: b.dob, goal: b.goal } };
 }
-module.exports = { read, age };
+/* PUT /api/me/cat: { rest: {"YYYY-MM-DD": true|false} } replaces the rest-day changes; { done: {"date title": time} } adds ticks
+   (moved up once from browsers that kept them locally). Malformed ticks are dropped; anything else malformed gives null */
+const CAT_ID = /^\d{4}-\d\d-\d\d .{1,200}$/, DAY = /^\d{4}-\d\d-\d\d$/;
+const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+function catState(b, now = Date.now()) {
+  const { rest, done = {} } = obj(b) ? b : {};
+  if (rest !== undefined && !(obj(rest) && Object.keys(rest).length <= 400 && Object.entries(rest).every(([d, v]) => DAY.test(d) && typeof v === 'boolean'))) return null;
+  if (!obj(done) || Object.keys(done).length > 3000) return null;
+  const ticks = Object.entries(done).filter(([k, at]) => CAT_ID.test(k) && Number.isSafeInteger(at) && at > 0).map(([k, at]) => [k, Math.min(at, now)]);
+  return { rest, ticks };
+}
+module.exports = { read, age, catState, CAT_ID };

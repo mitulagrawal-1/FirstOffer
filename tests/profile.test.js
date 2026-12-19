@@ -12,3 +12,12 @@ test('profiles are tidied, and incomplete ones refused', () => {
   assert.ok(read({ ...me, dob: '2013-12-17' }, now).ok); assert.match(read({ ...me, dob: '2013-12-18' }, now).error, /at least 13/);
   for (const bad of [null, { ...me, name: ' ' }, { ...me, name: 'x'.repeat(61) }, { ...me, dob: '2030-01-01' }, { ...me, dob: '1850-01-01' }, { ...me, goal: 'x' }]) assert.ok(read(bad, now).error);
 });
+
+test('CAT state: rest days are checked, bad ticks dropped, future times clamped', () => {
+  const { catState } = require('../backend/profile');
+  assert.deepStrictEqual(catState({ rest: { '2026-12-20': true } }, 100), { rest: { '2026-12-20': true }, ticks: [] });
+  assert.deepStrictEqual(catState({ done: { '2026-12-18 Quant': 50, '2026-12-18 Big': 500, 'nope': 1, '2026-12-19 Neg': -1 } }, 100),
+    { rest: undefined, ticks: [['2026-12-18 Quant', 50], ['2026-12-18 Big', 100]] });
+  for (const bad of [{ rest: [] }, { rest: { 'x': true } }, { rest: { '2026-12-20': 'yes' } }, { done: [] }, { rest: Object.fromEntries([...Array(401)].map((_, i) => [new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), true])) }])
+    assert.strictEqual(catState(bad), null);
+});

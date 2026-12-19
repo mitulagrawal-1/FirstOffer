@@ -59,10 +59,9 @@
 </main>
 <dialog id=ld aria-labelledby=lh><h2 id=lh>Link LeetCode</h2><div id=lb></div><p id=le role=alert class=err></p></dialog>
 <script>
-const out=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')};
+const out=Shell.logout;
 if(!localStorage.getItem('rf_token'))location.replace('./');
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('#lo').onclick=out;
 const DN={E:'Easy',M:'Medium',H:'Hard'},ic=(d,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`;
 const DOT='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',TICK=DOT+'M8 12l3 3 5-6';
 const say=(m,bad)=>{$('#said').textContent=m;$('#said').className=bad?'err':''};

@@ -103,6 +103,7 @@
     <select id=ph aria-label=Phase><option value="">All phases</option></select>
     <button class=b data-v=day>Today</button><button class=b data-v=week>Week</button><button class=b data-v=month>Month</button>
    </div>
+   <p id=caterr class=err role=alert hidden></p>
    <div id=view></div>
   </section>
  </div>
@@ -112,22 +113,24 @@
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(!localStorage.getItem('rf_token'))location.replace('./');
-$('#lo').onclick=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.href='./'};
 
-/* per account in this browser: {done:{"date title":time}, rest:{date:true|false}}; rest overrides the planned rest days */
-const STORE='rf_cat:'+localStorage.getItem('rf_email');
-const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(STORE))}catch(_){}return{done:{},rest:{},...s}};
-let S=load();
-// read again before each write, so a second open tab is not overwritten
-function change(f){S=load();f(S);localStorage.setItem(STORE,JSON.stringify(S));render()}
-addEventListener('storage',e=>{if(e.key==STORE){S=load();render()}});
+/* {done:{"date title":time}, rest:{date:true|false}}, kept on the server (GET/PUT /api/me/cat); rest overrides the planned rest days.
+   Older versions kept it in this browser under rf_cat:<email>; that copy is moved up once */
+const ME=localStorage.getItem('rf_email'),OLD='rf_cat:'+ME,MOVED='rf_cat_synced:'+ME;
+let S={done:{},rest:{}},got=false,catErr='';
+async function pull(){let s;try{s=await api('GET','me/cat')}catch(e){if(!got)catErr='Could not load your ticks: '+e.message;return render()}
+ if(!localStorage.getItem(MOVED)){let l;try{l=JSON.parse(localStorage.getItem(OLD))}catch(_){}const m=Cat.merge(l,s);
+  try{if(Object.keys(m.done).length||m.rest){await api('PUT','me/cat',m);Object.assign(s.done,m.done);if(m.rest)s.rest=m.rest}localStorage.setItem(MOVED,'1')}catch(_){} // tried again on the next load
+ }
+ S=s;got=true;catErr='';render()}
+const failed=e=>{catErr='Not saved, try again: '+e.message;render()};
 
 const HINT='Every day of the plan. Pick a day to open it';
 let E=[],P=[],REST=new Set(),view='day',open=-1;const F={sec:'',ph:''};
 const today=()=>Cat.ist(Date.now());
 let cur=today(),was=cur;
 // left open past midnight: move to the new day, which is when missed work carries over
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(cur==was)cur=t;was=t;render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(cur==was)cur=t;was=t;pull()}); // also picks up ticks from other browsers
 const fmt=(d,o)=>new Intl.DateTimeFormat(undefined,{timeZone:'UTC',...o}).format(new Date(d));
 const monday=d=>Cat.add(d,-((new Date(d).getUTCDay()+6)%7));
 const isDone=e=>!!S.done[Cat.key(e)],shown=e=>(!F.sec||e.section==F.sec)&&(!F.ph||e.phase==F.ph);
@@ -178,6 +181,7 @@ function day(){
  return bar+`<p class=empty>${all.length?'Nothing on this day matches the filters':off?'Nothing to do':'Nothing planned'}${n?`<button class="b s" data-d=${n.on}>Next: ${fmt(n.on,{weekday:'short',day:'numeric',month:'short'})}</button>`:''}</p>`}
 
 function render(){
+ $('#caterr').hidden=!catErr;$('#caterr').textContent=catErr;
  if(!E.length)return;
  const f=document.activeElement?.id; // the lists are rebuilt, so put keyboard focus back after
  P=Cat.place(E,S,today(),REST);progress();
@@ -199,14 +203,17 @@ function details(){
 
 function stepMonth(n){return new Date(Date.UTC(+cur.slice(0,4),cur.slice(5,7)-1+n,1)).toISOString().slice(0,10)}
 const step=n=>{cur=view=='month'?stepMonth(n):Cat.add(cur,view=='week'?n*7:n);render()};
-const tick=(i,on)=>{const item=Cat.key(E.find(e=>e.i==i)),at=Date.now();change(s=>{if(on)s.done[item]=at;else delete s.done[item]});Shell.done(on?'POST':'DELETE',{kind:'cat',item,at})};
+async function tick(i,on){const item=Cat.key(E.find(e=>e.i==i)),at=Date.now(),was=S.done[item];if(on)S.done[item]=at;else delete S.done[item];catErr='';render();
+ try{await api(on?'POST':'DELETE','activity',{kind:'cat',item,at})}catch(e){if(was==null)delete S.done[item];else S.done[item]=was;failed(e)}}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#ph').onchange=e=>{F.ph=e.target.value;render()};
 $$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view=='day')cur=today();render()});
 $('#secs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){F.sec=F.sec==b.dataset.s?'':b.dataset.s;render()}};
 $('#map').onmouseover=e=>{if(e.target.dataset.t)$('#mapt').textContent=e.target.dataset.t};$('#map').onmouseleave=()=>$('#mapt').textContent=HINT;
 $('#map').onclick=e=>{if(e.target.dataset.d){cur=e.target.dataset.d;view='day';render()}};
-$('#view').onclick=e=>{if(e.target.id=='rest')return change(s=>{const on=!resting(cur);if(on==REST.has(cur))delete s.rest[cur];else s.rest[cur]=on});
+async function setRest(){if(!got)return pull();const d=cur,on=!resting(d),old={...S.rest};if(on==REST.has(d))delete S.rest[d];else S.rest[d]=on;catErr='';render();
+ try{await api('PUT','me/cat',{rest:S.rest})}catch(e){S.rest=old;failed(e)}}
+$('#view').onclick=e=>{if(e.target.id=='rest')return setRest();
  const d=e.target.closest('[data-d]'),v=e.target.closest('[data-i]');
  if(d){cur=d.dataset.d;view='day';render()}else if(v){open=+v.dataset.i;details();$('#ed').showModal()}};
 $('#view').onchange=e=>{if(e.target.dataset.t)tick(+e.target.dataset.t,e.target.checked)};
@@ -218,7 +225,7 @@ $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObje
 /* AI resources and quiz. A row is what the server keeps for a task: {res, chat, quiz, tries}; run, busy and err live only in this page */
 const ROWS={};let A=null; // A: what the dialog shows {e,k,kind,btn}
 async function api(method,path,body){
- const r=await fetch((window.API_URL||'')+'/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
+ const r=await fetch((window.API_URL||'')+'/api/'+path,{method,keepalive:path=='activity',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong ('+r.status+')');return j}
 const ask=(use,prompt,search)=>{const c=Shell.ai();if(!c)throw new Error('Add your Gemini API key in AI settings');return api('POST','ai',{key:c.key,model:c[use],prompt,json:true,search})};
 const arr=x=>Array.isArray(x)?x.filter(Boolean):[];
@@ -327,6 +334,7 @@ $('#ai').oninput=e=>{if(e.target.name=='q')ROWS[A.k].draft=e.target.value}; // k
 $('#ai').onsubmit=async e=>{e.preventDefault();if(e.target.id=='qf')return submit(A.k);
  const q=e.target.elements.q.value.trim(),r=ROWS[A.k];if(!q||r.busy)return;r.draft='';await sendChat(A.k,q);$('#chat input')?.focus()};
 $('#ai').onclose=()=>{if($('#ai').open)return;const b=A.btn;A=null;document.getElementById(b)?.focus()};
+pull();
 api('GET','cat').then(a=>{for(const x of a)TRIES[x.id]||=arr(x.tries);render()}).catch(()=>{triesErr='Quiz scores could not be loaded';render()});
 
 fetch('cat-2027.md').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{

@@ -38,6 +38,7 @@ const Shell = (() => {
     document.getElementById('theme').onclick = theme;
     document.getElementById('aib').onclick = () => aiSettings();
     document.getElementById('palb').onclick = palette;
+    document.getElementById('lo').onclick = () => logout();
     const side = document.getElementById('side'), mnu = document.getElementById('mnu');
     mnu.onclick = () => mnu.setAttribute('aria-expanded', side.classList.toggle('open'));
     Pomo.init(page != 'pomo');
@@ -54,6 +55,12 @@ const Shell = (() => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status, code: j.code });
     return j;
+  }
+  /* the one logout: leaves the lobby first (needs the token), keeps the AI key, theme and timer lengths for next time */
+  async function logout() {
+    await Promise.race([Pomo.leave(), new Promise(r => setTimeout(r, 3000))]); // a sleeping free server can take a minute to answer
+    localStorage.removeItem('rf_token'); localStorage.removeItem('rf_email');
+    location.replace('./');
   }
   /* friends, requests, and what everyone finished since midnight here */
   async function friends() {
@@ -85,6 +92,7 @@ const Shell = (() => {
   function palette() {
     const d = document.getElementById('pal'), q = document.getElementById('palq');
     if (d.open) return d.close();
+    if (!localStorage.getItem('rf_token')) return; // signed out: only the sign-in form is reachable
     q.value = ''; sel = 0; draw(); d.showModal(); q.focus();
     if (!loaded && localStorage.getItem('rf_token')) api('GET', 'sheet').then(d => { loaded = d.sheets; draw() }, () => { });
   }
@@ -186,5 +194,5 @@ const Shell = (() => {
     ticks.onmouseleave = () => sum.textContent = summary;
   }
 
-  return { init, api, friends, done, typing, solvedLine, ago, days, streak, tally, mod, theme, ai, aiSettings };
+  return { init, api, logout, friends, done, typing, solvedLine, ago, days, streak, tally, mod, theme, ai, aiSettings };
 })();

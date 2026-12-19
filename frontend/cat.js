@@ -77,6 +77,12 @@ const Cat = (() => {
         'SUMMARY:' + txt(e.title), 'DESCRIPTION:' + txt(e.details), 'CATEGORIES:' + txt(e.section), 'END:VEVENT']),
       'END:VCALENDAR', ''].map(l => l && fold(l)).join('\r\n');
   }
-  return { parse, key, ist, add, place, streak, ics, study, quiz, best, score, ytid, alike };
+  /* what an old browser-only copy adds to the server's state: ticks the server lacks, and its rest days only if the server has none */
+  const merge = (local, server) => {
+    const done = {}; for (const [k, at] of Object.entries(local?.done || {})) if (!(k in server.done) && Number.isSafeInteger(at)) done[k] = at;
+    const r = local?.rest, rest = r && Object.keys(r).length && !Object.keys(server.rest).length ? r : undefined;
+    return rest ? { done, rest } : { done };
+  };
+  return { merge, parse, key, ist, add, place, streak, ics, study, quiz, best, score, ytid, alike };
 })();
 if (typeof module != 'undefined') module.exports = Cat;

@@ -46,7 +46,7 @@
 #af :is(input,select){display:block;width:100%;margin-top:4px;min-height:40px;font-size:15px}#af label small{display:block;font-size:12px;line-height:16px;color:var(--tx3);margin-top:4px}
 #af .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#af .chk{display:flex;align-items:center;gap:8px;cursor:pointer}#af .chk input{width:auto;min-height:0;margin:0;accent-color:var(--ac)}
 #af :user-invalid{border-color:var(--bad)}
-#ae{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}#ab{width:100%;height:40px;margin-top:4px}
+#ae{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}#wake{font-size:13px;margin:0 0 8px}#wake:empty{display:none}#ab{width:100%;height:40px;margin-top:4px}
 #swap{color:var(--tx)}#af .sw2{font-size:13px;color:var(--tx3);margin-top:24px}
 @media(max-width:899px){.home{padding:16px}.top,.low{grid-template-columns:1fr}#today h2{font-size:22px;line-height:28px}.figs{grid-template-columns:repeat(3,1fr)}.fig{flex-direction:column;gap:0}.fig small{margin:0}}
 @media(max-width:359px){.rows small{display:none}.bars li>*{grid-template-columns:80px minmax(0,1fr) 44px}}
@@ -89,7 +89,7 @@
    <div class=two><label>Date of birth<input id=dob type=date required min=1900-01-01 autocomplete=bday><small>Only you can see it</small></label>
    <label>Preparing for<select id=goal required><option value="">Choose</option><option value=jobs>Jobs and placements</option><option value=cat>CAT 2027</option><option value=both>Both</option></select></label></div>
   </fieldset>
-  <div id=ae role=alert></div><button class="b p" id=ab>Log in</button>
+  <div id=ae role=alert></div><p id=wake class=muted role=status></p><button class="b p" id=ab>Log in</button>
   <p class=sw2><span id=swq>No account yet?</span> <a href="#" id=swap>Create one</a></p></form></div>
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -138,11 +138,11 @@ addEventListener('keydown',e=>{if(Shell.typing(e)||!$('#auth').hidden||document.
 let mode='login';
 {const d=new Date();d.setFullYear(d.getFullYear()-13);$('#dob').max=d.toLocaleDateString('en-CA')} // 13 or older, as backend/profile.js checks
 $('#show').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
-function logout(){TOKEN=null;localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');$('#who').textContent='';$('#auth').hidden=false;$('#em').focus()}
+const gate=on=>{$('#auth').hidden=!on;$('#side').inert=$('#main').inert=on};
+function logout(){TOKEN=null;localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');$('#who').textContent='';gate(true);$('#em').focus()}
 function boot(){fetch((window.API_URL||'')+'/health').catch(()=>{});if(!TOKEN)return logout();
  const inv=sessionStorage.getItem('rf_join');if(inv){sessionStorage.removeItem('rf_join');return location.replace('pomodoro.html#'+inv)} // came from a lobby invite, see pomodoro.html
- $('#auth').hidden=true;$('#who').textContent=localStorage.getItem('rf_email')||'';render()}
-$('#lo').onclick=logout;
+ gate(false);$('#who').textContent=localStorage.getItem('rf_email')||'';render()}
 $('#swap').onclick=e=>{e.preventDefault();mode=mode=='login'?'register':'login';const L=mode=='login';$('#ae').textContent='';
  $('#at').textContent=L?'Log in':'Create an account';$('#ab').textContent=L?'Log in':'Create account';
  $('#swq').textContent=L?'No account yet?':'Already have an account?';$('#swap').textContent=L?'Create one':'Log in';$('#pw').autocomplete=L?'current-password':'new-password';$('#more').hidden=$('#more').disabled=L;$('#show').checked=false;$('#show').onchange({target:$('#show')})};
@@ -156,11 +156,11 @@ function wrong(){const f=mode=='register',on=(s,m)=>{$(s).focus();return m};
  if($('#dob').validity.rangeOverflow)return on('#dob','You must be at least 13 to use ResumeForge');
  if(!$('#dob').checkValidity())return on('#dob','Enter your date of birth');
  return $('#goal').value?'':on('#goal','Choose what you are preparing for')}
-$('#af').onsubmit=async e=>{e.preventDefault();if($('#ae').textContent=wrong())return;const b=$('#ab'),l=b.textContent;b.disabled=true;b.textContent='Please wait';
+$('#af').onsubmit=async e=>{e.preventDefault();if($('#ae').textContent=wrong())return;const b=$('#ab'),l=b.textContent;b.disabled=true;b.textContent='Please wait';const w=setTimeout(()=>$('#wake').textContent='Starting the server, this can take up to a minute',3000);
  try{const j=await API('POST','/api/auth/'+mode,{email:$('#em').value,password:$('#pw').value,...(mode=='register'&&{name:$('#nm').value,dob:$('#dob').value,goal:$('#goal').value})});
   TOKEN=j.token;localStorage.setItem('rf_token',TOKEN);localStorage.setItem('rf_email',j.email);$('#pw').value=$('#pw2').value='';
   const nk='rf_name:'+j.email;if(j.name&&!localStorage.getItem(nk))localStorage.setItem(nk,j.name.slice(0,30)); // the name lobbies suggest
   if(mode=='register'&&!sessionStorage.getItem('rf_join'))return location.assign('welcome.html');boot()}catch(err){$('#ae').textContent=err.message}
- b.disabled=false;b.textContent=l};
+ clearTimeout(w);$('#wake').textContent='';b.disabled=false;b.textContent=l};
 boot();
 </script></body></html>

@@ -55,10 +55,9 @@
 </main>
 <dialog id=fd aria-labelledby=fh><div id=fb></div><p id=ferr role=alert></p></dialog>
 <script>
-const out=()=>{localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');location.replace('./')};
+const out=Shell.logout;
 if(!localStorage.getItem('rf_token'))location.replace('./');
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('#lo').onclick=out;
 const name=f=>f.name||f.email.split('@')[0],n=(k,one,many)=>`${k} ${k==1?one:many}`;
 // only touch what changed, and keep the keyboard where it was
 function put(e,html){if(e.was==html)return;e.was=html;const k=e.contains(document.activeElement)&&document.activeElement.dataset.k;e.innerHTML=html;if(k)e.querySelector(`[data-k="${k}"]`)?.focus()}
