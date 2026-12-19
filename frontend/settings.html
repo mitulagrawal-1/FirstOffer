@@ -74,6 +74,8 @@
     <label class=opt><input type=radio name=th value=dark>Dark</label>
     <label class=opt><input type=radio name=th value=light>Light</label>
    </fieldset>
+   <h3 style="margin-top:24px">Today</h3>
+   <label class=opt><input type=checkbox id=gsb>Show Getting started</label>
   </section>
 
   <section class=panel role=tabpanel id=data aria-labelledby=t-data>
@@ -128,6 +130,9 @@ addEventListener('aichange',aiNow);aiNow();
 const thNow=()=>{$(`#thf [value=${document.documentElement.dataset.theme=='light'?'light':'dark'}]`).checked=true};
 $('#thf').onchange=e=>{if((document.documentElement.dataset.theme=='light')!=(e.target.value=='light'))Shell.theme()};
 addEventListener('themechange',thNow);thNow();
+// Getting started on Today, hidden from there (key as in index.html)
+const gsk='rf_guide_hidden:'+localStorage.getItem('rf_email');$('#gsb').checked=!localStorage.getItem(gsk);
+$('#gsb').onchange=e=>e.target.checked?localStorage.removeItem(gsk):localStorage.setItem(gsk,'1');
 
 // delete account
 $('#df').onsubmit=async e=>{e.preventDefault();const s=$('#dfs'),b=e.target.querySelector(".b"),{password}=form(e.target);

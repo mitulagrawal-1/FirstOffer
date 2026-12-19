@@ -86,9 +86,13 @@ const Shell = (() => {
     ];
     return [...extra(), ...base, ...(loaded || []).map(s => ({ label: s.name, hint: s.kind == 'number' ? 'LeetCode numbers' : 'Sheet', run: go('sheet.html?s=' + s.id) }))];
   }
+  // how each page works and the glossary (help.js), offered once something is typed
+  const helpItems = () => typeof HELP == 'undefined' ? [] : [
+    ...Object.entries(HELP).filter(([id]) => id != 'welcome').map(([id, h]) => ({ label: 'How ' + h.name + ' works', hint: 'Help', run: () => { location.href = 'welcome.html#h-' + id } })),
+    ...Object.entries(GLOSSARY).map(([id, g]) => ({ label: g.term, hint: 'Glossary', run: () => { location.href = 'welcome.html#g-' + id } }))];
   function draw() {
     const q = document.getElementById('palq').value.trim().toLowerCase();
-    items = all().filter(x => !q || x.label.toLowerCase().includes(q) || x.hint?.toLowerCase().includes(q)).slice(0, 50);
+    items = [...all(), ...(q ? helpItems() : [])].filter(x => !q || x.label.toLowerCase().includes(q) || x.hint?.toLowerCase().includes(q)).slice(0, 50);
     sel = Math.min(sel, Math.max(0, items.length - 1));
     document.getElementById('pall').innerHTML = items.map((x, i) => `<li role=option id=pal-${i} data-i=${i} aria-selected=${i == sel}${i == sel ? ' class=on' : ''}>${esc(x.label)}<small>${esc(x.hint || '')}</small></li>`).join('') || '<li class=none>No matches</li>';
     document.querySelector('#pall .on')?.scrollIntoView({ block: 'nearest' });
@@ -100,6 +104,7 @@ const Shell = (() => {
     if (!localStorage.getItem('rf_token')) return; // signed out: only the sign-in form is reachable
     q.value = ''; sel = 0; draw(); d.showModal(); q.focus();
     if (!loaded && localStorage.getItem('rf_token')) api('GET', 'sheet').then(d => { loaded = d.sheets; draw() }, () => { });
+    if (typeof HELP == 'undefined' && !document.querySelector('script[src="help.js"]')) document.head.append(Object.assign(document.createElement('script'), { src: 'help.js', onload: draw }));
   }
   function pick(i) { const x = items[i]; if (!x) return; document.getElementById('pal').close(); x.run() }
   document.addEventListener('input', e => { if (e.target.id == 'palq') { sel = 0; draw() } });

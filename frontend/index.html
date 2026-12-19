@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="expect" href="#main" blocking="render"><!-- paint once the timer is in, so it can fly there -->
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
-<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="help.js"></script><script src="cat.js"></script>
 <style>
 .home{max-width:1240px;padding:24px 32px 48px;display:grid;gap:16px}
 .top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
@@ -19,6 +19,15 @@
 #today h2 a{text-decoration:none}#today h2 a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #today .why{margin:0 0 24px;font-size:14px;line-height:20px;color:var(--tx3)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .b.p{height:44px;padding:0 20px;font-size:15px}.acts .b{height:44px}
+/* getting started: one row per thing to set up */
+#gs ul{list-style:none;margin:0;padding:0}#gs li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0}#gs li+li{border-top:1px solid var(--line)}
+#gs li>div{flex:1;min-width:0}#gs b{display:block;font-size:14px;line-height:20px;font-weight:500}#gs small{display:block;font-size:13px;line-height:20px;color:var(--tx3)}
+#gs .mk{flex:none;width:16px;height:16px;border:1.5px solid var(--ctl);border-radius:50%}#gs .ok .mk{border-color:var(--ac);background:var(--ac)}#gs .ok b{color:var(--tx2)}#gs .st{font-size:13px;color:var(--tx3)}
+/* up next beyond LeetCode: the CAT day, the last study folder */
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.next:empty{display:none}
+.next a{display:block;text-decoration:none}.next a:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.next h3{margin:8px 0 4px;font-size:17px;line-height:24px;font-weight:600}.next p{margin:0;font-size:14px;line-height:20px;color:var(--tx3)}
+[data-goal=cat] .lc{display:none}
 /* figures */
 .figs{display:grid;align-content:space-between;gap:16px}
 .fig{display:flex;align-items:baseline;gap:12px}.fig span{font-size:14px;line-height:20px;color:var(--tx2)}.fig small{margin-left:auto;font-size:12px;color:var(--tx3)}
@@ -55,7 +64,8 @@
 <main id=main>
  <div class=bar><h1>Today</h1><span class=sp></span><span class=muted id=date></span></div><script>Pomo.place()</script>
  <div class=home>
-  <div class=top>
+  <section class=panel id=gs aria-labelledby=gsh hidden><div class=ph><h2 id=gsh>Getting started</h2><span class=muted id=gsn></span><span class=sp></span><button class="b g s" id=gsx>Hide</button></div><ul id=gsl></ul></section>
+  <div class="top lc">
    <section class=panel id=today aria-labelledby=th>
     <div class=ey><span id=tlabel>Up next</span><span id=tmeta></span></div>
     <h2 id=th>Loading</h2>
@@ -63,17 +73,18 @@
     <div class=acts id=acts></div>
    </section>
    <section class="panel figs" aria-label="Your numbers">
-    <div class=fig><b class="big hot" id=fs>0</b><span>day streak</span></div>
-    <div class=fig><b class=big id=fd>0</b><span id=fdl>solved</span></div>
-    <div class=fig><b class=big id=fw>0</b><span>this week</span><small id=fwd></small></div>
+    <div class=fig><b class="big hot" id=fs>–</b><span>day streak</span></div>
+    <div class=fig><b class=big id=fd>–</b><span id=fdl>solved</span></div>
+    <div class=fig><b class=big id=fw>–</b><span>this week</span><small id=fwd></small></div>
    </section>
   </div>
-  <section class="panel tpanel" aria-labelledby=lh><div class=ph><h2 id=lh>Last 26 weeks</h2></div>
+  <div class=next id=next></div>
+  <section class="panel tpanel lc" aria-labelledby=lh><div class=ph><h2 id=lh>Last 26 weeks</h2></div>
    <div class=tally><div class=ticks id=ticks></div><p id=sum aria-live=polite></p></div></section>
   <div class=low>
-   <section class=panel aria-labelledby=ph2><h2 id=ph2>Progress</h2><ul class=bars id=diff></ul></section>
-   <section class=panel aria-labelledby=wh><h2 id=wh>Least complete</h2><ul class=bars id=weak></ul></section>
-   <section class=panel aria-labelledby=sh><h2 id=sh>Recently solved</h2><ul class=rows id=recent></ul></section>
+   <section class="panel lc" aria-labelledby=ph2><h2 id=ph2>Progress</h2><ul class=bars id=diff></ul></section>
+   <section class="panel lc" aria-labelledby=wh><h2 id=wh>Least complete</h2><ul class=bars id=weak></ul></section>
+   <section class="panel lc" aria-labelledby=sh><h2 id=sh>Recently solved</h2><ul class=rows id=recent></ul></section>
    <section class=panel aria-labelledby=rh><div class=ph><h2 id=rh>Resume</h2><span class=sp></span><a class="b s" href="resume.html#new">New resume</a></div><ul class=rows id=res></ul></section>
   </div>
  </div>
@@ -97,17 +108,35 @@ let TOKEN=localStorage.getItem('rf_token');
 async function API(m,u,b){const r=await fetch((window.API_URL||'')+u,{method:m,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined});
  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status==401&&TOKEN)logout();throw new Error(j.error||'Request failed')}return j}
 const none=t=>`<li class=none>${esc(t)}</li>`;
+/* getting started (CHECKLIST in help.js). F: what the server says is done; the rest is read from this browser */
+let F={},GOAL;const desktop=matchMedia('(pointer:fine)').matches&&!!window.chrome,hid=()=>'rf_guide_hidden:'+localStorage.getItem('rf_email');
+function guide(){const g=checklistState(GOAL,{...F,ai:!!Shell.ai(),ext:!!document.documentElement.dataset.rfExt,desktop});
+ $('#gs').hidden=g.done==g.total||!!localStorage.getItem(hid());$('#gsn').textContent=`${g.done} of ${g.total} done`;
+ $('#gsl').innerHTML=g.items.map(c=>`<li${c.done?' class=ok':''}><span class=mk></span><div><b>${esc(c.name)}<span class=vh>${c.done?', done':''}</span></b><small>${c.skip?'Needs Chrome or Edge on a computer. Use Mark complete instead':esc(c.why)}</small></div>${c.done?'<span class=st aria-hidden=true>Done</span>':c.skip?'':c.do=='ai'?`<button class="b s" data-ai>Do it<span class=vh>: ${esc(c.name)}</span></button>`:`<a class="b s" href="${c.do}">Do it<span class=vh>: ${esc(c.name)}</span></a>`}</li>`).join('')}
+$('#gsl').onclick=e=>{if(e.target.closest('[data-ai]'))Shell.aiSettings('Paste your Gemini key to turn on AI')};
+$('#gsx').onclick=()=>{localStorage.setItem(hid(),'1');$('#gs').hidden=true};
+addEventListener('aichange',guide);
+/* today in the CAT plan, placed the way cat.html places it */
+let PLAN=null;const plan=()=>PLAN||=fetch('cat-2027.md').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const a=Cat.parse(t);return{E:a.filter(e=>e.type!='rest'),REST:new Set(a.filter(e=>e.type=='rest').map(e=>e.date))}}).catch(e=>{PLAN=null;throw e});
+const card=(href,label,title,why)=>`<section class=panel><a href="${href}"><div class=ey>${esc(label)}</div><h3>${esc(title)}</h3><p>${esc(why)}</p></a></section>`;
+function catCard(cs,P){if(!cs||!P)return card('cat.html','CAT 2027 plan','Open the plan','Could not load today\'s tasks');
+ const t=Cat.ist(Date.now()),day=Cat.place(P.E,cs,t,P.REST).filter(e=>e.on==t&&e.type!='exam'),left=day.filter(e=>!cs.done[Cat.key(e)]);
+ return card('cat.html','Today in the CAT plan',left[0]?.title||(day.length?'All done for today':'Nothing planned today'),day.length?`${day.length-left.length} of ${day.length} tasks done`:'Take the day off or get ahead')}
 const DN={E:'Easy',M:'Medium',H:'Hard'};
 const bar=(label,n,of,href,d)=>{const inner=`<b${d?` class="dif ${d}"`:''}>${esc(label)}</b><s class="meter${d?' '+d:''}"><i style="width:${of?n/of*100:0}%"></i></s><em>${n}/${of}</em>`;return `<li>${href?`<a href="${href}">${inner}</a>`:`<div>${inner}</div>`}</li>`};
 const btn=(href,key,label,p)=>`<a class="b${p?' p':''}" href="${href}" data-k=${key}>${esc(label)}<kbd>${key.toUpperCase()}</kbd></a>`;
 
 async function render(){
  $('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(new Date());
- const[q,p,r]=await Promise.allSettled([Shell.api('GET','sheet/mine'),Shell.api('GET','solved'),API('GET','/api/resumes')]);
+ const[q,p,r,me,c,st,pl]=await Promise.allSettled([Shell.api('GET','sheet/mine'),Shell.api('GET','solved'),API('GET','/api/resumes'),Shell.api('GET','me'),Shell.api('GET','me/cat'),Shell.api('GET','study'),plan()]);
  if(q.reason?.status==401)return logout();
+ const v=x=>x.status=='fulfilled'?x.value:null;GOAL=v(me)?.goal;document.body.dataset.goal=GOAL||'';
+ F={follow:!!v(q)?.sheet,link:!!v(q)?.account?.verified,cat:!!Object.keys(v(c)?.done||{}).length,study:!!v(st)?.some(f=>f.docs),resume:!!v(r)?.length};guide();
+ const f0=v(st)?.[0];
+ $('#next').innerHTML=(GOAL!='jobs'?catCard(v(c),v(pl)):'')+(f0?card('study.html#'+f0.id,'Study folder',f0.name,`${f0.docs} document${f0.docs==1?'':'s'}`):'');
  const L=r.status=='fulfilled'?r.value.slice().sort((a,b)=>b.updated-a.updated):[];
  $('#res').innerHTML=L.slice(0,3).map((x,i)=>`<li><a href="resume.html#${encodeURIComponent(x.id)}"${i?'':' data-k=e'}><span>${esc(x.title||'Untitled resume')}</span><small>Edited ${Shell.ago(x.updated)}</small>${i?'':'<kbd>E</kbd>'}</a></li>`).join('')||none(r.status=='fulfilled'?'No resumes yet':'Could not load your resumes');
- if(q.status!='fulfilled'||p.status!='fulfilled'){$('#th').textContent='Could not load your progress';$('#twhy').textContent='Check your connection and reload';return}
+ if(q.status!='fulfilled'||p.status!='fulfilled'){$('#th').textContent='Could not load your progress';$('#twhy').textContent='Check your connection and try again';$('#acts').innerHTML='<button class="b p" id=retry>Try again</button>';$('#retry').onclick=render;return}
  // D: everything solved, newest first; S and Q: the sheet they follow and its questions
  const D=p.value,{sheet:S,questions:Q,active}=q.value,m=Shell.days(D),s=Shell.streak(m),url=S&&'sheet.html?s='+S.id;
  // figures: this week vs last week, by solve date
@@ -132,7 +161,7 @@ async function render(){
  $('#weak').innerHTML=[...new Set(Q.map(x=>x.group))].map(g=>[g,...share(Q.filter(x=>x.group==g))]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]).slice(0,3).map(([g,n,of])=>bar(g,n,of,`${url}#${encodeURIComponent(g)}`)).join('')||none('The parts of your sheet to work on show up here');
 }
 // N C E: the keys shown on the buttons
-addEventListener('keydown',e=>{if(Shell.typing(e)||!$('#auth').hidden||document.querySelector('dialog[open]'))return;const a=document.querySelector(`.home [data-k="${e.key.toLowerCase()}"]`);if(a){e.preventDefault();a.click()}});
+addEventListener('keydown',e=>{if(Shell.typing(e)||!$('#auth').hidden||document.querySelector('dialog[open]'))return;const a=document.querySelector(`.home [data-k="${e.key.toLowerCase()}"]`);if(a?.checkVisibility()){e.preventDefault();a.click()}});
 
 /* login */
 let mode='login';
@@ -163,4 +192,6 @@ $('#af').onsubmit=async e=>{e.preventDefault();if($('#ae').textContent=wrong())r
   if(mode=='register'&&!sessionStorage.getItem('rf_join'))return location.assign('welcome.html');boot()}catch(err){$('#ae').textContent=err.message}
  clearTimeout(w);$('#wake').textContent='';b.disabled=false;b.textContent=l};
 boot();
+// back from setting something up in another tab, or the extension arrived late
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOKEN&&$('#auth').hidden)render()});
 </script></body></html>

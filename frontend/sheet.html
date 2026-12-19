@@ -105,6 +105,7 @@ function draw(){const s=ID?{...D.sheet,completed:D.questions.filter(p=>p.done).l
  $('#h').textContent=D.sheet.name;document.title=D.sheet.name+' – ResumeForge';list()}
 /* links from Home end in #<problem> or #<group>: open that group and go there. Once, on arrival */
 function arrive(){let t='';try{t=decodeURIComponent(location.hash.slice(1))}catch(_){}
+ if(t=='link'){history.replaceState(null,'',location.pathname+location.search);if(!D.account?.verified)link();return} // from Getting started on Today
  const p=D.questions?.find(p=>p.slug==t||p.group==t);if(!p)return;
  OPEN[ID+'|'+p.group]=true;list();const d=$(`[data-t="${CSS.escape(p.group)}"]`);if(!d)return; // not there when a filter hides it
  const e=p.slug==t?$(`[data-s="${t}"]`):d.querySelector('summary');if(!e)return;e.focus({focusVisible:true,preventScroll:true});(p.slug==t?e:d).scrollIntoView({block:p.slug==t?'center':'start'})}

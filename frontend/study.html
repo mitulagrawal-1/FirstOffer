@@ -161,6 +161,7 @@ $('#make').onsubmit=async e=>{
  $('#mk').disabled=false;
 };
 $('#kind').onchange(); // browsers restore the select on reload without firing change
+if(location.hash=='#new'){history.replaceState(null,'',location.pathname);$('#fname').focus()} // from Getting started on Today
 addEventListener('hashchange',open);open();
 </script>
 </body></html>

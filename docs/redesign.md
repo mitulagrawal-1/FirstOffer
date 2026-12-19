@@ -350,6 +350,13 @@ Journey 7.
 
 ### Phase 3: Today and Help
 
+Built Dec 2026. Differences from the plan below:
+- Up next: the LeetCode panel stays as it was, with cards for today's CAT tasks and the newest study folder below it. Recent resumes keep their own panel. A CAT-only account sees no LeetCode panels.
+- The Set up step keeps its films as how-tos and points to the checklist on Today.
+- Help gains three steps (Each page, Glossary, Shortcuts). `welcome.html#h-<page>` and `#g-<term>` open one entry; Search lists them once you type.
+- `sheet.html#link` opens the linking dialog; `study.html#new` focuses the folder name.
+- The per-page "How this works" disclosure (6.1) comes with each page's own phase.
+
 - Checklist (`CHECKLIST` in `help.js`, `checklistState(goal, facts)` as a pure function).
 - Up next cards.
 - `welcome.html` becomes Help and guides.

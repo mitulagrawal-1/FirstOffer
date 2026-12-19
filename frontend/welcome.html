@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="expect" href="#main" blocking="render"><!-- paint once the timer is in, so it can fly there -->
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
-<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="tour.js"></script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="tour.js"></script><script src="help.js"></script>
 <style>
 /* the guide always fits the window: the bar, the tabs and the Next button stay put, and the film takes the height that is left */
 main{display:flex;flex-direction:column;height:100dvh;min-width:0}.bar{position:static;flex:none}
@@ -25,7 +25,13 @@ main{display:flex;flex-direction:column;height:100dvh;min-width:0}.bar{position:
 .todo button.hd{display:flex;width:100%;padding:0;border:0;background:none;font-size:15px;font-weight:500;text-align:left;cursor:pointer}.todo button.hd small{margin-left:auto;font-size:12px;font-weight:400;color:var(--tx3)}.todo small.ok{color:var(--ac)!important}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .ft{flex:none;display:flex;align-items:center;gap:8px}
-#body.solo{grid-template-columns:minmax(0,400px)}
+#body.solo{grid-template-columns:minmax(0,720px)}
+/* each page, glossary, shortcuts: reference text with no film */
+#txt section{padding:16px 0}#txt section+section{border-top:1px solid var(--line)}#txt h3{margin:0;font-size:15px;line-height:24px;font-weight:600}
+#txt ol{margin:8px 0;padding-left:20px;font-size:14px;line-height:20px;color:var(--tx2)}#txt ol li{padding:2px 0;border:0}
+#txt dl{margin:8px 0 0}#txt dt{margin-top:12px;font-size:14px;line-height:20px;font-weight:500}#txt dd{margin:0;font-size:14px;line-height:20px;color:var(--tx2)}
+#txt :target{scroll-margin-top:8px}#txt dt:target,#txt section:target h3{color:var(--ac)}
+#txt table{border-collapse:collapse;margin-top:8px;font-size:14px;line-height:20px}#txt td,#txt th{padding:8px 16px 8px 0;text-align:left;vertical-align:top;border-top:1px solid var(--line)}#txt th{font-weight:500;color:var(--tx);border:0}#txt td{color:var(--tx2)}
 /* the drawings (tour.js) */
 #stage text{font:13px var(--ui);fill:var(--tx)}#stage text.h{font-size:14px;font-weight:600}#stage text.m{font-size:12px;fill:var(--tx3)}#stage text.c{font:12.5px var(--mono)}#stage text.big{font:500 34px var(--mono)}#stage text.mid{text-anchor:middle}#stage text.ac{fill:var(--ac)}
 #stage text.ink{fill:#1C1B19}#stage text.b{font-weight:600}
@@ -69,10 +75,14 @@ const STEPS={
  solve:['Practise',()=>pts(['LeetCode sheets','A to Z, Blind 75, topic by topic or by number. Follow the one that suits you'],['Solve on LeetCode','Accepted solutions are marked done for you, with AI hints when you are stuck'],['Progress','One streak, and a tracker for every sheet'])],
  plan:['Plan and focus',()=>pts(['CAT 2027','A day by day plan, with AI notes and a short quiz for each task'],['Pomodoro','The timer stays with you on every page'],['Friends','See what each of you finished today, or share a timer'])],
  cv:['Resume',()=>pts(['Build or import','Start fresh or bring in a PDF'],['Match a job','Find weak lines and fix them with AI'],['Your solved problems','Add them as a ready-made line, then export a PDF'])],
- set:['Set up',()=>`<ul class=todo>${todo().map(t=>{const d=t.done(),on=t.id==row;return `<li><button class=hd data-row=${t.id} aria-expanded=${on}>${t.name}<small${d?' class=ok>Done':'>To do'}</small></button>${on?t.body(d):''}</li>`}).join('')}</ul><div class=acts><a class="b g s" href="settings.html#profile">Edit your details</a></div>`],
+ pages:['Each page',()=>Object.entries(HELP).filter(([id])=>id!='welcome').map(([id,h])=>`<section id=h-${id}><h3>${esc(h.name)}</h3><p>${esc(h.about)}</p>${h.how.length?`<ol>${h.how.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}<a class="b s" href="${h.href}">Open ${esc(h.name)}</a></section>`).join('')],
+ words:['Glossary',()=>`<dl>${Object.entries(GLOSSARY).sort((a,b)=>a[1].term.localeCompare(b[1].term)).map(([id,g])=>`<dt id=g-${id}>${esc(g.term)}</dt><dd>${esc(g.def)}</dd>`).join('')}</dl>`],
+ keys:['Shortcuts',()=>{const m=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl',k=(...a)=>a.map(x=>`<kbd>${x}</kbd>`).join(' ');
+  return `<table><tr><th>Where</th><th>Keys</th><th>Does</th></tr>${[['Any page',k(m,'K'),'Search pages, sheets, help and commands'],['Any page',k('Esc'),'Close a dialog, Search or the menu'],['Today',k('N'),'Start or continue the next problem'],['Today',k('C'),'Open the sheet you follow'],['Today',k('E'),'Open your last resume'],['Focus timer',k('Space'),'Start or pause'],['Focus timer',k('R'),'Reset'],['Resume',k(m,'S'),'Save'],['Resume',k(m,'Z'),'Undo'],['Resume',k(m,'Y')+' or '+k(m,'Shift','Z'),'Redo'],['Tabs and lists',k('←','→','Home','End'),'Move between tabs']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`}],
+ set:['Set up',()=>`<p>Your checklist is on <a href="./">Today</a>, under Getting started. The films here show how to do each part.</p><ul class=todo>${todo().map(t=>{const d=t.done(),on=t.id==row;return `<li><button class=hd data-row=${t.id} aria-expanded=${on}>${t.name}<small${d?' class=ok>Done':'>To do'}</small></button>${on?t.body(d):''}</li>`}).join('')}</ul><div class=acts><a class="b g s" href="settings.html#profile">Edit your details</a></div>`],
 };
 // people here for CAT see the plan first; the details are a step only while they are open
-const list=()=>[...(me?.goal=='cat'?['plan','solve']:['solve','plan']),'cv','set'];
+const list=()=>[...(me?.goal=='cat'?['plan','solve']:['solve','plan']),'cv','set','pages','words','keys'];
 
 function steps(){const L=list(),i=L.indexOf(cur);
  $('#steps').innerHTML=L.map((id,n)=>`<li><button data-id=${id}${id==cur?' aria-current=step':''}><b>${n+1}</b>${STEPS[id][0]}</button></li>`).join('');
@@ -86,8 +96,9 @@ function play(id){film?.stop();film=null;const s=Tour.SCENES[id];$('#film').hidd
  // someone who asked for less motion gets the last picture, and can still press Replay
  matchMedia('(prefers-reduced-motion:reduce)').matches?film.seek(s.len):film.start()}
 const filmOf=()=>cur=='set'?TODO.find(t=>t.id==row).film:cur;
-function show(id,focus){cur=Object.hasOwn(STEPS,id)?id:list()[0];if(cur=='set')row=(todo().find(t=>!t.done())||todo()[0]).id;
- steps();text();play(filmOf());
+// #h-<page> and #g-<term> open one entry of Each page or Glossary
+function show(id,focus){const to=/^[hg]-/.test(id)&&id;if(to)id=id[0]=='h'?'pages':'words';cur=Object.hasOwn(STEPS,id)?id:list()[0];if(cur=='set')row=(todo().find(t=>!t.done())||todo()[0]).id;
+ steps();text();play(filmOf());if(to)document.getElementById(to)?.scrollIntoView({block:'start'});
  if(focus){$('#txt h2').focus({preventScroll:true});$('#steps [aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})}}
 const go=id=>{history.replaceState(null,'','#'+id);show(id,true)};
 const step=d=>{const L=list(),x=L[L.indexOf(cur)+d];x?go(x):location.assign('./')};
@@ -99,7 +110,7 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('#txt').onclick=async e=>{if(e.target.closest('[data-ai]'))Shell.aiSettings();
  const r=e.target.closest('[data-row]');if(r){row=r.dataset.row;text();$(`[data-row=${row}]`).focus();play(filmOf())}
  const c=e.target.closest('[data-copy]');if(c)try{await navigator.clipboard.writeText('chrome://extensions');c.textContent='Copied'}catch(_){c.textContent='Type it in the address bar'}};
-addEventListener('aichange',()=>text());
+addEventListener('aichange',()=>{if(cur=='set')text()});
 async function load(){
  const[m,s]=await Promise.allSettled([Shell.api('GET','me'),Shell.api('GET','sheet')]);
  if(m.reason?.status==401)return out();
@@ -107,7 +118,7 @@ async function load(){
  return m.status=='fulfilled'}
 // the goal decides the order, so wait for it unless the address says where to start
 if(location.hash)show(location.hash.slice(1));
-load().then(()=>{if(!cur)show('');else{steps();text()}});
+load().then(()=>{if(!cur)show('');else{steps();if(cur=='set')text()}}); // only Set up depends on what loaded
 // back from linking LeetCode in another tab
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;load().then(()=>{if(cur)text()})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;load().then(()=>{if(cur=='set')text()})});
 </script></body></html>
