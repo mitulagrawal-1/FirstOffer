@@ -3,8 +3,8 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html (home + login), welcome.html, resume.html, sheet.html, cat.html, pomodoro.html, friends.html, shell.js, pomo.js, tour.js, base.css, config.js -> Vercel
-backend/    server.js, rooms.js, leetcode.js, practice.js, profile.js, sheets.js, package.json -> Render
+frontend/   index.html (home + login), welcome.html, resume.html, sheet.html, cat.html, study.html, pomodoro.html, friends.html, shell.js, pomo.js, tour.js, base.css, config.js -> Vercel
+backend/    server.js, rooms.js, leetcode.js, practice.js, profile.js, sheets.js, study.js, package.json -> Render
 extension/  browser extension for LeetCode (not deployed, see LeetCode sheets below)
 render.yaml                              -> Render blueprint (API + database)
 ```
@@ -79,6 +79,16 @@ Tables: `leetcode_accounts`, `practice_sessions` (with the hints), `completions`
 
 Resources, chat (last 40 messages), the latest quiz and all quiz scores are stored in Postgres (`cat_ai`, one row per task, `GET/PUT /api/cat`). Ticks and rest-day changes are saved only in that browser (`localStorage`, per account); the server is only told which tasks were ticked and when, for the Friends page. Tests: `node --test tests/*.test.js`.
 
+## Study folders
+`frontend/study.html` (**Study folders** in the sidebar) holds folders of the user's documents; `study.html#<id>` opens one. **Make** writes notes (sections of short points) or multiple-choice questions from the folder, on a topic or across all of it, and keeps them in the folder. Each one cites its sources as [n] and lists them under **Sources used**. It needs the user's Gemini key; the model is **Study folders** in AI settings.
+
+How it works (retrieval-augmented generation, sized for the free tiers):
+- **Upload:** the browser reads the text (PDF with pdf.js from jsDelivr, or a text file), cuts it into ~1,200-character chunks with overlap (`frontend/study.js`) and sends 40 at a time. The server embeds them with `gemini-embedding-001` (768 numbers each) and stores the text and vector in Postgres. Files themselves are never stored, so Render's disk is not needed. When Google's free-tier limit answers 429, the page waits 30 seconds and sends the same batch again.
+- **Make:** the topic is embedded and the 12 closest chunks are found by cosine similarity in Node (`backend/study.js`); without a topic, 12 chunks spread across the folder are used. They go to the chosen Gemini model with the request for notes or questions.
+- **Limits:** 600 chunks (~700k characters) a document and 3,000 chunks a user, about 12 MB of the database. Scanned PDFs have no text to read, and Word or slide files should be saved as PDF first.
+
+Tables: `study_folders`, `study_docs`, `study_chunks` (text and `emb`, a BYTEA of float32), `study_items` (made notes and questions). Deleting a folder deletes everything in it.
+
 ## Pomodoro
 `frontend/pomodoro.html` (**Pomodoro** in the sidebar) runs 25 minutes of focus, then a 5 minute break, with 15 minutes after every 4th session (**Timer settings** changes all three, 1 to 90 minutes); each phase waits for you to start it. While a timer is running, paused or just finished, every other page shows it in its header, beside the title (`frontend/pomo.js`, loaded before `shell.js`). It is saved only in that browser (`localStorage`, per account), so it keeps counting across pages and reloads. Space starts and pauses, R resets. The flight between the page and the header is a cross-document view transition; browsers without it slide the timer in. The browser extension shows the timer on LeetCode as well; it reads it from an open ResumeForge tab, and keeps counting after that tab is closed. Pausing or resuming there is written back to ResumeForge, at once if a ResumeForge tab is open, otherwise when one is next opened.
 
@@ -101,4 +111,4 @@ ResumeForge has no AI of its own and never uses a built-in or shared key. AI fea
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
 
 ## Interface
-Pages: **Setup guide** (`welcome.html`), **Home** (`index.html`: login, then the next problem in the sheet you follow, your progress in it and recent resumes), **LeetCode sheets** (`sheet.html`), **CAT 2027** (`cat.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert LeetCode stats**).
+Pages: **Setup guide** (`welcome.html`), **Home** (`index.html`: login, then the next problem in the sheet you follow, your progress in it and recent resumes), **LeetCode sheets** (`sheet.html`), **CAT 2027** (`cat.html`), **Study folders** (`study.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert LeetCode stats**).

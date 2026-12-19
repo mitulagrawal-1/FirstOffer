@@ -10,6 +10,7 @@ const leetcode = require('./leetcode');
 const practice = require('./practice');
 const profile = require('./profile');
 const sheets = require('./sheets');
+const study = require('./study');
 types.setTypeParser(20, Number); // BIGINT -> number
 
 const { PORT = 3000, JWT_SECRET, DATABASE_URL, FRONTEND_URL = '',
@@ -122,6 +123,44 @@ app.put('/api/cat/:id', requireAuth, ah(async (req, res) => {
   if (!json || json.length > 300000 || !CAT_ID.test(req.params.id)) return res.status(400).json({ error: 'Bad request' });
   await pool.query(`INSERT INTO cat_ai(user_id,id,json,updated) VALUES($1,$2,$3,$4)
     ON CONFLICT(user_id,id) DO UPDATE SET json=EXCLUDED.json, updated=EXCLUDED.updated`, [req.uid, req.params.id, json, Date.now()]);
+  res.json({ ok: true });
+}));
+
+/* Study folders: documents (as text chunks with embeddings) and the notes and question sets made from them */
+const folderOf = async (id, uid) => /^\d{1,9}$/.test(id) ? (await pool.query('SELECT id, name FROM study_folders WHERE id=$1 AND user_id=$2', [id, uid])).rows[0] : undefined;
+const noFolder = (res) => res.status(404).json({ error: 'Folder not found' });
+app.get('/api/study', requireAuth, ah(async (req, res) => {
+  const { rows } = await pool.query(`SELECT f.id, f.name, (SELECT count(*)::int FROM study_docs d WHERE d.folder_id=f.id) AS docs,
+    (SELECT count(*)::int FROM study_items i WHERE i.folder_id=f.id) AS items FROM study_folders f WHERE f.user_id=$1 ORDER BY f.created DESC`, [req.uid]);
+  res.json(rows);
+}));
+app.post('/api/study', requireAuth, ah(async (req, res) => {
+  const name = typeof req.body.name == 'string' ? req.body.name.trim() : '';
+  if (!name || name.length > 100) return res.status(400).json({ error: 'Give the folder a name (up to 100 characters)' });
+  const { rows } = await pool.query('INSERT INTO study_folders(user_id, name, created) VALUES($1,$2,$3) RETURNING id, name', [req.uid, name, Date.now()]);
+  res.json(rows[0]);
+}));
+app.delete('/api/study/:id', requireAuth, ah(async (req, res) => {
+  if (!(await folderOf(req.params.id, req.uid))) return noFolder(res);
+  await pool.query('DELETE FROM study_folders WHERE id=$1', [req.params.id]);
+  res.json({ ok: true });
+}));
+app.get('/api/study/:id', requireAuth, ah(async (req, res) => {
+  const f = await folderOf(req.params.id, req.uid);
+  if (!f) return noFolder(res);
+  const docs = (await pool.query(`SELECT d.id, d.name, d.total, (SELECT count(*)::int FROM study_chunks c WHERE c.doc_id=d.id) AS done
+    FROM study_docs d WHERE d.folder_id=$1 ORDER BY d.created`, [f.id])).rows;
+  const items = (await pool.query('SELECT id, kind, json, created FROM study_items WHERE folder_id=$1 ORDER BY created DESC', [f.id])).rows;
+  res.json({ ...f, docs, items });
+}));
+app.delete('/api/study/:id/docs/:doc', requireAuth, ah(async (req, res) => {
+  if (!(await folderOf(req.params.id, req.uid))) return noFolder(res);
+  await pool.query('DELETE FROM study_docs WHERE id=$1 AND folder_id=$2', [req.params.doc, req.params.id]);
+  res.json({ ok: true });
+}));
+app.delete('/api/study/:id/items/:item', requireAuth, ah(async (req, res) => {
+  if (!(await folderOf(req.params.id, req.uid)) || !/^\d{1,9}$/.test(req.params.item)) return noFolder(res);
+  await pool.query('DELETE FROM study_items WHERE id=$1 AND folder_id=$2', [req.params.item, req.params.id]);
   res.json({ ok: true });
 }));
 
@@ -369,7 +408,7 @@ const gemini = async (url, key, body, waits = [1000, 3000], signal) => {
     return gemini(url, key, body, waits.slice(1), signal);
   }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(d.error?.message || `Google rejected the request (HTTP ${r.status})`), { busy: r.status === 503 });
+  if (!r.ok) throw Object.assign(new Error(d.error?.message || `Google rejected the request (HTTP ${r.status})`), { busy: r.status === 503, status: r.status });
   return d;
 };
 const modelName = (m) => {
@@ -382,7 +421,8 @@ const answer = (d) => {
   return text;
 };
 // Provider failures map to 502, never 401, so a bad AI key doesn't log the user out of ResumeForge.
-const aiError = (res, e) => res.status(e.bad ? 400 : 502).json({ error: e.bad ? e.message : 'AI error: ' + e.message });
+// 429 is Google's free-tier rate limit: the study page waits and sends the same request again
+const aiError = (res, e) => res.status(e.bad ? 400 : e.status === 429 ? 429 : 502).json({ error: e.bad ? e.message : 'AI error: ' + e.message, ...(e.status === 429 && { code: 'RATE_LIMIT' }) });
 
 app.post('/api/ai/models', requireAuth, aiLimit, express.json(), async (req, res) => {
   try {
@@ -439,6 +479,60 @@ app.post('/api/ai/practice/:id/hint', requireAuth, hintLimit, express.json({ lim
   } catch (e) { aiError(res, e.name === 'TimeoutError' ? new Error('Gemini took too long, try again') : e); }
 });
 
+/* Study folders, the AI part. Upload: the browser pulls the text out of a file, cuts it into chunks and sends them
+   in batches; each batch is embedded with the user's key and stored. Make: the closest chunks (or an even spread) go to Gemini */
+const EMBED = 'gemini-embedding-001', MAX_CHUNKS = 3000; // per user, so the free database (1 GB) holds many users
+const embed = async (key, texts, taskType) => (await gemini(`${GOOGLE}/${EMBED}:batchEmbedContents`, key, {
+  requests: texts.map((text) => ({ model: `models/${EMBED}`, content: { parts: [{ text }] }, taskType, outputDimensionality: study.DIM })),
+})).embeddings.map((e) => e.values);
+const studyLimit = rateLimit({ windowMs: 60 * 1000, max: 60, keyGenerator: (req) => String(req.uid), message: { error: 'Too many requests, wait a minute' } });
+app.post('/api/ai/study/:id/chunks', requireAuth, studyLimit, express.json({ limit: '200kb' }), async (req, res) => {
+  const { doc, name, total, start, texts } = req.body;
+  try {
+    const key = userKey(req.body);
+    if (typeof doc !== 'string' || !/^[\w-]{8,64}$/.test(doc) || typeof name !== 'string' || !name || name.length > 200
+      || !Number.isInteger(total) || total < 1 || total > 600 || !Number.isInteger(start) || start < 0
+      || !Array.isArray(texts) || !texts.length || texts.length > 40 || start + texts.length > total
+      || texts.some((t) => typeof t !== 'string' || !t.trim() || t.length > 2000)) throw bad('Bad upload');
+    const f = await folderOf(req.params.id, req.uid);
+    if (!f) return noFolder(res);
+    const { rows: [{ n }] } = await pool.query(`SELECT count(*)::int AS n FROM study_chunks c JOIN study_docs d ON d.id=c.doc_id
+      JOIN study_folders f ON f.id=d.folder_id WHERE f.user_id=$1`, [req.uid]);
+    if (n + texts.length > MAX_CHUNKS) throw bad('Your folders are full (about 3 million characters). Delete a document to make room');
+    await pool.query('INSERT INTO study_docs(id, folder_id, name, total, created) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING', [doc, f.id, name, total, Date.now()]);
+    if ((await pool.query('SELECT folder_id FROM study_docs WHERE id=$1', [doc])).rows[0].folder_id !== f.id) throw bad('Bad upload');
+    const clean = texts.map((t) => t.replace(/\u0000/g, ''));
+    const vecs = await embed(key, clean, 'RETRIEVAL_DOCUMENT');
+    await pool.query(`INSERT INTO study_chunks(doc_id, i, text, emb) SELECT $1, * FROM unnest($2::int[], $3::text[], $4::bytea[]) ON CONFLICT DO NOTHING`,
+      [doc, clean.map((_, j) => start + j), clean, vecs.map(study.toBuf)]);
+    res.json({ ok: true });
+  } catch (e) { aiError(res, e); }
+});
+app.post('/api/ai/study/:id/make', requireAuth, aiLimit, express.json(), async (req, res) => {
+  const { kind, topic = '', count } = req.body;
+  try {
+    const key = userKey(req.body), name = modelName(req.body.model);
+    if (!['notes', 'questions'].includes(kind) || typeof topic !== 'string' || topic.length > 300 || !Number.isInteger(count) || count < 3 || count > 15) throw bad('Bad request');
+    const f = await folderOf(req.params.id, req.uid);
+    if (!f) return noFolder(res);
+    const { rows } = await pool.query(`SELECT c.text, c.emb, d.name FROM study_chunks c JOIN study_docs d ON d.id=c.doc_id
+      WHERE d.folder_id=$1 ORDER BY d.created, c.i`, [f.id]);
+    if (!rows.length) throw bad('Upload a document to this folder first');
+    const chunks = topic.trim() ? study.top(rows, (await embed(key, [topic.trim()], 'RETRIEVAL_QUERY'))[0], 12) : study.spread(rows, 12);
+    const d = await gemini(`${GOOGLE}/${name}:generateContent`, key, {
+      systemInstruction: { parts: [{ text: 'Return only one valid JSON object, exactly in the requested shape.' }] },
+      contents: [{ role: 'user', parts: [{ text: study.prompt(kind, count, topic.trim(), chunks) }] }],
+      generationConfig: { responseMimeType: 'application/json' },
+    });
+    const m = answer(d).match(/\{[\s\S]*\}/), out = m && JSON.parse(m[0]);
+    if (!(kind === 'notes' ? Array.isArray(out?.sections) : Array.isArray(out?.questions))) throw new Error('The model did not return the expected format; try again');
+    const json = { ...out, title: String(out.title || topic || f.name).slice(0, 200), topic: topic.trim(), sources: chunks.map((c) => ({ name: c.name, text: c.text })) };
+    const { rows: [item] } = await pool.query('INSERT INTO study_items(folder_id, kind, json, created) VALUES($1,$2,$3,$4) RETURNING id, kind, json, created',
+      [f.id, kind, JSON.stringify(json).replace(/\\u0000/g, ''), Date.now()]);
+    res.json(item);
+  } catch (e) { aiError(res, e); }
+});
+
 app.use((err, req, res, next) => {
   if (err.code === 'LC_UNAVAILABLE') { console.error(err.message); return fail(res, 503, err.code, 'Could not reach LeetCode, try again in a minute'); }
   console.error(err); 
@@ -472,7 +566,17 @@ app.use((err, req, res, next) => {
       status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','completed','abandoned')));
     CREATE INDEX IF NOT EXISTS practice_sessions_user ON practice_sessions(user_id, slug);
     CREATE TABLE IF NOT EXISTS completions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT NOT NULL,
-      session_id TEXT REFERENCES practice_sessions(id), lc_ts BIGINT NOT NULL, hints INTEGER NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, slug));`);
+      session_id TEXT REFERENCES practice_sessions(id), lc_ts BIGINT NOT NULL, hints INTEGER NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, slug));
+    CREATE TABLE IF NOT EXISTS study_folders(id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, created BIGINT NOT NULL);
+    CREATE INDEX IF NOT EXISTS study_folders_user ON study_folders(user_id);
+    CREATE TABLE IF NOT EXISTS study_docs(id TEXT PRIMARY KEY, folder_id INTEGER NOT NULL REFERENCES study_folders(id) ON DELETE CASCADE,
+      name TEXT NOT NULL, total INTEGER NOT NULL, created BIGINT NOT NULL);
+    CREATE INDEX IF NOT EXISTS study_docs_folder ON study_docs(folder_id);
+    CREATE TABLE IF NOT EXISTS study_chunks(doc_id TEXT NOT NULL REFERENCES study_docs(id) ON DELETE CASCADE, i INTEGER NOT NULL,
+      text TEXT NOT NULL, emb BYTEA NOT NULL, PRIMARY KEY(doc_id, i));
+    CREATE TABLE IF NOT EXISTS study_items(id SERIAL PRIMARY KEY, folder_id INTEGER NOT NULL REFERENCES study_folders(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL, json JSONB NOT NULL, created BIGINT NOT NULL);
+    CREATE INDEX IF NOT EXISTS study_items_folder ON study_items(folder_id);`);
   await pool.query('DELETE FROM users WHERE created IS NULL OR created < $1', [RESET]); // their data goes with them; questions are not tied to users
   // Seed questions from problems.json: inserts missing slugs and fills in num where a row has none.
   // Existing values are never overwritten, so edits made in the database are kept.
