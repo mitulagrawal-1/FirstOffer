@@ -73,4 +73,8 @@ function between(uid, other, now) {
   }
   return out;
 }
-module.exports = { create, join, view, change, leave, invite, between };
+/* a deleted account leaves every lobby and its invites */
+function forget(uid) {
+  for (const [code, r] of rooms) { r.invited.delete(uid); for (const [to, by] of r.invited) if (by === uid) r.invited.delete(to); leave(code, uid) }
+}
+module.exports = { create, join, view, change, leave, invite, between, forget };

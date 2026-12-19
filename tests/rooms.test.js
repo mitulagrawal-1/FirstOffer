@@ -51,3 +51,14 @@ test('an invite reaches the friend while its sender is there, and ends when they
   Rooms.leave(own.code, 102); Rooms.join(r.code, 102, 'Ravi', T);
   assert.equal(see(101, 102), 'together'); Rooms.leave(r.code, 102); assert.equal(see(102, 101), undefined);
 });
+
+test('a deleted account leaves its lobbies, and its invites go with it', () => {
+  const r = open(), solo = Rooms.create(7, 'Solo', Pomo.wire(Pomo.fresh('focus'), T), T);
+  Rooms.invite(r.code, 1, 3, T); Rooms.invite(r.code, 2, 1, T);
+  Rooms.forget(1);
+  assert.deepStrictEqual(Rooms.view(r.code, 2, T).members.map((m) => m.name), ['Ravi']);
+  assert.strictEqual(Rooms.between(3, 1, T), null); // the invite user 1 sent is gone
+  assert.strictEqual(Rooms.join(r.code, 1, 'Asha', T)?.code, r.code); // a new account with the same id could still join
+  Rooms.forget(7);
+  assert.strictEqual(Rooms.view(solo.code, 7, T), null); // a lobby left empty is removed
+});

@@ -41,6 +41,11 @@ const HELP = {
     about: 'Short films on each part of ResumeForge, and what to set up first',
     how: [],
     terms: ['key', 'model']
+  },
+  settings: {
+    about: 'Your profile, password, AI key, theme, and what is saved where',
+    how: [],
+    terms: ['key']
   }
 };
 

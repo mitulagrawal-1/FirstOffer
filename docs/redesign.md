@@ -323,6 +323,13 @@ Tests:
 
 ### Phase 2: Settings and account
 
+Built Dec 2026. Differences from the plan below:
+- Wrong passwords return 403 so the client's automatic logout on 401 does not fire.
+- `requireAuth` turns a database error into a 500, not a logout.
+- AI settings left the sidebar for Settings; the dialog is still in Search (Ctrl K) and on Settings, AI.
+- Saving the profile does not overwrite the lobby name people pick in the Focus timer.
+- Extra tests: `rooms.forget` (lobby and invites) alongside the `tokens_after` check.
+
 - **New column `users.tokens_after BIGINT`.** `requireAuth` looks up the user (one primary-key read). It returns 401 if the row is gone or `iat*1000 < tokens_after`.
 - **`PUT /api/me/password`** (`{current, next}`, min length as at sign-up):
   - sets `tokens_after = now`;

@@ -34,12 +34,17 @@ const aiLimit = rateLimit({ windowMs: 60 * 1000, max: 15 });
 const sign = (id, email) => jwt.sign({ uid: id, email }, JWT_SECRET, { expiresIn: '30d' });
 // Everyone starts again from here: accounts made before this moment are deleted at startup and their logins stop working
 const RESET = 1797451835000;
+/* a valid token for an account that still exists, issued after its last password change (one key lookup per request).
+   A database error is a 500, not a logout */
+const expired = (res) => res.status(401).json({ error: 'Session expired, please log in again' });
 const requireAuth = (req, res, next) => {
-  try {
-    const t = jwt.verify((req.headers.authorization || '').slice(7), JWT_SECRET);
-    if (t.iat * 1000 < RESET) throw new Error('before the reset');
+  let t;
+  try { t = jwt.verify((req.headers.authorization || '').slice(7), JWT_SECRET) } catch { return expired(res) }
+  if (t.iat * 1000 < RESET) return expired(res);
+  pool.query('SELECT tokens_after FROM users WHERE id=$1', [t.uid]).then(({ rows }) => {
+    if (!rows.length || profile.stale(t.iat, rows[0].tokens_after)) return expired(res);
     req.uid = t.uid; next();
-  } catch { res.status(401).json({ error: 'Session expired, please log in again' }); }
+  }, next);
 };
 const validCreds = (e, p) => typeof e === 'string' && /^\S+@\S+\.\S+$/.test(e) && typeof p === 'string' && p.length >= 8;
 
@@ -64,7 +69,7 @@ app.post('/api/auth/login', authLimit, ah(async (req, res) => {
   res.json({ token: sign(u.id, u.email), email: u.email, name: u.name });
 }));
 
-/* the user's own details. Accounts from before sign-up asked for them have none until they fill them in on welcome.html */
+/* the user's own details, edited on settings.html */
 app.get('/api/me', requireAuth, ah(async (req, res) => {
   const { rows } = await pool.query('SELECT name, dob::text, goal FROM users WHERE id=$1', [req.uid]);
   rows.length ? res.json(rows[0]) : res.status(401).json({ error: 'Session expired, please log in again' });
@@ -88,6 +93,30 @@ app.put('/api/me/cat', requireAuth, ah(async (req, res) => {
       ON CONFLICT DO NOTHING`, [req.uid, s.ticks.map(x => x[0]), s.ticks.map(x => x[1])]);
     await db.query('COMMIT');
   } catch (e) { await db.query('ROLLBACK').catch(() => { }); throw e } finally { db.release() }
+  res.json({ ok: true });
+}));
+
+/* change password: every other login (other browsers, the extension) stops working; this browser gets a fresh token */
+const meLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, keyGenerator: (req) => String(req.uid), message: { error: 'Too many tries, wait a few minutes' } });
+const passwordOk = async (uid, password) => {
+  const { rows } = await pool.query('SELECT hash, email FROM users WHERE id=$1', [uid]);
+  return rows[0] && await bcrypt.compare(String(password || ''), rows[0].hash) ? rows[0] : null;
+};
+app.put('/api/me/password', requireAuth, meLimit, ah(async (req, res) => {
+  const { current, next } = req.body;
+  if (typeof next !== 'string' || next.length < 8) return res.status(400).json({ error: 'The new password needs at least 8 characters' });
+  const u = await passwordOk(req.uid, current);
+  if (!u) return res.status(403).json({ error: 'Your current password is wrong' });
+  const now = Math.floor(Date.now() / 1000) * 1000; // whole seconds, like a token's issue time, so the fresh token counts
+  await pool.query('UPDATE users SET hash=$2, tokens_after=$3 WHERE id=$1', [req.uid, await bcrypt.hash(next, 10), now]);
+  res.json({ token: sign(req.uid, u.email) });
+}));
+
+/* delete the account and everything in it (the tables cascade), and take the user out of any lobby */
+app.delete('/api/me', requireAuth, meLimit, ah(async (req, res) => {
+  if (!await passwordOk(req.uid, req.body.password)) return res.status(403).json({ error: 'Your password is wrong' });
+  await pool.query('DELETE FROM users WHERE id=$1', [req.uid]);
+  rooms.forget(req.uid);
   res.json({ ok: true });
 }));
 
@@ -568,7 +597,7 @@ app.use((err, req, res, next) => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, created BIGINT);
     ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT, ADD COLUMN IF NOT EXISTS dob DATE, ADD COLUMN IF NOT EXISTS goal TEXT,
-      ADD COLUMN IF NOT EXISTS sheet TEXT, ADD COLUMN IF NOT EXISTS cat_rest JSONB;
+      ADD COLUMN IF NOT EXISTS sheet TEXT, ADD COLUMN IF NOT EXISTS cat_rest JSONB, ADD COLUMN IF NOT EXISTS tokens_after BIGINT;
     CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,

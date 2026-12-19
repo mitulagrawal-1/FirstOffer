@@ -3,7 +3,7 @@
 Frontend (static, Vercel) + Express API (Render) + PostgreSQL (Render).
 
 ```
-frontend/   index.html (Today + login), welcome.html, resume.html, sheet.html, cat.html, study.html, pomodoro.html, friends.html, shell.js, help.js (page help and glossary), pomo.js, tour.js, base.css, config.js -> Vercel
+frontend/   index.html (Today + login), welcome.html, settings.html, resume.html, sheet.html, cat.html, study.html, pomodoro.html, friends.html, shell.js, help.js (page help and glossary), pomo.js, tour.js, base.css, config.js -> Vercel
 backend/    server.js, rooms.js, leetcode.js, practice.js, profile.js, sheets.js, study.js, package.json -> Render
 extension/  browser extension for LeetCode (not deployed, see LeetCode sheets below)
 render.yaml                              -> Render blueprint (API + database)
@@ -38,7 +38,7 @@ Create a repo and push this whole folder.
 - Use a strong `JWT_SECRET`, keep secrets such as `DATABASE_URL` and `JWT_SECRET` only on the server, and set a real domain with HTTPS (Vercel and Render provide this).
 
 ## Accounts and the setup guide
-Creating an account asks for email, password (twice), full name, date of birth and what the person is preparing for (`backend/profile.js` checks them; 13 is the youngest age allowed). Only accepted friends see the name, and nobody else sees the date of birth. Accounts made before this have no details until their owner fills them in under **Your details** in the guide (`GET/PUT /api/me`).
+Creating an account asks for email, password (twice), full name, date of birth and what the person is preparing for (`backend/profile.js` checks them; 13 is the youngest age allowed). Only accepted friends see the name, and nobody else sees the date of birth. They can be changed later under **Settings**, Profile (`GET/PUT /api/me`).
 
 `frontend/welcome.html` (**Help and guides** in the sidebar) opens after sign-up. It has four steps that fit the window without scrolling: practise, plan and focus, resume, and set up. Each has a short animated demo that covers several features, and the last one checks the Gemini key, the extension and the LeetCode link. People preparing only for CAT see the plan first and are not asked to set up LeetCode. The demos are SVG drawings with a timeline in `frontend/tour.js`, not video files: edit a scene there when the app changes. The extension is offered as a ZIP of this repository's `main` branch, so the repository must stay public for that link to work.
 
@@ -89,6 +89,12 @@ How it works (retrieval-augmented generation, sized for the free tiers):
 
 Tables: `study_folders`, `study_docs`, `study_chunks` (text and `emb`, a BYTEA of float32), `study_items` (made notes and questions). Deleting a folder deletes everything in it.
 
+## Settings
+`frontend/settings.html` (**Settings** in the sidebar; `settings.html#profile`, `#password`, `#ai`, `#appearance`, `#data` or `#account` opens one section).
+- **Password:** `PUT /api/me/password` with the current and the new password. It sets `users.tokens_after`, so every token issued before then stops working (other browsers and the extension are logged out) and the browser that changed it gets a fresh token. A wrong current password is a 403, not a 401, so the page does not log out.
+- **Delete account:** `DELETE /api/me` with the password. Every table references `users` with `ON DELETE CASCADE`, and `rooms.forget` takes the user out of any lobby and its invites.
+- `requireAuth` reads `tokens_after` with one primary-key lookup per request, so a deleted account's token stops working at once. Both endpoints allow 10 tries per user per 15 minutes.
+
 ## Focus timer (Pomodoro)
 `frontend/pomodoro.html` (**Focus timer** in the sidebar) runs 25 minutes of focus, then a 5 minute break, with 15 minutes after every 4th session (**Timer settings** changes all three, 1 to 90 minutes); each phase waits for you to start it. While a timer is running, paused or just finished, every other page shows it in its header, beside the title (`frontend/pomo.js`, loaded before `shell.js`). It is saved only in that browser (`localStorage`, per account), so it keeps counting across pages and reloads. Space starts and pauses, R resets. The flight between the page and the header is a cross-document view transition; browsers without it slide the timer in. The browser extension shows the timer on LeetCode as well; it reads it from an open ResumeForge tab, and keeps counting after that tab is closed. Pausing or resuming there is written back to ResumeForge, at once if a ResumeForge tab is open, otherwise when one is next opened.
 
@@ -102,7 +108,7 @@ Tables: `study_folders`, `study_docs`, `study_chunks` (text and `emb`, a BYTEA o
 Postgres holds `friends` (one row per pair, `ok` once accepted) and `activity` (one row per finished item). Solved problems are recorded when LeetCode confirms them; the browser reports CAT ticks and focus sessions (`/api/activity`) and does not resend one that fails. Only things finished from this version on are counted.
 
 ## AI: bring your own key (Google Gemini)
-ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **AI settings** in the sidebar, on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
+ResumeForge has no AI of its own and never uses a built-in or shared key. AI features stay off until a user adds their own Google Gemini API key under **Settings**, AI, or **AI settings** in Search (Ctrl K) on any page (get one at https://aistudio.google.com/apikey). The key is saved only in that browser, sent with each AI request through the API to Google, and never stored or logged on the server.
 
 - **Models:** AI settings lists every Gemini model the key can use and has one model per feature: quick fixes (Flash-Lite picked), analysis (ATS check, job match, import; Pro picked), LeetCode hints (gemini-2.5-flash picked), CAT resources (gemini-3.5-flash-lite picked) and CAT quiz (gemini-4-hydrogen picked); any can be changed
 - **Busy models:** when Google says a model is overloaded, the server tries it twice more. The CAT page also works in small requests (key points, videos and links apart; a quiz as its passage, then up to 5 questions at a time) and keeps the parts that arrive.
@@ -111,4 +117,4 @@ ResumeForge has no AI of its own and never uses a built-in or shared key. AI fea
 - **Import resume (dashboard):** upload a resume PDF or paste LaTeX (.tex) code; Gemini copies its content into a new resume that is edited the normal way.
 
 ## Interface
-Pages: **Help and guides** (`welcome.html`), **Today** (`index.html`: login, then the next problem in the sheet you follow, your progress in it and recent resumes), **LeetCode sheets** (`sheet.html`), **CAT 2027** (`cat.html`), **Study folders** (`study.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert LeetCode stats**).
+Pages: **Help and guides** (`welcome.html`), **Settings** (`settings.html`: profile, password, AI key, theme, what is saved where, delete account), **Today** (`index.html`: login, then the next problem in the sheet you follow, your progress in it and recent resumes), **LeetCode sheets** (`sheet.html`), **CAT 2027** (`cat.html`), **Study folders** (`study.html`), **Pomodoro** (`pomodoro.html`), **Friends** (`friends.html`) and **Resume** (`resume.html`, opens on your list of resumes; `#new` starts one, `#<id>` opens one). The visual system (colors, type, spacing, signature tally strip) is in `DESIGN.md`. `frontend/shell.js` adds the shared sidebar, the light/dark toggle (dark by default) and the Ctrl/Cmd+K command palette. The resume editor can insert a line with your solved-problem stats (Achievements, **Insert LeetCode stats**).

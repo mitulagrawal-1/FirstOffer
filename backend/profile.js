@@ -27,4 +27,6 @@ function catState(b, now = Date.now()) {
   const ticks = Object.entries(done).filter(([k, at]) => CAT_ID.test(k) && Number.isSafeInteger(at) && at > 0).map(([k, at]) => [k, Math.min(at, now)]);
   return { rest, ticks };
 }
-module.exports = { read, age, catState, CAT_ID };
+/* a token issued (iat, in seconds) before the account's last password change (ms) no longer counts */
+const stale = (iat, after) => after != null && iat * 1000 < Number(after);
+module.exports = { read, age, catState, CAT_ID, stale };

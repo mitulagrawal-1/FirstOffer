@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Settings – ResumeForge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="expect" href="#main" blocking="render"><!-- paint once the timer is in, so it can fly there -->
+<script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
+<script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="help.js"></script>
+<style>
+.set{display:grid;grid-template-columns:200px minmax(0,560px);gap:24px;align-items:start;padding:24px 32px 48px}
+.set [role=tablist]{display:flex;flex-direction:column;gap:2px;position:sticky;top:80px}
+.set [role=tab]{justify-content:flex-start}.set [role=tab][aria-selected=true]{background:var(--s2);color:var(--tx);font-weight:500;box-shadow:inset 2px 0 var(--ac)}
+.set .about{margin:0 0 16px;font-size:14px;line-height:20px;color:var(--tx2)}
+.set form{display:grid;gap:12px}
+.set label{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
+.set label small{display:block;font-size:12px;line-height:16px;color:var(--tx3);margin-top:4px}
+.set :is(input:not([type=radio]),select){display:block;width:100%;margin-top:4px;font-size:15px}
+.set .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}
+.set fieldset{margin:0;padding:0;border:0;display:grid;gap:8px}.set legend{font-size:13px;color:var(--tx2);margin-bottom:4px}
+.set .opt{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);cursor:pointer}
+.set h3{font-size:15px;line-height:24px;font-weight:600;margin:16px 0 4px}.set h3:first-of-type{margin-top:0}
+.set ul{margin:0;padding-left:20px;font-size:14px;line-height:20px;color:var(--tx2)}.set li+li{margin-top:4px}
+@media(max-width:899px){
+ .set{grid-template-columns:minmax(0,1fr);padding:16px}
+ .set [role=tablist]{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}
+ .set [role=tab]{width:auto;flex:none}.set [role=tab][aria-selected=true]{box-shadow:inset 0 -2px var(--ac)}}
+</style></head><body class=shell>
+<script>Shell.init('settings')</script>
+<main id=main>
+ <div class=bar><h1>Settings</h1></div><script>Pomo.place()</script>
+ <div class=set>
+  <div role=tablist aria-label="Settings sections" aria-orientation=vertical>
+   <button class=nv role=tab id=t-profile aria-controls=profile>Profile</button>
+   <button class=nv role=tab id=t-password aria-controls=password>Password</button>
+   <button class=nv role=tab id=t-ai aria-controls=ai>AI</button>
+   <button class=nv role=tab id=t-appearance aria-controls=appearance>Appearance</button>
+   <button class=nv role=tab id=t-data aria-controls=data>Your data</button>
+   <button class=nv role=tab id=t-account aria-controls=account>Account</button>
+  </div>
+
+  <section class=panel role=tabpanel id=profile aria-labelledby=t-profile>
+   <h2>Profile</h2>
+   <form id=pf novalidate>
+    <label>Full name<input name=name maxlength=60 autocomplete=name required><small>Friends you accept can see it</small></label>
+    <label>Date of birth<input name=dob type=date min=1900-01-01 autocomplete=bday required><small>Only you can see it. Used to check you are 13 or over</small></label>
+    <label>Preparing for<select name=goal required><option value=jobs>Jobs and placements</option><option value=cat>CAT 2027</option><option value=both>Both</option></select><small>Sets what Today shows first</small></label>
+    <div class=row><button class="b p">Save profile</button><p class=status id=pfs></p></div>
+   </form>
+  </section>
+
+  <section class=panel role=tabpanel id=password aria-labelledby=t-password>
+   <h2>Password</h2>
+   <p class=about>Changing it logs you out everywhere else, including the browser extension</p>
+   <form id=pwf novalidate>
+    <input type=email name=username autocomplete=username hidden>
+    <label>Current password<input name=current type=password autocomplete=current-password required></label>
+    <label>New password<input name=next type=password autocomplete=new-password minlength=8 required><small>At least 8 characters</small></label>
+    <label>New password again<input name=again type=password autocomplete=new-password required></label>
+    <div class=row><button class="b p">Change password</button><p class=status id=pws></p></div>
+   </form>
+  </section>
+
+  <section class=panel role=tabpanel id=ai aria-labelledby=t-ai>
+   <h2>AI</h2>
+   <p class=about>AI features run on your own Gemini key. It is saved only in this browser, for this account</p>
+   <p id=ais></p>
+   <div class=row><button class="b p" id=aio>Open AI settings</button><button class="b dd" id=aix>Remove key from this browser</button></div>
+  </section>
+
+  <section class=panel role=tabpanel id=appearance aria-labelledby=t-appearance>
+   <h2>Appearance</h2>
+   <fieldset id=thf><legend>Theme</legend>
+    <label class=opt><input type=radio name=th value=dark>Dark</label>
+    <label class=opt><input type=radio name=th value=light>Light</label>
+   </fieldset>
+  </section>
+
+  <section class=panel role=tabpanel id=data aria-labelledby=t-data>
+   <h2>Your data</h2>
+   <h3>Saved to your account</h3>
+   <ul><li>Your profile, resumes and study folders, with the text of their documents</li><li>The sheet you follow and the problems LeetCode confirmed you solved</li><li>CAT ticks, rest days, AI resources and quiz scores</li><li>Friends, and the focus sessions you finished</li></ul>
+   <h3>Only in this browser</h3>
+   <ul><li>Your Gemini key and the model chosen for each feature</li><li>The focus timer and its lengths</li><li>The theme</li></ul>
+   <p class=about style="margin-top:16px">Logging out keeps what is in this browser. On a shared computer, remove your key under AI first</p>
+  </section>
+
+  <section class=panel role=tabpanel id=account aria-labelledby=t-account>
+   <h2>Delete account</h2>
+   <p class=about>Deletes your account and everything saved to it: resumes, progress, study folders and friends. This cannot be undone</p>
+   <form id=df novalidate>
+    <label>Password<input name=password type=password autocomplete=current-password required></label>
+    <div class=row><button class="b dd">Delete account</button><p class=status id=dfs></p></div>
+   </form>
+  </section>
+ </div>
+</main>
+<script>
+if(!localStorage.getItem('rf_token'))location.replace('./');
+const $=s=>document.querySelector(s),form=f=>Object.fromEntries(new FormData(f));
+
+// sections: settings.html#profile … #account, so other pages can link straight to one
+const tl=$('[role=tablist]'),go=Shell.tabs(tl),byHash=()=>{const t=$('#t-'+location.hash.slice(1));if(t)go(t)};
+tl.addEventListener('tabchange',e=>history.replaceState(null,'','#'+e.detail.getAttribute('aria-controls')));
+byHash();addEventListener('hashchange',byHash);
+
+// profile
+Shell.api('GET','me').then(m=>{for(const k of['name','dob','goal'])$('#pf').elements[k].value=m[k]||''},e=>Shell.status($('#pfs'),'Could not load your profile: '+e.message,'err'));
+$('#pf').onsubmit=async e=>{e.preventDefault();const s=$('#pfs'),b=e.target.querySelector(".b");b.disabled=true;Shell.status(s,'Saving','busy');
+ try{await Shell.api('PUT','me',form(e.target));Shell.status(s,'Saved','ok')}catch(x){Shell.status(s,x.message,'err')}b.disabled=false};
+
+// password; the hidden username tells password managers which login changed
+$('#pwf').elements.username.value=localStorage.getItem('rf_email')||'';
+$('#pwf').onsubmit=async e=>{e.preventDefault();const s=$('#pws'),b=e.target.querySelector(".b"),f=form(e.target);
+ if(f.next.length<8)return Shell.status(s,'The new password needs at least 8 characters','err');
+ if(f.next!=f.again)return Shell.status(s,'The two new passwords are different','err');
+ b.disabled=true;Shell.status(s,'Changing','busy');
+ try{const{token}=await Shell.api('PUT','me/password',{current:f.current,next:f.next});localStorage.setItem('rf_token',token);e.target.reset();Shell.status(s,'Password changed. Other browsers and the extension are logged out','ok')}
+ catch(x){Shell.status(s,x.message,'err')}b.disabled=false};
+
+// AI key
+const aiNow=()=>{const on=!!Shell.ai();$('#ais').textContent=on?'AI is on in this browser':'AI is off: no key in this browser';$('#aix').hidden=!on;$('#aio').textContent=on?'Change key or models':'Add your Gemini key'};
+$('#aio').onclick=()=>Shell.aiSettings();
+$('#aix').onclick=async()=>{if(await Shell.confirm({title:'Remove your Gemini key?',body:'AI features stop working in this browser until you add a key again. The key itself stays valid at Google',ok:'Remove key'}))Shell.aiForget()};
+addEventListener('aichange',aiNow);aiNow();
+
+// theme
+const thNow=()=>{$(`#thf [value=${document.documentElement.dataset.theme=='light'?'light':'dark'}]`).checked=true};
+$('#thf').onchange=e=>{if((document.documentElement.dataset.theme=='light')!=(e.target.value=='light'))Shell.theme()};
+addEventListener('themechange',thNow);thNow();
+
+// delete account
+$('#df').onsubmit=async e=>{e.preventDefault();const s=$('#dfs'),b=e.target.querySelector(".b"),{password}=form(e.target);
+ if(!password)return Shell.status(s,'Enter your password','err');
+ if(!await Shell.confirm({title:'Delete your account?',body:'Everything saved to it is deleted now. This cannot be undone',ok:'Delete account'}))return;
+ b.disabled=true;Shell.status(s,'Deleting','busy');
+ try{await Shell.api('DELETE','me',{password});Shell.aiForget();Shell.logout()}catch(x){Shell.status(s,x.message,'err');b.disabled=false}};
+</script></body></html>

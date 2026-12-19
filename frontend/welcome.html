@@ -25,9 +25,7 @@ main{display:flex;flex-direction:column;height:100dvh;min-width:0}.bar{position:
 .todo button.hd{display:flex;width:100%;padding:0;border:0;background:none;font-size:15px;font-weight:500;text-align:left;cursor:pointer}.todo button.hd small{margin-left:auto;font-size:12px;font-weight:400;color:var(--tx3)}.todo small.ok{color:var(--ac)!important}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .ft{flex:none;display:flex;align-items:center;gap:8px}
-#me{display:grid;gap:8px;margin-top:8px}#me label{font-size:13px;line-height:20px;color:var(--tx2)}#me :is(input,select){display:block;width:100%;margin-top:4px;font-size:15px}#me .b{justify-self:start}
 #body.solo{grid-template-columns:minmax(0,400px)}
-#said{margin:0!important}#said:empty{display:none}#said.err{color:var(--bad)}
 /* the drawings (tour.js) */
 #stage text{font:13px var(--ui);fill:var(--tx)}#stage text.h{font-size:14px;font-weight:600}#stage text.m{font-size:12px;fill:var(--tx3)}#stage text.c{font:12.5px var(--mono)}#stage text.big{font:500 34px var(--mono)}#stage text.mid{text-anchor:middle}#stage text.ac{fill:var(--ac)}
 #stage text.ink{fill:#1C1B19}#stage text.b{font-weight:600}
@@ -71,11 +69,10 @@ const STEPS={
  solve:['Practise',()=>pts(['LeetCode sheets','A to Z, Blind 75, topic by topic or by number. Follow the one that suits you'],['Solve on LeetCode','Accepted solutions are marked done for you, with AI hints when you are stuck'],['Progress','One streak, and a tracker for every sheet'])],
  plan:['Plan and focus',()=>pts(['CAT 2027','A day by day plan, with AI notes and a short quiz for each task'],['Pomodoro','The timer stays with you on every page'],['Friends','See what each of you finished today, or share a timer'])],
  cv:['Resume',()=>pts(['Build or import','Start fresh or bring in a PDF'],['Match a job','Find weak lines and fix them with AI'],['Your solved problems','Add them as a ready-made line, then export a PDF'])],
- set:['Set up',()=>`<ul class=todo>${todo().map(t=>{const d=t.done(),on=t.id==row;return `<li><button class=hd data-row=${t.id} aria-expanded=${on}>${t.name}<small${d?' class=ok>Done':'>To do'}</small></button>${on?t.body(d):''}</li>`}).join('')}</ul><div class=acts><button class="b g s" data-me>Edit your details</button></div>`],
- me:['Your details',()=>`<p>Only you can see your date of birth. Friends you accept can see your name.</p><form id=me novalidate><label>Full name<input name=name maxlength=60 autocomplete=name value="${esc(me?.name)}"></label><label>Date of birth<input name=dob type=date min=1900-01-01 autocomplete=bday value="${esc(me?.dob)}"></label><label>Preparing for<select name=goal><option value="">Choose</option>${[['jobs','Jobs and placements'],['cat','CAT 2027'],['both','Both']].map(([v,l])=>`<option value=${v}${me?.goal==v?' selected':''}>${l}</option>`).join('')}</select></label><button class="b p">Save</button><p id=said role=status></p></form>`]
+ set:['Set up',()=>`<ul class=todo>${todo().map(t=>{const d=t.done(),on=t.id==row;return `<li><button class=hd data-row=${t.id} aria-expanded=${on}>${t.name}<small${d?' class=ok>Done':'>To do'}</small></button>${on?t.body(d):''}</li>`}).join('')}</ul><div class=acts><a class="b g s" href="settings.html#profile">Edit your details</a></div>`],
 };
 // people here for CAT see the plan first; the details are a step only while they are open
-const list=()=>[...(me?.goal=='cat'?['plan','solve']:['solve','plan']),'cv','set',...(cur=='me'?['me']:[])];
+const list=()=>[...(me?.goal=='cat'?['plan','solve']:['solve','plan']),'cv','set'];
 
 function steps(){const L=list(),i=L.indexOf(cur);
  $('#steps').innerHTML=L.map((id,n)=>`<li><button data-id=${id}${id==cur?' aria-current=step':''}><b>${n+1}</b>${STEPS[id][0]}</button></li>`).join('');
@@ -99,12 +96,10 @@ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#pp').onclick=$('#stage').onclick=()=>film?.toggle();
 $('#seek').oninput=e=>{film?.pause();film?.seek(+e.target.value)};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
-$('#txt').onclick=async e=>{if(e.target.closest('[data-ai]'))Shell.aiSettings();if(e.target.closest('[data-me]'))go('me');
+$('#txt').onclick=async e=>{if(e.target.closest('[data-ai]'))Shell.aiSettings();
  const r=e.target.closest('[data-row]');if(r){row=r.dataset.row;text();$(`[data-row=${row}]`).focus();play(filmOf())}
  const c=e.target.closest('[data-copy]');if(c)try{await navigator.clipboard.writeText('chrome://extensions');c.textContent='Copied'}catch(_){c.textContent='Type it in the address bar'}};
-$('#txt').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('.b'),s=$('#said');b.disabled=true;s.textContent='';s.className='';
- try{const first=!me?.name;me=await Shell.api('PUT','me',Object.fromEntries(new FormData(f)));if(first)return go(list()[0]);s.textContent='Saved'}catch(x){if(x.status==401)return out();s.className='err';s.textContent=x.message}b.disabled=false};
-addEventListener('aichange',()=>{if(cur!='me')text()});
+addEventListener('aichange',()=>text());
 async function load(){
  const[m,s]=await Promise.allSettled([Shell.api('GET','me'),Shell.api('GET','sheet')]);
  if(m.reason?.status==401)return out();
@@ -112,7 +107,7 @@ async function load(){
  return m.status=='fulfilled'}
 // the goal decides the order, so wait for it unless the address says where to start
 if(location.hash)show(location.hash.slice(1));
-load().then(ok=>{if(!cur)show(ok&&!me.name?'me':'');else if(!$('#me :focus')){steps();text()}}); // no name: an account from before sign-up asked for it
+load().then(()=>{if(!cur)show('');else{steps();text()}});
 // back from linking LeetCode in another tab
-document.addEventListener('visibilitychange',()=>{if(document.hidden||cur=='me')return;load().then(()=>{if(cur&&cur!='me')text()})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;load().then(()=>{if(cur)text()})});
 </script></body></html>

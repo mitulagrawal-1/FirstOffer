@@ -21,3 +21,10 @@ test('CAT state: rest days are checked, bad ticks dropped, future times clamped'
   for (const bad of [{ rest: [] }, { rest: { 'x': true } }, { rest: { '2026-12-20': 'yes' } }, { done: [] }, { rest: Object.fromEntries([...Array(401)].map((_, i) => [new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), true])) }])
     assert.strictEqual(catState(bad), null);
 });
+
+test('stale: a token from before the last password change stops working, the fresh one keeps working', () => {
+  const { stale } = require('../backend/profile.js');
+  assert.strictEqual(stale(1000, null), false); // never changed
+  assert.strictEqual(stale(999, '1000000'), true); // issued a second before the change (tokens_after comes back from Postgres as a string)
+  assert.strictEqual(stale(1000, '1000000'), false); // the token issued with the change, same second
+});
