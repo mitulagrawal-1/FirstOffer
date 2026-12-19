@@ -10,17 +10,28 @@ const cos = (a, b) => {
 };
 // the k chunks closest to the question; rows: [{ emb: Buffer, ... }]
 const top = (rows, q, k) => rows.map((r) => ({ r, s: cos(toVec(r.emb), q) })).sort((a, b) => b.s - a.s).slice(0, k).map((x) => x.r);
-// without a topic: k chunks spread evenly over the folder, so notes cover everything
-const spread = (rows, k) => rows.length <= k ? rows : Array.from({ length: k }, (_, i) => rows[Math.floor((i * rows.length) / k)]);
+const even = (rows, k) => rows.length <= k ? rows : Array.from({ length: k }, (_, i) => rows[Math.floor((i * rows.length) / k)]);
+// without a topic: k chunks shared out document by document in turn, so a short past paper next to a long textbook still gets its share;
+// rows come in document order with a doc_id each
+const spread = (rows, k) => {
+  const g = new Map();
+  for (const r of rows) (g.get(r.doc_id) || g.set(r.doc_id, []).get(r.doc_id)).push(r);
+  const docs = [...g.values()], n = docs.map(() => 0);
+  for (let left = Math.min(k, rows.length); left > 0;) docs.forEach((d, i) => { if (left > 0 && n[i] < d.length) { n[i]++; left--; } });
+  return docs.flatMap((d, i) => even(d, n[i]));
+};
 
+// the field each kind's answer must hold, checked by the server
+const FIELD = { notes: 'sections', questions: 'questions', answer: 'paragraphs' };
 const PROMPT = {
+  answer: () => 'Answer the question in 1 to 4 short paragraphs. If the sources do not answer it, say so in one sentence and do not guess. Return {"paragraphs": [string]}.',
   notes: (n) => `Write study notes from the sources: ${n} sections, each a heading and 3 to 6 short points. Return {"title": string, "sections": [{"heading": string, "points": [string]}]}.`,
   questions: (n) => `Write ${n} multiple-choice questions that test understanding of the sources, each with 4 options. Return {"title": string, "questions": [{"q": string, "options": [string, string, string, string], "answer": index 0-3, "why": string}]}.`,
 };
 const prompt = (kind, n, topic, chunks) => `${PROMPT[kind](n)}
 Use only what the sources say. End each point or explanation with the source numbers it comes from, like [2].
-${topic ? `Focus on: ${topic}\n` : ''}
+${topic ? `${kind === 'answer' ? 'Question' : 'Focus on'}: ${topic}\n` : ''}
 Sources:
 ${chunks.map((c, i) => `[${i + 1}] (${c.name})\n${c.text}`).join('\n\n')}`;
 
-module.exports = { DIM, toBuf, toVec, cos, top, spread, prompt };
+module.exports = { DIM, toBuf, toVec, cos, top, spread, prompt, FIELD };

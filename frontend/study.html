@@ -8,23 +8,33 @@
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
 <script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="study.js"></script>
 <style>
-.st{max-width:1240px;padding:24px 32px 48px;display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,3fr);gap:16px;align-items:start}
+.st{max-width:1240px;padding:24px 32px 48px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr);gap:16px;align-items:start}
 .st .col{display:grid;gap:16px;min-width:0}.st p{margin:0;font-size:14px;line-height:20px}
-.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px;line-height:20px}.rows li+li{border-top:1px solid var(--line)}
-.rows small{color:var(--tx3);font-size:12px;white-space:nowrap}.rows .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#folders a{flex:1;min-width:0;color:var(--tx);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#folders a:hover{color:var(--ac)}#folders li.on a{color:var(--ac);font-weight:600}
-form.line{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:12px}form.line label{flex:1 1 160px;font-size:13px;line-height:20px;color:var(--tx2)}form.line input,form.line select{display:block;width:100%;margin-top:4px}
-form.line label.n{flex:0 0 120px}
+.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;font-size:14px;line-height:20px}.rows li+li{border-top:1px solid var(--line)}
+.rows small{color:var(--tx3);font-size:12px;line-height:16px;white-space:nowrap}.rows small.err{color:var(--bad);white-space:normal;text-align:right}.rows .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows .b{color:var(--tx3)}
+/* the open folder is marked like the open page in the sidebar */
+#folders li{margin:0 -8px;padding:4px 8px;border-radius:6px}#folders li.on{background:var(--s2);box-shadow:inset 2px 0 var(--ac)}#folders li.on+li,#folders li.on{border-top-color:transparent}
+#folders a{flex:1;min-width:0;color:var(--tx);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#folders a:hover{color:var(--ac)}#folders li.on a{font-weight:500}
+form.line{display:flex;flex-wrap:wrap;align-items:start;gap:8px;margin-top:16px}form.line label{flex:1 1 160px;font-size:13px;line-height:20px;color:var(--tx2)}form.line input,form.line select{display:block;width:100%;margin-top:4px}
+form.line label.n{flex:0 0 120px}form.line label small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--tx3)}form.line>.b{margin-top:24px}#newf{flex-wrap:nowrap}#newf label{flex:1;min-width:0}
 .msg{margin-top:8px!important;color:var(--tx2)}.msg.err{color:var(--bad)}.msg:empty{display:none}
+.st p.note{margin-top:8px;font-size:13px;color:var(--tx3)}
+#addrow{display:flex;align-items:center;gap:16px;margin-top:16px}#addrow p{margin:0;flex:1}
+.empty{padding:0 4px}
+.rows input[type=checkbox]{flex:none;width:16px;height:16px;min-height:0;margin:0 4px 0 0;padding:0;accent-color:var(--ac);cursor:pointer}
+.item .ans p+p{margin-top:12px}
 .item{border:1px solid var(--line);border-radius:12px;background:var(--s1)}.item+.item{margin-top:12px}
-.item>summary{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;list-style:none}.item>summary::-webkit-details-marker{display:none}
-.item>summary b{flex:1;min-width:0;font-weight:600}.item>summary small{color:var(--tx3);font-size:12px}
-.item .body{padding:0 16px 16px;font-size:14px;line-height:22px;overflow-wrap:anywhere}
+.item>summary{display:flex;align-items:center;gap:8px;padding:16px 20px;cursor:pointer;list-style:none}.item>summary::-webkit-details-marker{display:none}
+.item>summary .chev{color:var(--tx3);transition:transform 150ms var(--ease)}.item[open]>summary .chev{transform:rotate(90deg)}
+.item>summary b{flex:1;min-width:0;font-weight:600}.item>summary small{color:var(--tx3);font-size:12px}.item>summary .b{color:var(--tx3)}
+.item .body{padding:0 20px 20px 44px;font-size:14px;line-height:22px;overflow-wrap:anywhere}
 .item h4{margin:16px 0 4px;font-size:15px;font-weight:600}.item ul{margin:0;padding-left:20px}
 .item fieldset{margin:16px 0 0;padding:0;border:0}.item legend{font-weight:600;padding:0}.item ol{margin:4px 0;padding-left:24px}
-.item details details{margin-top:4px;color:var(--tx2)}.item details details summary{cursor:pointer;color:var(--ac);font-size:13px}
+.item .body details{margin-top:4px;color:var(--tx2)}.item .body summary{cursor:pointer;width:max-content;font-size:13px}.item .body summary:hover{color:var(--tx)}
 .src{margin-top:16px}.src p{margin:8px 0 0!important;color:var(--tx2);font-size:13px;white-space:pre-wrap}
-@media(max-width:899px){.st{grid-template-columns:1fr;padding:16px}}
+@media(max-width:899px){.st{grid-template-columns:1fr;padding:16px}.item .body{padding-left:20px}}
+@media(prefers-reduced-motion:reduce){.item>summary .chev{transition:none}}
 </style></head><body class=shell>
 <script>Shell.init('study')</script>
 <main id=main>
@@ -32,21 +42,22 @@ form.line label.n{flex:0 0 120px}
  <div class=st>
   <section class=panel aria-labelledby=fh><h2 id=fh>Folders</h2>
    <ul class=rows id=folders><li class=muted>Loading</li></ul>
-   <form class=line id=newf><label>New folder<input id=fname maxlength=100 required placeholder="e.g. Operating systems"></label><button class="b p">Create</button></form>
+   <form class=line id=newf><label>New folder<input id=fname maxlength=100 required placeholder="e.g. Operating systems"></label><button class="b">Create</button></form>
    <p class="msg err" id=ferr role=alert></p>
   </section>
   <div class=col id=open hidden>
    <section class=panel aria-labelledby=dh><h2 id=dh></h2>
     <ul class=rows id=docs></ul>
-    <form class=line id=up><label>Add documents (PDF or text)<input id=files type=file multiple accept=".pdf,.txt,.md,.markdown,.csv,.tex,.html,text/*"></label><button class="b p">Upload</button></form>
+    <div id=addrow><button type=button class=b id=add>Add documents</button><p class=note>PDF or text files</p>
+     <input id=files type=file multiple hidden accept=".pdf,.txt,.md,.markdown,.csv,.tex,.html,text/*"></div>
     <p class=msg id=upmsg role=status></p>
-    <p class="muted" style="margin-top:8px">Text is read in your browser and indexed with your own Gemini key. Scanned PDFs (pictures of pages) have no text to read.</p>
+    <p class=note>Text is read in your browser and indexed with your own Gemini key. Scanned PDFs (pictures of pages) have no text to read.</p>
    </section>
    <section class=panel aria-labelledby=mh><h2 id=mh>Make from this folder</h2>
     <form class=line id=make>
-     <label class=n>What<select id=kind><option value=notes>Notes</option><option value=questions>Questions</option></select></label>
-     <label>Topic (empty for the whole folder)<input id=topic maxlength=300 placeholder="e.g. page replacement algorithms"></label>
-     <label class=n>How many<input id=count type=number min=3 max=15 value=6></label>
+     <label class=n>Make<select id=kind><option value=notes>Notes</option><option value=questions>Questions</option><option value=answer>Answer</option></select></label>
+     <label><span id=topl>Topic</span><input id=topic maxlength=300 placeholder="e.g. page replacement"><small id=toph>Leave empty for the whole folder</small></label>
+     <label class=n id=cntw><span id=cntl>Sections</span><input id=count type=number min=3 max=15 value=6></label>
      <button class="b p" id=mk>Make</button>
     </form>
     <p class=msg id=mkmsg role=status></p>
@@ -60,6 +71,9 @@ if(!localStorage.getItem('rf_token'))location.replace('./');
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),say=(el,m,err)=>{el.textContent=m;el.classList.toggle('err',!!err)};
 let F=null; // the open folder
+// documents left out of Make, kept apart from F so the choice survives the redraw after an upload or delete; new uploads are in use
+const off=new Set();let offFor=null;
+const svg=d=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`,X=svg('M7 7l10 10M17 7L7 17'),CHEV=svg('M10 7l5 5-5 5').replace('class=ic','class="ic chev"');
 // own fetch, not Shell.api: its keepalive caps a body at 64 KB, and a batch of chunks can be bigger
 async function api(method,path,body){
  const r=await fetch((window.API_URL||'')+'/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
@@ -72,26 +86,28 @@ const key=()=>{const c=Shell.ai();if(!c){Shell.aiSettings('Add your Gemini API k
 
 async function folders(){
  try{const L=await api('GET','study');
-  $('#folders').innerHTML=L.map(f=>`<li${F?.id==f.id?' class=on':''}><a href="#${f.id}">${esc(f.name)}</a><small>${f.docs} doc${f.docs==1?'':'s'}</small><button class="b g s i d" data-del=${f.id} aria-label="Delete folder ${esc(f.name)}">✕</button></li>`).join('')||'<li class=muted>No folders yet</li>';
+  $('#folders').innerHTML=L.map(f=>`<li${F?.id==f.id?' class=on':''}><a href="#${f.id}">${esc(f.name)}</a><small>${f.docs} doc${f.docs==1?'':'s'}</small><button class="b g s i d" data-del=${f.id} aria-label="Delete folder ${esc(f.name)}">${X}</button></li>`).join('')||'<li class=muted>No folders yet</li>';
  }catch(e){say($('#ferr'),e.message,1)}
 }
 async function open(){
  const id=location.hash.slice(1);$('#open').hidden=!id;F=null;
+ if(id!=offFor){off.clear();offFor=id}
  if(!id)return folders();
  try{F=await api('GET','study/'+id)}catch(e){$('#open').hidden=true;say($('#ferr'),e.message,1);return folders()}
  $('#dh').textContent=F.name;draw();folders();
 }
 function draw(){
- $('#docs').innerHTML=F.docs.map(d=>`<li><span class=nm>${esc(d.name)}</span><small>${d.done<d.total?`partly indexed (${d.done} of ${d.total}), delete and upload again`:d.total+' chunks'}</small><button class="b g s i d" data-doc="${esc(d.id)}" aria-label="Delete ${esc(d.name)}">✕</button></li>`).join('')||'<li class=muted>No documents yet</li>';
- $('#items').innerHTML=F.items.map(item).join('');
+ $('#docs').innerHTML=F.docs.map(d=>`<li><input type=checkbox data-use="${esc(d.id)}" aria-label="Use ${esc(d.name)}"${off.has(d.id)?'':' checked'}><span class=nm>${esc(d.name)}</span>${d.done<d.total?'<small class=err>Partly uploaded, delete and add again</small>':'<small>Ready</small>'}<button class="b g s i d" data-doc="${esc(d.id)}" aria-label="Delete ${esc(d.name)}">${X}</button></li>`).join('')||'<li class=muted>No documents yet</li>';
+ $('#items').innerHTML=F.items.map(item).join('')||'<p class="muted empty">Notes, questions and answers you make show up here</p>';
 }
 function item(x){
  const j=x.json,cite=s=>esc(s);
- const body=x.kind=='notes'
+ const body=x.kind=='answer'?`<div class=ans>${(j.paragraphs||[]).map(p=>`<p>${cite(p)}</p>`).join('')}</div>`
+  :x.kind=='notes'
   ?(j.sections||[]).map(s=>`<h4>${esc(s.heading)}</h4><ul>${(s.points||[]).map(p=>`<li>${cite(p)}</li>`).join('')}</ul>`).join('')
   :(j.questions||[]).map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend><ol type=A>${(q.options||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ol><details><summary>Show answer</summary>${esc('ABCD'[q.answer]||'?')}. ${esc(q.why)}</details></fieldset>`).join('');
- return `<details class=item><summary><b>${esc(j.title)}</b><small>${x.kind=='notes'?'Notes':'Questions'} · ${Shell.ago(x.created)}</small><button class="b g s i d" data-item=${x.id} aria-label="Delete ${esc(j.title)}">✕</button></summary><div class=body>${body}
-  <details class=src><summary>Sources used</summary>${(j.sources||[]).map((s,i)=>`<p><b>[${i+1}] ${esc(s.name)}</b>\n${esc(s.text)}</p>`).join('')}</details><p class=muted style="margin-top:12px">Written by AI from your documents. Check anything that looks wrong against the source.</p></div></details>`;
+ return `<details class=item><summary>${CHEV}<b>${esc(j.title)}</b><small>${({notes:'Notes',questions:'Questions',answer:'Answer'})[x.kind]} · ${Shell.ago(x.created)}</small><button class="b g s i d" data-item=${x.id} aria-label="Delete ${esc(j.title)}">${X}</button></summary><div class=body>${body}
+  <details class=src><summary>Sources used</summary>${(j.sources||[]).map((s,i)=>`<p><b>[${i+1}] ${esc(s.name)}</b>\n${esc(s.text)}</p>`).join('')}</details><p class=note>Written by AI from your documents. Check anything that looks wrong against the source.</p></div></details>`;
 }
 
 $('#newf').onsubmit=async e=>{e.preventDefault();say($('#ferr'),'');
@@ -107,9 +123,10 @@ document.addEventListener('click',async e=>{
 });
 
 // each file: read and cut in the browser, then 40 chunks a request; on Google's free-tier limit wait and send the same batch again
-$('#up').onsubmit=async e=>{
- e.preventDefault();const files=[...$('#files').files],m=$('#upmsg'),btn=e.submitter;if(!files.length)return say(m,'Choose a file first',1);
- let c;try{c=key()}catch(e){return say(m,e.message,1)}
+$('#add').onclick=()=>$('#files').click();
+$('#files').onchange=async()=>{
+ const files=[...$('#files').files],m=$('#upmsg'),btn=$('#add');if(!files.length)return;
+ let c;try{c=key()}catch(e){$('#files').value='';return say(m,e.message,1)}
  btn.disabled=true;const id=F.id;
  try{for(const file of files){
   say(m,`Reading ${file.name}…`);
@@ -123,18 +140,27 @@ $('#up').onsubmit=async e=>{
    catch(e){if(e.code!='RATE_LIMIT'||t>=5)throw e;say(m,`Google's free-tier limit reached. Waiting 30 seconds, then going on with ${file.name}…`);await sleep(30000)}
   }
  }
- say(m,'Done');$('#files').value='';}
+ say(m,files.length>1?`Added ${files.length} documents`:'Added');}
  catch(e){say(m,e.message,1)}
+ $('#files').value='';
  btn.disabled=false;if(F?.id==id)open();
 };
+document.addEventListener('change',e=>{const u=e.target.dataset?.use;if(u!==undefined)e.target.checked?off.delete(u):off.add(u)});
+// Answer turns the topic into a required question and hides the count
+$('#kind').onchange=()=>{const k=$('#kind').value,a=k=='answer',t=$('#topic');
+ $('#cntl').textContent=k=='notes'?'Sections':'Questions';$('#cntw').hidden=$('#toph').hidden=a;
+ $('#topl').textContent=a?'Question':'Topic';t.required=a;t.minLength=a?3:0;t.placeholder=a?'e.g. what is Belady\'s anomaly':'e.g. page replacement'};
 $('#make').onsubmit=async e=>{
- e.preventDefault();const m=$('#mkmsg');let c;try{c=key()}catch(e){return say(m,e.message,1)}
+ e.preventDefault();const m=$('#mkmsg'),ids=F.docs.map(d=>d.id),use=ids.filter(i=>!off.has(i));
+ if(ids.length&&!use.length)return say(m,'Choose at least one document',1);
+ let c;try{c=key()}catch(e){return say(m,e.message,1)}
  $('#mk').disabled=true;say(m,'Finding the right parts of your documents and writing…');
- try{const x=await api('POST',`ai/study/${F.id}/make`,{key:c.key,model:c.study||c.hint,kind:$('#kind').value,topic:$('#topic').value.trim(),count:Math.min(15,Math.max(3,+$('#count').value||6))});
+ try{const x=await api('POST',`ai/study/${F.id}/make`,{key:c.key,model:c.study||c.hint,kind:$('#kind').value,topic:$('#topic').value.trim(),count:Math.min(15,Math.max(3,+$('#count').value||6)),docs:use.length<ids.length?use:undefined});
   F.items.unshift(x);draw();folders();say(m,'');$('#items .item').open=true}
  catch(e){say(m,e.code=='RATE_LIMIT'?"Google's free-tier limit reached, try again in a minute":e.message,1)}
  $('#mk').disabled=false;
 };
+$('#kind').onchange(); // browsers restore the select on reload without firing change
 addEventListener('hashchange',open);open();
 </script>
 </body></html>

@@ -26,3 +26,19 @@ test('the prompt numbers its sources', () => {
   const p = S.prompt('questions', 5, 'paging', [{ name: 'a.pdf', text: 'A' }, { name: 'b.pdf', text: 'B' }]);
   assert.match(p, /5 multiple-choice/); assert.match(p, /\[2\] \(b\.pdf\)\nB/); assert.match(p, /Focus on: paging/);
 });
+
+test('without a topic, a short document still gets its share next to a long one', () => {
+  const doc = (id, n) => Array.from({ length: n }, (_, i) => ({ doc_id: id, i }));
+  const got = S.spread([...doc('book', 600), ...doc('paper', 5)], 12);
+  assert.equal(got.length, 12);
+  assert.equal(got.filter((r) => r.doc_id === 'paper').length, 5);
+  assert.deepEqual(S.spread(doc('one', 100), 4).map((r) => r.i), [0, 25, 50, 75]); // one document: evenly spaced, as before
+  assert.equal(S.spread(doc('a', 3), 12).length, 3);
+});
+
+test('the answer prompt asks the question, forbids guessing and wants no title', () => {
+  const p = S.prompt('answer', 6, 'what is paging', [{ name: 'a.pdf', text: 'A' }]);
+  assert.match(p, /Question: what is paging/); assert.match(p, /do not guess/); assert.match(p, /\[1\] \(a\.pdf\)/);
+  assert.doesNotMatch(p, /"title"/); assert.doesNotMatch(p, /Focus on/);
+  assert.equal(S.FIELD.answer, 'paragraphs'); assert.ok(!Object.hasOwn(S.FIELD, 'toString'));
+});

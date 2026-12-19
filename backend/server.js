@@ -509,24 +509,28 @@ app.post('/api/ai/study/:id/chunks', requireAuth, studyLimit, express.json({ lim
   } catch (e) { aiError(res, e); }
 });
 app.post('/api/ai/study/:id/make', requireAuth, aiLimit, express.json(), async (req, res) => {
-  const { kind, topic = '', count } = req.body;
+  const { kind, topic = '', count, docs } = req.body;
   try {
-    const key = userKey(req.body), name = modelName(req.body.model);
-    if (!['notes', 'questions'].includes(kind) || typeof topic !== 'string' || topic.length > 300 || !Number.isInteger(count) || count < 3 || count > 15) throw bad('Bad request');
+    const key = userKey(req.body), name = modelName(req.body.model), q = typeof topic === 'string' ? topic.trim() : '';
+    if (!Object.hasOwn(study.FIELD, kind) || typeof topic !== 'string' || q.length > 300 || (kind === 'answer' && q.length < 3)
+      || !Number.isInteger(count) || count < 3 || count > 15
+      // checked before any query, so a malformed id never reaches Postgres
+      || (docs !== undefined && (!Array.isArray(docs) || !docs.length || docs.length > 3000 || docs.some((x) => typeof x !== 'string' || !/^[\w-]{8,64}$/.test(x))))) throw bad('Bad request');
     const f = await folderOf(req.params.id, req.uid);
     if (!f) return noFolder(res);
-    const { rows } = await pool.query(`SELECT c.text, c.emb, d.name FROM study_chunks c JOIN study_docs d ON d.id=c.doc_id
-      WHERE d.folder_id=$1 ORDER BY d.created, c.i`, [f.id]);
-    if (!rows.length) throw bad('Upload a document to this folder first');
-    const chunks = topic.trim() ? study.top(rows, (await embed(key, [topic.trim()], 'RETRIEVAL_QUERY'))[0], 12) : study.spread(rows, 12);
+    // the folder filter keeps every request inside this user's folder; ids from anywhere else match nothing
+    const { rows } = await pool.query(`SELECT c.doc_id, c.text, c.emb, d.name FROM study_chunks c JOIN study_docs d ON d.id=c.doc_id
+      WHERE d.folder_id=$1 ${docs ? 'AND d.id = ANY($2::text[])' : ''} ORDER BY d.created, c.i`, docs ? [f.id, docs] : [f.id]);
+    if (!rows.length) throw bad(docs ? 'The chosen documents have no text yet' : 'Upload a document to this folder first');
+    const chunks = q ? study.top(rows, (await embed(key, [q], 'RETRIEVAL_QUERY'))[0], 12) : study.spread(rows, 12);
     const d = await gemini(`${GOOGLE}/${name}:generateContent`, key, {
       systemInstruction: { parts: [{ text: 'Return only one valid JSON object, exactly in the requested shape.' }] },
-      contents: [{ role: 'user', parts: [{ text: study.prompt(kind, count, topic.trim(), chunks) }] }],
+      contents: [{ role: 'user', parts: [{ text: study.prompt(kind, count, q, chunks) }] }],
       generationConfig: { responseMimeType: 'application/json' },
     });
     const m = answer(d).match(/\{[\s\S]*\}/), out = m && JSON.parse(m[0]);
-    if (!(kind === 'notes' ? Array.isArray(out?.sections) : Array.isArray(out?.questions))) throw new Error('The model did not return the expected format; try again');
-    const json = { ...out, title: String(out.title || topic || f.name).slice(0, 200), topic: topic.trim(), sources: chunks.map((c) => ({ name: c.name, text: c.text })) };
+    if (!Array.isArray(out?.[study.FIELD[kind]])) throw new Error('The model did not return the expected format; try again');
+    const json = { ...out, title: String((kind === 'answer' ? q : out.title) || q || f.name).slice(0, 200), topic: q, sources: chunks.map((c) => ({ name: c.name, text: c.text })) };
     const { rows: [item] } = await pool.query('INSERT INTO study_items(folder_id, kind, json, created) VALUES($1,$2,$3,$4) RETURNING id, kind, json, created',
       [f.id, kind, JSON.stringify(json).replace(/\\u0000/g, ''), Date.now()]);
     res.json(item);
