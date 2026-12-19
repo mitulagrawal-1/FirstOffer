@@ -1,7 +1,7 @@
 /* Tokens from DESIGN.md. Dark is the default; light is opt-in via data-theme=light. */
 :root{color-scheme:dark;
  --bg:#161513;--s1:#1C1B19;--s2:#262421;--line:#2E2C29;--line2:#3A3733;
- --s3:#2F2D29;
+ --s3:#2F2D29;--ctl:#736E66; /* --ctl: borders of fields, at least 3:1 on --s1 and --s2 */
  --tx:#ECE8E1;--tx2:#ABA59C;--tx3:#968F86;--ac:#7CC4A4;--ac-tx:#161513;--bad:#E08A7C;
  --easy:#7CC4A4;--med:#E2B866;--hard:#E08A7C;
  --ui:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace;
@@ -11,7 +11,7 @@
  --ac2:color-mix(in srgb,var(--ac) 14%,transparent);--sh:none;--sh2:0 0 0 1px var(--line)}
 :root[data-theme=light]{color-scheme:light;
  --bg:#F7F6F2;--s1:#FDFCFA;--s2:#EEECE6;--line:#E3E0D9;--line2:#D3CFC6;
- --s3:#E6E3DB;
+ --s3:#E6E3DB;--ctl:#8A857B;
  --tx:#1C1B19;--tx2:#56524B;--tx3:#6F6A62;--ac:#2F6B57;--ac-tx:#FDFCFA;--bad:#B0402C;
  --easy:#3E8A6E;--med:#B5832A;--hard:#C0533D}
 *{box-sizing:border-box}html,body{margin:0}
@@ -67,13 +67,14 @@ body.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100
 .b:hover{background:var(--s3)}.b:active{transform:scale(.97)}
 .b.p{background:var(--ac);border-color:var(--ac);color:var(--ac-tx);font-weight:500}.b.p:hover{background:color-mix(in srgb,var(--ac) 88%,var(--tx))}
 .b.g{border-color:transparent;background:none;color:var(--tx2);font-weight:400}.b.g:hover{background:var(--s2);color:var(--tx)}
-.b.i{width:36px;padding:0}.b.s{height:30px;padding:0 10px;font-size:13px}.b.s.i{width:30px;padding:0}
+.b.i{width:36px;padding:0}.b.s{height:32px;padding:0 10px;font-size:13px}.b.s.i{width:32px;padding:0}
 .b kbd{border-color:currentColor;background:none;color:inherit;opacity:.7}
 .b.d:hover,.b.cf{color:var(--bad)}.b.cf{border-color:var(--bad)}
 .b:disabled{opacity:.4;pointer-events:none}
-input,select,textarea{padding:4px 10px;min-height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--s1);font-size:13px;line-height:20px;transition:border-color 120ms var(--ease)}
+input,select,textarea{padding:4px 10px;min-height:36px;border:1px solid var(--ctl);border-radius:8px;background:var(--s1);font-size:13px;line-height:20px;transition:border-color 120ms var(--ease)}
 input::placeholder,textarea::placeholder{color:var(--tx3);opacity:1}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac)}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--ac)}
 kbd{display:inline-block;min-width:20px;padding:0 4px;border:1px solid var(--line);border-radius:4px;background:var(--s2);font-size:12px;line-height:16px;color:var(--tx3);text-align:center}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--tx3);border:0;background:none;padding:4px 8px;border-radius:6px}
 button.status{cursor:pointer}button.status:hover{background:var(--s2)}.status:empty{display:none}
@@ -130,3 +131,22 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
  .nv{height:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .muted{color:var(--tx3)}
+@media(pointer:coarse){.b,.b.s{min-height:40px}.b.i,.b.s.i{min-width:40px}input,select{min-height:40px}input[type=checkbox],input[type=radio]{width:20px;height:20px}#pal li{height:44px}.nv{height:40px}}
+
+/* shared pieces, see docs/redesign.md section 5 */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;top:8px;left:8px;z-index:50;padding:8px 12px;border-radius:8px;background:var(--ac);color:var(--ac-tx);font-weight:500;text-decoration:none;transform:translateY(-200%)}.skip:focus{transform:none}
+/* confirm dialog (Shell.confirm) */
+#cfm{width:min(420px,calc(100vw - 32px))}#cfm form{padding:24px}#cfm h2{font-size:17px;line-height:24px;font-weight:600}
+#cfm p{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--tx2)}#cfm .dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+.b.dd{border-color:var(--bad);color:var(--bad)}.b.dd:hover{background:color-mix(in srgb,var(--bad) 12%,var(--s2))}
+/* term with its explanation (Shell.term) */
+.term{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline dotted var(--tx3);text-underline-offset:3px;cursor:help}
+.term:hover{text-decoration-color:var(--tx)}
+.tip{position:fixed;inset:auto;max-width:min(320px,calc(100vw - 32px));margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--s2);color:var(--tx2);font-size:13px;line-height:20px;text-align:left}
+.tip b{display:block;color:var(--tx);font-weight:600}
+/* breadcrumbs, how-this-works, empty state */
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;line-height:20px;color:var(--tx3)}.crumbs a{color:var(--tx2);text-decoration:none}.crumbs a:hover{color:var(--tx);text-decoration:underline}.crumbs [aria-current]{color:var(--tx)}
+.how{font-size:14px;line-height:20px;color:var(--tx2)}.how summary{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;color:var(--tx2)}.how summary:hover{color:var(--tx)}
+.how>:not(summary){max-width:72ch}.how ol,.how ul{margin:8px 0;padding-left:20px}.how li+li{margin-top:4px}
+.empty{color:var(--tx2)}.empty .b{margin-top:12px}

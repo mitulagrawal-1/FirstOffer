@@ -307,6 +307,14 @@ Journeys: 3, 5 and 7.
 
 ### Phase 1: design system and shell
 
+Built Dec 2026. Differences from the plan below:
+- `--ctl` borders fields, selects and checkboxes only. Buttons keep their quiet border, because their text already identifies them.
+- Each page phase merges that page's own breakpoints into 1100/900/560. The base.css 1279 rule stays, because it is about header room for the timer squares.
+- AI settings stays in the sidebar until Settings exists (Phase 2).
+- `Shell.status`, `Shell.term` and `Shell.tabs` are built and tested in the browser; pages start using them in their own phases. `Shell.confirm` already replaces Study folders' `confirm()` and `alert()`.
+- `Shell.term(id, label)` takes the label to show in a sentence; it defaults to the glossary's capitalised term.
+- Pages load `help.js` in their own phase, when they first show its text.
+
 Section 5, section 4 (renames, skip link, menu behaviour, badge name), `help.js` with the glossary data, and the sign-in page copy.
 
 Tests:

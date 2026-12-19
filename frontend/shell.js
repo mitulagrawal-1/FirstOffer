@@ -21,26 +21,29 @@ const Shell = (() => {
 
   function init(page, cmds) {
     if (cmds) extra = cmds;
-    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'friends' ? '<span class=n id=frn title="Requests and lobby invites"></span>' : ''}</a>`;
-    document.body.insertAdjacentHTML('afterbegin', `<nav id=side aria-label=Main>
+    const nav = (href, k, icon, label) => `<a class="nv${page == k ? ' on' : ''}" href="${href}"${page == k ? ' aria-current=page' : ''}>${ic(icon)}${label}${k == 'friends' ? '<span class=n id=frn title="Friend requests and lobby invites"></span>' : ''}</a>`;
+    document.body.insertAdjacentHTML('afterbegin', `<a class=skip href="#main">Skip to content</a><nav id=side aria-label=Main>
       <a class=wm href="./">ResumeForge</a>
-      <button class="b g i" id=mnu aria-label=Menu aria-expanded=false>${ic('menu')}</button>
-      ${nav('./', 'home', 'home', 'Home')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('study.html', 'study', 'folder', 'Study folders')}${nav('pomodoro.html', 'pomo', 'clock', 'Pomodoro')}${nav('friends.html', 'friends', 'people', 'Friends')}${nav('resume.html', 'resume', 'file', 'Resume')}
+      <button class="b g i" id=mnu aria-label=Menu aria-expanded=false aria-controls=side>${ic('menu')}</button>
+      ${nav('./', 'home', 'home', 'Today')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027 plan')}${nav('study.html', 'study', 'folder', 'Study folders')}${nav('pomodoro.html', 'pomo', 'clock', 'Focus timer')}${nav('resume.html', 'resume', 'file', 'Resume')}${nav('friends.html', 'friends', 'people', 'Friends')}
       <span class=side-sp></span>
-      <button class=nv id=palb>${ic('find')}Go to<kbd>${mod} K</kbd></button>
-      ${nav('welcome.html', 'welcome', 'play', 'Setup guide')}
+      <button class=nv id=palb>${ic('find')}Search<kbd>${mod} K</kbd></button>
+      ${nav('welcome.html', 'welcome', 'play', 'Help and guides')}
       <button class=nv id=aib>${ic('key')}AI settings</button>
       <button class=nv id=theme>${ic('moon')}Theme</button>
       <button class=nv id=lo>${ic('out')}Log out</button>
       <div class=side-who id=who></div></nav>
-      <dialog id=pal aria-label="Command palette"><input id=palq placeholder="Go to a page or sheet, or run a command" aria-label=Command autocomplete=off spellcheck=false><ul id=pall role=listbox></ul></dialog>`);
+      <dialog id=pal aria-label=Search><input id=palq placeholder="Search pages and sheets, or run a command" aria-label=Search role=combobox aria-expanded=true aria-controls=pall aria-autocomplete=list autocomplete=off spellcheck=false><ul id=pall role=listbox aria-label=Results></ul></dialog>`);
     document.getElementById('who').textContent = localStorage.getItem('rf_email') || '';
     document.getElementById('theme').onclick = theme;
     document.getElementById('aib').onclick = () => aiSettings();
     document.getElementById('palb').onclick = palette;
     document.getElementById('lo').onclick = () => logout();
     const side = document.getElementById('side'), mnu = document.getElementById('mnu');
-    mnu.onclick = () => mnu.setAttribute('aria-expanded', side.classList.toggle('open'));
+    const menu = on => mnu.setAttribute('aria-expanded', side.classList.toggle('open', on));
+    mnu.onclick = () => menu(!side.classList.contains('open'));
+    addEventListener('keydown', e => { if (e.key == 'Escape' && side.classList.contains('open')) { menu(false); mnu.focus() } });
+    document.addEventListener('click', e => { if (!side.contains(e.target)) menu(false) });
     Pomo.init(page != 'pomo');
     // keeps the Friends count current; the Friends page asks more often itself
     if (page != 'friends') {
@@ -50,9 +53,10 @@ const Shell = (() => {
   }
 
   async function api(method, path, body) {
-    const r = await fetch((window.API_URL || '') + '/api/' + path, { method, keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('rf_token') }, body: body && JSON.stringify(body) })
+    const r = await fetch((window.API_URL || '') + '/api/' + path, { method, keepalive: path == 'activity', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('rf_token') }, body: body && JSON.stringify(body) })
       .catch(() => { throw new Error('Could not reach the server') });
     const j = await r.json().catch(() => ({}));
+    if (r.status == 401) logout();
     if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status, code: j.code });
     return j;
   }
@@ -65,7 +69,8 @@ const Shell = (() => {
   /* friends, requests, and what everyone finished since midnight here */
   async function friends() {
     const d = await api('GET', 'friends?since=' + new Date().setHours(0, 0, 0, 0)), e = document.getElementById('frn');
-    e.textContent = d.friends.filter(f => f.ok ? f.lobby?.state == 'invite' : !f.mine).length || '';
+    const n = d.friends.filter(f => f.ok ? f.lobby?.state == 'invite' : !f.mine).length;
+    e.innerHTML = n ? `${n}<span class=vh> waiting</span>` : '';
     return d;
   }
   /* tell the server a CAT task or focus session was finished (POST) or unticked (DELETE), for friends to see.
@@ -77,8 +82,8 @@ const Shell = (() => {
   function all() {
     const go = h => () => { location.href = h };
     const base = [
-      { label: 'Home', hint: 'Page', run: go('./') }, { label: 'LeetCode sheets', hint: 'Page', run: go('sheet.html') },
-      { label: 'CAT 2027', hint: 'Page', run: go('cat.html') }, { label: 'Study folders', hint: 'Page', run: go('study.html') }, { label: 'Pomodoro', hint: 'Page', run: go('pomodoro.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Setup guide', hint: 'Page', run: go('welcome.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+      { label: 'Today', hint: 'Page', run: go('./') }, { label: 'LeetCode sheets', hint: 'Page', run: go('sheet.html') },
+      { label: 'CAT 2027 plan', hint: 'Page', run: go('cat.html') }, { label: 'Study folders', hint: 'Page', run: go('study.html') }, { label: 'Focus timer', hint: 'Page', run: go('pomodoro.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Help and guides', hint: 'Page', run: go('welcome.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
     return [...extra(), ...base, ...(loaded || []).map(s => ({ label: s.name, hint: s.kind == 'number' ? 'LeetCode numbers' : 'Sheet', run: go('sheet.html?s=' + s.id) }))];
   }
@@ -86,8 +91,9 @@ const Shell = (() => {
     const q = document.getElementById('palq').value.trim().toLowerCase();
     items = all().filter(x => !q || x.label.toLowerCase().includes(q) || x.hint?.toLowerCase().includes(q)).slice(0, 50);
     sel = Math.min(sel, Math.max(0, items.length - 1));
-    document.getElementById('pall').innerHTML = items.map((x, i) => `<li role=option data-i=${i}${i == sel ? ' class=on aria-selected=true' : ''}>${esc(x.label)}<small>${esc(x.hint || '')}</small></li>`).join('') || '<li class=none>No matches</li>';
+    document.getElementById('pall').innerHTML = items.map((x, i) => `<li role=option id=pal-${i} data-i=${i} aria-selected=${i == sel}${i == sel ? ' class=on' : ''}>${esc(x.label)}<small>${esc(x.hint || '')}</small></li>`).join('') || '<li class=none>No matches</li>';
     document.querySelector('#pall .on')?.scrollIntoView({ block: 'nearest' });
+    document.getElementById('palq').setAttribute('aria-activedescendant', items.length ? 'pal-' + sel : '');
   }
   function palette() {
     const d = document.getElementById('pal'), q = document.getElementById('palq');
@@ -194,5 +200,55 @@ const Shell = (() => {
     ticks.onmouseleave = () => sum.textContent = summary;
   }
 
-  return { init, api, logout, friends, done, typing, solvedLine, ago, days, streak, tally, mod, theme, ai, aiSettings };
+  /* Shell.confirm({title, body, ok, danger, cancel}) → Promise<boolean>. Replaces confirm() and alert() (cancel:false).
+     Focus starts on Cancel, so Enter never deletes by accident; Esc cancels */
+  function confirm({ title, body = '', ok = 'Delete', danger = true, cancel = true }) {
+    let d = $i('cfm');
+    if (!d) {
+      document.body.insertAdjacentHTML('beforeend', '<dialog id=cfm aria-labelledby=cfmh aria-describedby=cfmb><form method=dialog><h2 id=cfmh></h2><p id=cfmb></p><div class=dfoot><button class=b value="">Cancel</button><button class=b value=ok></button></div></form></dialog>');
+      d = $i('cfm');
+    }
+    const [no, yes] = d.querySelectorAll('.dfoot .b');
+    $i('cfmh').textContent = title; $i('cfmb').textContent = body; $i('cfmb').hidden = !body;
+    yes.textContent = ok; yes.className = 'b ' + (danger ? 'dd' : 'p'); no.hidden = !cancel;
+    d.returnValue = ''; d.showModal(); (cancel ? no : yes).focus();
+    return new Promise(res => d.addEventListener('close', () => res(d.returnValue == 'ok'), { once: true }));
+  }
+  /* Shell.status(box, text, kind): a message beside the control that caused it. kind 'busy' | 'ok' | 'err'; it stays until the next call */
+  function status(box, text, kind = '') {
+    box.textContent = text; box.className = 'status ' + kind; box.setAttribute('role', kind == 'err' ? 'alert' : 'status');
+  }
+  /* Shell.term(id, label?) → HTML: a term that opens its explanation from GLOSSARY (help.js). Unknown ids give plain text */
+  let tn = 0;
+  function term(id, label) {
+    const g = typeof GLOSSARY != 'undefined' && GLOSSARY[id]; // help.js; a top-level const is not on window if (!g) return esc(label || id);
+    const n = 'tip' + ++tn;
+    return `<button type=button class=term popovertarget=${n}>${esc(label || g.term)}</button><span popover id=${n} class=tip role=tooltip><b>${esc(g.term)}</b>${esc(g.def)}</span>`;
+  }
+  // a term's explanation opens next to it, kept inside the window
+  document.addEventListener('toggle', e => {
+    const p = e.target; if (!p.classList?.contains('tip') || e.newState != 'open') return;
+    const b = document.querySelector(`[popovertarget="${p.id}"]`).getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    p.style.left = Math.max(16, Math.min(b.left, innerWidth - w - 16)) + 'px';
+    p.style.top = (b.bottom + 8 + h > innerHeight ? b.top - h - 8 : b.bottom + 8) + 'px';
+  }, true);
+  /* Shell.tabs(root): [role=tablist] > button[role=tab][aria-controls], each controlling a [role=tabpanel].
+     Arrow keys, Home and End move between tabs; only the selected tab is in the Tab order. Fires 'tabchange' on root */
+  function tabs(root) {
+    const all = [...root.querySelectorAll('[role=tab]')];
+    const pick = (t, focus) => {
+      for (const x of all) { const on = x == t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $i(x.getAttribute('aria-controls')).hidden = !on }
+      if (focus) t.focus(); root.dispatchEvent(new CustomEvent('tabchange', { detail: t }));
+    };
+    root.addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) pick(t) });
+    root.addEventListener('keydown', e => {
+      const i = all.indexOf(e.target.closest('[role=tab]')); if (i < 0) return;
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key]; if (j == null) return;
+      e.preventDefault(); pick(all[(j + all.length) % all.length], true);
+    });
+    pick(all.find(t => t.getAttribute('aria-selected') == 'true') || all[0]);
+    return pick;
+  }
+
+  return { init, api, logout, confirm, status, term, tabs, friends, done, typing, solvedLine, ago, days, streak, tally, mod, theme, ai, aiSettings };
 })();

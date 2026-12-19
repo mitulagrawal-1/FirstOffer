@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Home – ResumeForge</title>
+<html lang="en"><head><meta charset="utf-8"><title>Today – ResumeForge</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
@@ -40,7 +40,7 @@
 .ph{display:flex;align-items:center;gap:8px;margin-bottom:12px}.ph h2{margin:0;font-size:17px;line-height:24px;font-weight:600}
 /* login */
 #auth{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:var(--bg);overflow:auto}
-#auth{align-items:safe center}#af{width:min(360px,100%)}#af fieldset{margin:0;padding:0;border:0;min-width:0}#af .wm{padding:0;margin:0 0 32px}
+#auth{align-items:safe center}#af{width:min(360px,100%)}#af fieldset{margin:0;padding:0;border:0;min-width:0}#af .wm{padding:0;margin:0}#af .about{margin:8px 0 32px;font-size:14px;line-height:20px;color:var(--tx2)}
 #af h2{font-size:24px;line-height:32px;margin:0 0 8px}
 #af label{display:block;font-size:13px;line-height:20px;color:var(--tx2);margin-top:12px}
 #af :is(input,select){display:block;width:100%;margin-top:4px;min-height:40px;font-size:15px}#af label small{display:block;font-size:12px;line-height:16px;color:var(--tx3);margin-top:4px}
@@ -53,7 +53,7 @@
 </style></head><body class=shell>
 <script>Shell.init('home')</script>
 <main id=main>
- <div class=bar><h1>Home</h1><span class=sp></span><span class=muted id=date></span></div><script>Pomo.place()</script>
+ <div class=bar><h1>Today</h1><span class=sp></span><span class=muted id=date></span></div><script>Pomo.place()</script>
  <div class=home>
   <div class=top>
    <section class=panel id=today aria-labelledby=th>
@@ -79,14 +79,14 @@
  </div>
 </main>
 <div id=auth hidden>
- <form id=af novalidate><div class=wm>ResumeForge</div><h2 id=at>Log in</h2>
+ <form id=af novalidate><div class=wm>ResumeForge</div><p class=about>A study desk for placements and the CAT. Practise LeetCode by sheet, follow a day-by-day CAT plan, turn your notes into questions and build your resume.</p><h2 id=at>Log in</h2>
   <label>Email<input id=em type=email required autocomplete=email placeholder="you@example.com"></label>
   <label>Password<input id=pw type=password required minlength=8 autocomplete=current-password placeholder="At least 8 characters"></label>
   <fieldset id=more hidden disabled>
    <label>Password again<input id=pw2 type=password required autocomplete=new-password></label>
    <label class=chk><input type=checkbox id=show>Show passwords</label>
    <label>Full name<input id=nm required maxlength=60 autocomplete=name><small>Friends you accept can see it</small></label>
-   <div class=two><label>Date of birth<input id=dob type=date required min=1900-01-01 autocomplete=bday><small>Only you can see it</small></label>
+   <div class=two><label>Date of birth<input id=dob type=date required min=1900-01-01 autocomplete=bday><small>Only you can see it. Used to check you are 13 or over</small></label>
    <label>Preparing for<select id=goal required><option value="">Choose</option><option value=jobs>Jobs and placements</option><option value=cat>CAT 2027</option><option value=both>Both</option></select></label></div>
   </fieldset>
   <div id=ae role=alert></div><p id=wake class=muted role=status></p><button class="b p" id=ab>Log in</button>

@@ -160,7 +160,7 @@ const Pomo = (() => {
     document.head.insertAdjacentHTML('beforeend', `<style>${Array.from({ length: 30 }, (_, i) => `::view-transition-group(pomo-${i}){animation-delay:${i * 8}ms}`).join('')}</style>`);
     if (header) {
       const t = document.createElement('template');
-      t.innerHTML = `<div id=pomo role=group aria-label="Pomodoro timer" hidden>
+      t.innerHTML = `<div id=pomo role=group aria-label="Focus timer" hidden>
         <a href="pomodoro.html" title="Open the timer"><span class=pt data-p=time></span><span data-p=mode role=status></span></a>
         <div class=sqs aria-hidden=true></div>
         <button class="b s" data-act=toggle data-p=go></button><button class="b g s" data-act=reset></button></div>`;

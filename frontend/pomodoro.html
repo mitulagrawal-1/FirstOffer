@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Pomodoro – ResumeForge</title>
+<html lang="en"><head><meta charset="utf-8"><title>Focus timer – ResumeForge</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
@@ -32,7 +32,7 @@
 </style></head><body class=shell>
 <script>Shell.init('pomo')</script>
 <main id=main>
- <div class=bar><h1>Pomodoro</h1><span class=sp></span><span class=muted id=today></span><button class=b id=setb>Timer settings</button></div>
+ <div class=bar><h1>Focus timer</h1><span class=sp></span><span class=muted id=today></span><button class=b id=setb>Timer settings</button></div>
  <div class=desk><section class=panel aria-label=Timer>
   <div class=sheet aria-hidden=true><div class=sqs></div></div>
   <div class=ctl>
@@ -72,7 +72,7 @@ Pomo.onpaint=(s,ms,r,err)=>{
  $('#solo').hidden=!!r;$('#inl').hidden=!r;put($('#lerr'),err);
  if(r){put($('#lcode'),r.code);const who=JSON.stringify(r.members);
   if($('#who2').dataset.m!=who){$('#who2').dataset.m=who;$('#who2').replaceChildren(...r.members.map(m=>Object.assign(document.createElement('li'),{textContent:m.name+(m.you?' (you)':'')})))}}
- document.title=(on?Pomo.clock(ms)+' ':'')+'Pomodoro – ResumeForge'};
+ document.title=(on?Pomo.clock(ms)+' ':'')+'Focus timer – ResumeForge'};
 Pomo.tick();
 const L=$('#setf').elements,M=['focus','short','long'];
 $('#setb').onclick=()=>{const len=Pomo.read().len;for(const m of M)L[m].value=len[m];$('#set').showModal()};

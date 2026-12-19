@@ -114,12 +114,12 @@ $('#newf').onsubmit=async e=>{e.preventDefault();say($('#ferr'),'');
  try{const f=await api('POST','study',{name:$('#fname').value.trim()});$('#fname').value='';location.hash=f.id}catch(e){say($('#ferr'),e.message,1)}};
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-del],[data-doc],[data-item]');if(!b)return;e.preventDefault();
- const what=b.dataset.del?'this folder, its documents and everything made from them':b.dataset.doc?'this document':'this';
- if(!confirm(`Delete ${what}? This cannot be undone.`))return;
+ const [title,body]=b.dataset.del?['Delete this folder?','Its documents and everything made from them are deleted too. This cannot be undone']:b.dataset.doc?['Delete this document?','Notes and answers already made from it stay. This cannot be undone']:['Delete this?','This cannot be undone'];
+ if(!await Shell.confirm({title,body}))return;
  try{
   if(b.dataset.del){await api('DELETE','study/'+b.dataset.del);if(F?.id==b.dataset.del)location.hash='';else folders()}
   else{await api('DELETE',`study/${F.id}/${b.dataset.doc?'docs/'+encodeURIComponent(b.dataset.doc):'items/'+b.dataset.item}`);open()}
- }catch(e){alert(e.message)}
+ }catch(e){Shell.confirm({title:'Could not delete',body:e.message,ok:'OK',danger:false,cancel:false})}
 });
 
 // each file: read and cut in the browser, then 40 chunks a request; on Google's free-tier limit wait and send the same batch again
