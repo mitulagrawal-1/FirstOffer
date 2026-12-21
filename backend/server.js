@@ -527,16 +527,18 @@ app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async
       ...(web ? { tools: [{ google_search: {} }] } : json && { generationConfig: { responseMimeType: 'application/json' } }),
     }, waits, undefined, (ms) => say(name, `busy (HTTP 503), trying again in ${ms / 1000} s`));
     // Google Search is refused on free keys; answer without it then. `grounded` tells the page whether links came from a real search.
-    const once = (name, waits) => search === true ? ask(name, true, waits).catch((e) => { if (e.busy) throw e; return ask(name, false, waits); }) : ask(name, false, waits);
-    // a model still overloaded after its retries hands over to the next one the page named (from the user's own AI settings)
+    const once = (name, waits) => search === true ? ask(name, true, waits).catch((e) => { if (e.busy || e.status === 429) throw e; return ask(name, false, waits); }) : ask(name, false, waits);
+    // a busy (503) or rate-limited (429) model hands over at once to the next one the page named (from the user's own AI settings):
+    // no waiting and no retries, since each attempt counts against the person's limited quota
     let d, used;
     for (const [i, name] of names.entries()) {
-      try { d = await once(name, i ? [2000] : [1000, 3000, 6000]); used = name; break; }
+      try { d = await once(name, []); used = name; break; }
       catch (e) {
-        say(name, e.busy ? (i < names.length - 1 ? `still busy, switching to ${decodeURIComponent(names[i + 1])}` : 'still busy') : 'failed: ' + e.message);
+        const next = e.busy || e.status === 429;
+        say(name, (e.busy ? 'busy (HTTP 503)' : e.status === 429 ? 'limit reached (HTTP 429)' : 'failed: ' + e.message) + (next && i < names.length - 1 ? `, switching to ${decodeURIComponent(names[i + 1])}` : ''));
         e.log = log;
-        if (e.busy && i == names.length - 1) e.message = `Gemini is busy right now (tried ${names.map(decodeURIComponent).join(', ')}). Try again in a minute, or pick another model in AI settings`;
-        if (!e.busy || i == names.length - 1) throw e;
+        if (next && i == names.length - 1 && names.length > 1) e.message = `Every model is busy or out of requests right now (tried ${names.map(decodeURIComponent).join(', ')}). Try again in a minute, or pick another model in AI settings`;
+        if (!next || i == names.length - 1) throw e;
       }
     }
     const text = answer(d);
