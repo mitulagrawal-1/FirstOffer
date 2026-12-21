@@ -84,6 +84,37 @@
 #ai .op{clear:both;display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid transparent;border-radius:8px;cursor:pointer}#ai .op:hover{background:var(--s2)}
 #ai .op:has(input:checked){background:var(--s2);border-color:var(--line2)}.op input{width:18px;height:18px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--ac)}
 #ai .op.ok{border-color:var(--ac)}#ai .op.no{border-color:var(--bad)}.op em{margin-left:auto;flex:none;font-size:13px;font-style:normal;color:var(--tx2)}
+/* tabs: daily plan, topic tracker, mock log, free resources */
+.wrap>.tabs{margin:0}.tp{display:grid;gap:16px}.tp[hidden]{display:none}.tp>*{min-width:0}
+.tp h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 4px}.tp h4{font-size:14px;line-height:20px;font-weight:600;margin:0}.tp h4+p{margin:4px 0 0;font-size:13px;line-height:20px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;cursor:pointer}.chk input{width:18px;height:18px}
+.tsum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0 0 8px;font-size:13px;line-height:20px;color:var(--tx2)}.tsum .meter{width:160px}
+.tw2{overflow-x:auto}input[aria-invalid=true]{border-color:var(--bad)}
+.tt,.ml{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+.tt th,.tt td,.ml th,.ml td{padding:6px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.tt thead th,.ml thead th{border:0;font-size:12px;line-height:16px;font-weight:500;color:var(--tx3);white-space:nowrap}
+.tt td{text-align:center;vertical-align:middle}.tt td:last-child{text-align:left}.tt thead th:not(:first-child):not(:last-child){text-align:center}
+.tt tbody th{font-weight:500;min-width:220px}.tt small{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--tx3)}
+.tt .grp th{padding-top:16px;font-size:12px;line-height:16px;font-weight:500;color:var(--tx2)}
+.tt input[type=checkbox],.ml input[type=checkbox]{width:18px;height:18px;margin:8px 0 0;cursor:pointer}.tt input[type=checkbox]{margin:0}
+.tt .weak select{border-color:var(--bad);color:var(--bad)}.tt [data-n]{width:100%;min-width:160px}
+.ml td{padding:6px 4px}.ml input:not([type=checkbox]),.ml select{width:100%;min-width:110px}.ml textarea{width:100%;min-width:180px;resize:vertical}.ml [data-f=ref]{min-width:72px}
+.mk{border-top:1px solid var(--line)}
+.mk summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 0;cursor:pointer;font-size:14px;line-height:20px;color:var(--tx2)}.mk summary b{color:var(--tx);font-weight:500}
+.mk summary::before{content:"";flex:none;width:7px;height:7px;margin:0 2px 0 4px;border:solid var(--tx3);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform 120ms var(--ease)}.mk[open] summary::before{transform:rotate(45deg)}.mk summary::-webkit-details-marker{display:none}
+.mb{display:grid;gap:16px;padding:4px 0 24px}
+.mf{display:flex;flex-wrap:wrap;gap:12px}.mf label,.full{display:grid;gap:4px;font-size:13px;line-height:20px;color:var(--tx2)}.full textarea{max-width:72ch;resize:vertical}
+.s3{justify-self:start;border-collapse:collapse;font-size:14px;line-height:20px}.s3 th,.s3 td{padding:4px 12px 4px 0;text-align:left}.s3 thead th{font-size:12px;font-weight:500;color:var(--tx3)}.s3 input{width:104px}.s3 tbody th{font-weight:500}
+.row2{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ovg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 32px}.ovg h3{margin-top:8px}
+.ovg ul{list-style:none;margin:0;padding:0}.ovg li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px}
+.ovg li small{display:block;font-size:13px;color:var(--tx2)}.ovg .cnt{display:flex;gap:8px}.ovg .cnt b{margin-left:auto;font:500 14px/20px var(--mono)}.ovg .top{color:var(--bad)}
+.ovg label{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;cursor:pointer}.ovg label input{width:18px;height:18px;margin:1px 0 0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;max-width:720px;margin:0 0 8px;border-bottom:1px solid var(--line2)}
+.bars div{flex:1;max-width:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:12px/16px var(--mono);color:var(--tx2)}.bars i{width:100%;margin-top:4px;border-radius:3px 3px 0 0;background:var(--ac)}
+.rsi{max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
+.rsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
+.rsl li{padding:8px 0;border-top:1px solid var(--line)}.rsl a{font-weight:500}.rsl span{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
 @media(max-width:899px){
  #ai header{padding:12px 16px}#aib2{padding:8px 16px 16px}.lk img{width:96px}
  .wrap{padding:16px}.panel{padding:16px}
@@ -91,8 +122,24 @@
 </style></head><body class=shell>
 <script>Shell.init('cat')</script>
 <main id=main>
- <div class=bar><h1>CAT 2027 plan</h1><span class=sp></span><button class=b id=exp disabled>Export to calendar (.ics)</button></div><script>Pomo.place()</script>
+ <div class=bar><h1>CAT 2027 plan</h1><span class=sp></span><button type=button class=status id=tst aria-live=polite></button><button class=b id=exp disabled>Export to calendar (.ics)</button></div><script>Pomo.place()</script>
  <div class=wrap>
+  <div class=tabs role=tablist aria-label="CAT 2027" id=tabs>
+   <button type=button class=tab role=tab id=t-plan aria-controls=p-plan>Daily plan</button>
+   <button type=button class=tab role=tab id=t-topics aria-controls=p-topics>Topics <span class=n id=n-topics></span></button>
+   <button type=button class=tab role=tab id=t-mocks aria-controls=p-mocks>Mocks <span class=n id=n-mocks></span></button>
+   <button type=button class=tab role=tab id=t-res aria-controls=p-res>Free resources</button>
+  </div>
+  <div role=tabpanel id=p-topics aria-labelledby=t-topics class=tp hidden><section class=panel>
+   <div class=tools><h2>Topic tracker</h2><span class=muted>Tick each stage as you finish it. Confidence: 1 = lost, 5 = can teach it</span><span class=sp></span><label class=chk><input type=checkbox id=weak>Only weak topics (confidence 1–2)</label></div>
+   <div id=topics><p class=muted role=status>Loading your tracker</p></div></section></div>
+  <div role=tabpanel id=p-mocks aria-labelledby=t-mocks class=tp hidden><div id=mockov></div><section class=panel>
+   <div class=tools><h2>Mock log</h2><span class=muted>Log every full mock, then its mistakes. Analysis should take longer than the mock</span><span class=sp></span><button class="b p" id=addm disabled>Add mock</button></div>
+   <div id=mocks><p class=muted role=status>Loading your mocks</p></div></section></div>
+  <div role=tabpanel id=p-res aria-labelledby=t-res class=tp hidden><section class=panel><h2>Free resources</h2>
+   <p class=rsi>Picked by Riyalizations in the video <a href="https://www.youtube.com/watch?v=PwRfsf0m0NM" target=_blank rel="noopener noreferrer">How to Crack CAT Without Coaching Using Only Free Resources</a>. All free. Pick one main source per section and finish it before you look at another.</p>
+   <div id=res></div></section></div>
+  <div role=tabpanel id=p-plan aria-labelledby=t-plan class=tp>
   <section class=panel aria-label=Progress><p id=sum2 role=status>Loading the plan</p><div id=prog hidden><div class=figs id=figs></div>
    <div class=mapw id=mapw><div class=map id=map role=img></div></div>
    <div class=mapf><span id=mapt></span><span class=sp></span><span class=key><i class=r></i>Rest</span><span class=key><i class=x></i>Exam</span><span class=key>Less<i></i><i class=l1></i><i class=l2></i><i class=l3></i>More</span></div></div><ul class=secs id=secs aria-label="Filter by section"></ul></section>
@@ -106,6 +153,7 @@
    <p id=caterr class=err role=alert hidden></p>
    <div id=view></div>
   </section>
+  </div>
  </div>
 </main>
 <dialog id=ed aria-labelledby=eh></dialog>
@@ -118,11 +166,12 @@ if(!localStorage.getItem('rf_token'))location.replace('./');
    Older versions kept it in this browser under rf_cat:<email>; that copy is moved up once */
 const ME=localStorage.getItem('rf_email'),OLD='rf_cat:'+ME,MOVED='rf_cat_synced:'+ME;
 let S={done:{},rest:{}},got=false,catErr='';
-async function pull(){let s;try{s=await api('GET','me/cat')}catch(e){if(!got)catErr='Could not load your ticks: '+e.message;return render()}
+async function pull(){let s;try{s=await api('GET','me/cat')}catch(e){if(!got){catErr='Could not load your ticks: '+e.message;$('#topics').innerHTML=$('#mocks').innerHTML=`<p class=err role=alert>Could not load your tracker: ${esc(e.message)}. Reload to try again</p>`}return render()}
  if(!localStorage.getItem(MOVED)){let l;try{l=JSON.parse(localStorage.getItem(OLD))}catch(_){}const m=Cat.merge(l,s);
   try{if(Object.keys(m.done).length||m.rest){await api('PUT','me/cat',m);Object.assign(s.done,m.done);if(m.rest)s.rest=m.rest}localStorage.setItem(MOVED,'1')}catch(_){} // tried again on the next load
  }
- S=s;got=true;catErr='';render()}
+ if(dirty&&S.track)s.track=S.track; // edits not saved yet win over the server's copy
+ S=s;got=true;catErr='';render();drawTrack()}
 const failed=e=>{catErr='Not saved, try again: '+e.message;render()};
 
 const HINT='Every day of the plan. Pick a day to open it';
@@ -334,6 +383,95 @@ $('#ai').oninput=e=>{if(e.target.name=='q')ROWS[A.k].draft=e.target.value}; // k
 $('#ai').onsubmit=async e=>{e.preventDefault();if(e.target.id=='qf')return submit(A.k);
  const q=e.target.elements.q.value.trim(),r=ROWS[A.k];if(!q||r.busy)return;r.draft='';await sendChat(A.k,q);$('#chat input')?.focus()};
 $('#ai').onclose=()=>{if($('#ai').open)return;const b=A.btn;A=null;document.getElementById(b)?.focus()};
+/* Topic tracker and mock log: S.track, saved whole (PUT /api/me/cat {track}) shortly after each change.
+   Typing only updates the figures around it; adding or deleting redraws the list */
+const SEC3=['VARC','DILR','QA'],T=()=>S.track,OPEN=new Set();
+let saveT=0,dirty=false;
+const tst=(t,c='')=>{$('#tst').textContent=t;$('#tst').className='status '+c};
+function saveSoon(){dirty=true;tst('Saving…','busy');clearTimeout(saveT);saveT=setTimeout(saveTrack,600)}
+async function saveTrack(){clearTimeout(saveT);dirty=false;
+ try{await api('PUT','me/cat',{track:T()});if(!dirty)tst('Saved','ok')}catch(e){dirty=true;tst('Not saved: '+e.message+'. Try again','err')}}
+$('#tst').onclick=()=>{if(dirty)saveTrack()};
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+const weakTopic=v=>v&&v.c>0&&v.c<3,topicOf=t=>T().topics[t.id]||{s:0,c:0,n:''};
+const pl=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
+function drawTrack(){if(!T())return;drawTopics();drawMocks();$('#addm').disabled=false}
+
+function drawTopics(){
+ const weak=$('#weak').checked;let h='';
+ for(const sec of SEC3){
+  const rows=Cat.TOPICS.filter(t=>t.sec==sec&&(!weak||weakTopic(T().topics[t.id])));let area='';
+  h+=`<h3>${esc(name(sec))}</h3><p class=tsum id=ts-${sec}></p>`+(rows.length?`<div class=tw2><table class=tt><thead><tr><th>Topic</th>${Cat.STAGES.map(s=>`<th>${s}</th>`).join('')}<th>Confidence</th><th>Notes</th></tr></thead><tbody>`+rows.map(t=>{const v=topicOf(t);
+   return (t.area!=area?`<tr class=grp><th colspan=8>${esc(area=t.area)}</th></tr>`:'')+`<tr data-t=${t.id}${weakTopic(v)?' class=weak':''}><th scope=row>${esc(t.name)}<small>${esc(t.sub)}</small></th>`
+    +Cat.STAGES.map((s,i)=>`<td><input type=checkbox data-b=${i} aria-label="${s}: ${esc(t.name)}"${v.s>>i&1?' checked':''}></td>`).join('')
+    +`<td><select data-c aria-label="Confidence: ${esc(t.name)}">${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></td><td><input data-n maxlength=500 aria-label="Notes: ${esc(t.name)}" value="${esc(v.n)}"></td></tr>`}).join('')+'</tbody></table></div>'
+   :`<p class=muted>${weak?'No weak topics here. Rate your confidence after each topic and the 1s and 2s show up here':''}</p>`)}
+ $('#topics').innerHTML=h;topicSums()}
+function topicSums(){
+ for(const sec of SEC3){const a=Cat.TOPICS.filter(t=>t.sec==sec).map(topicOf),n=a.length,c=a.filter(v=>v.s&1).length,p=a.filter(v=>v.s&4).length,r=a.filter(v=>v.c),w=a.filter(weakTopic).length;
+  $('#ts-'+sec).innerHTML=`<span class=meter title="Concepts done"><i style="width:${c/n*100}%"></i></span><span>${c} of ${n} concepts</span><span>${p} with PYQs done</span><span>${r.length?'Average confidence '+(r.reduce((s,v)=>s+v.c,0)/r.length).toFixed(1):'No confidence rated yet'}</span>${w?`<span class=err>${pl(w,'weak topic')}: revise first</span>`:''}`}
+ const all=Cat.TOPICS.map(topicOf);$('#n-topics').textContent=all.filter(v=>v.s&1).length+'/'+all.length}
+$('#weak').onchange=drawTopics;
+$('#topics').addEventListener('input',e=>{const x=e.target,tr=x.closest('[data-t]');if(!tr)return;const v=T().topics[tr.dataset.t]||={s:0,c:0,n:''};
+ if('b' in x.dataset)v.s=x.checked?v.s|1<<x.dataset.b:v.s&~(1<<x.dataset.b);
+ else if('c' in x.dataset){v.c=+x.value;tr.classList.toggle('weak',weakTopic(v))}else v.n=x.value;
+ saveSoon();topicSums()});
+
+const blankMock=()=>({id:'m'+Date.now().toString(36),date:today(),name:'Mock '+(T().mocks.length+1),VARC:{a:null,s:null},DILR:{a:null,s:null},QA:{a:null,s:null},pct:null,an:false,lesson:'',mistakes:[]});
+const day1=d=>d?fmt(d,{day:'numeric',month:'short',year:'numeric'}):'No date';
+const mockLine=(m,n)=>{const t=Cat.total(m);return `<b>#${n} ${esc(m.name||'Untitled mock')}</b><span>${day1(m.date)}</span><span>${t==null?'No score yet':'Score '+t}</span>${m.pct!=null?`<span>${m.pct} percentile</span>`:''}<span>${pl(m.mistakes.length,'mistake')}</span><span class="tag ${m.an?'General':'Full'}">${m.an?'Analysed':'Analysis to do'}</span>`};
+const val=v=>v==null?'':esc(v),opts=(a,v,f=x=>x)=>a.map(x=>`<option value="${esc(x)}"${x==v?' selected':''}>${esc(f(x))}</option>`).join('');
+const mistakeRow=(x,i)=>`<tr data-x=${i}><td><select data-f=sec aria-label=Section>${opts(SEC3,x.sec,name)}</select></td><td><input data-f=topic list=dl-${x.sec} maxlength=100 aria-label=Topic value="${esc(x.topic)}"></td><td><input data-f=ref maxlength=60 aria-label=Question placeholder="Q 18" value="${esc(x.ref)}"></td>
+ <td><select data-f=type aria-label="Mistake type">${opts(Cat.MISTAKES.includes(x.type)?Cat.MISTAKES:[...Cat.MISTAKES,x.type],x.type)}</select></td><td><textarea data-f=what rows=1 maxlength=1000 aria-label="What went wrong">${esc(x.what)}</textarea></td><td><textarea data-f=rule rows=1 maxlength=1000 aria-label="Rule for next time">${esc(x.rule)}</textarea></td>
+ <td><input type=checkbox data-f=ok aria-label=Re-solved${x.ok?' checked':''}></td><td><button type=button class="b s i g d" data-act=delx aria-label="Delete this mistake">×</button></td></tr>`;
+function drawMocks(){
+ const M=T().mocks;
+ $('#mocks').innerHTML=SEC3.map(s=>`<datalist id=dl-${s}>${Cat.TOPICS.filter(t=>t.sec==s).map(t=>`<option value="${esc(t.name)}">`).join('')}</datalist>`).join('')+(M.length?M.map((m,i)=>[m,i]).reverse().map(([m,i])=>`<details class=mk data-m=${m.id}${OPEN.has(m.id)?' open':''}><summary>${mockLine(m,i+1)}</summary><div class=mb>
+  <div class=mf><label>Mock name<input data-f=name maxlength=100 value="${esc(m.name)}"></label><label>Date<input type=date data-f=date value="${esc(m.date)}"></label><label>Percentile<input type=number data-f=pct min=0 max=100 step=any value="${val(m.pct)}"></label></div>
+  <table class=s3><thead><tr><th scope=col>Section</th><th scope=col>Attempted</th><th scope=col>Score</th></tr></thead><tbody>${SEC3.map(s=>`<tr><th scope=row>${name(s)}</th><td><input type=number data-f=${s}.a min=0 max=100 step=1 aria-label="${name(s)} attempted" value="${val(m[s].a)}"></td><td><input type=number data-f=${s}.s min=-100 max=300 step=any aria-label="${name(s)} score" value="${val(m[s].s)}"></td></tr>`).join('')}
+   <tr><th scope=row>Total</th><td data-tot=a></td><td data-tot=s></td></tr></tbody></table>
+  <label class=chk><input type=checkbox data-f=an${m.an?' checked':''}>Analysis done</label>
+  <label class=full>Biggest lesson from this mock<textarea data-f=lesson rows=2 maxlength=2000 placeholder="Spent 14 min on one DILR set. Rule: switch sets at 8 min if no progress">${esc(m.lesson)}</textarea></label>
+  <div><h4>Mistake log</h4><p class=muted>Every wrong, skipped or too-slow question. A week after the mock it comes back under Due to re-solve.</p></div>
+  ${m.mistakes.length?`<div class=tw2><table class=ml><thead><tr><th>Section</th><th>Topic</th><th>Question</th><th>Mistake type</th><th>What went wrong</th><th>Rule for next time</th><th>Re-solved</th><th></th></tr></thead><tbody>${m.mistakes.map(mistakeRow).join('')}</tbody></table></div>`:''}
+  <div class=row2><button type=button class="b s" data-act=addx>Add mistake</button><span class=sp></span><button type=button class="b s g d" data-act=delm>Delete mock</button></div>
+ </div></details>`).join(''):`<p class=empty>No mocks yet. Take one from Free resources, then add it here with its scores and mistakes.</p>`);
+ for(const m of M)mockSums(m,1);overview()}
+function mockSums(m,quiet){
+ const d=$(`[data-m="${m.id}"]`),M=T().mocks;if(!d)return;
+ d.querySelector('summary').innerHTML=mockLine(m,M.indexOf(m)+1);
+ const a=SEC3.map(s=>m[s].a).filter(x=>x!=null);d.querySelector('[data-tot=a]').textContent=a.length?a.reduce((x,y)=>x+y,0):'';d.querySelector('[data-tot=s]').textContent=Cat.total(m)??'';
+ if(!quiet)overview()}
+function overview(){
+ const M=T().mocks,sc=M.filter(m=>Cat.total(m)!=null),tot=sc.map(Cat.total),pc=M.map(m=>m.pct).filter(x=>x!=null),all=M.flatMap(m=>m.mistakes),due=Cat.due(M,today());
+ $('#n-mocks').textContent=M.length||'';
+ if(!M.length)return $('#mockov').innerHTML='';
+ const fig=(n,l)=>`<div class=fig><b class=big>${n}</b><span>${l}</span></div>`,count=k=>Object.entries(all.reduce((o,x)=>{const v=x[k].trim();if(v)o[v]=(o[v]||0)+1;return o},{})).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const types=count('type'),topics=count('topic'),list=(a,empty,first)=>a.length?`<ul>${a.map(([k,n],i)=>`<li class=cnt><span${i==0?' class=top':''}>${esc(k)}${i==0&&first?` <small>${first}</small>`:''}</span><b>${n}</b></li>`).join('')}</ul>`:`<p class=muted>${empty}</p>`;
+ $('#mockov').innerHTML=`<section class=panel aria-label="Mock overview"><div class=figs>${fig(M.length,M.length==1?'mock taken':'mocks taken')}${fig(tot.length?Math.max(...tot):'–','best score')}${fig(tot.length?Math.round(tot.reduce((x,y)=>x+y,0)/tot.length*10)/10:'–','average score')}${fig(pc.length?Math.max(...pc):'–','best percentile')}</div>`
+  +(sc.length>1?`<div class=bars role=img aria-label="Scores, oldest first: ${tot.join(', ')}">${sc.slice(-20).map(m=>{const t=Cat.total(m);return `<div title="#${M.indexOf(m)+1} ${esc(m.name)}, ${day1(m.date)}">${t}<i style="height:${Math.max(2,t/198*100)}%"></i></div>`}).join('')}</div><p class=muted>Total score of your last ${Math.min(sc.length,20)} mocks, out of 198. If it is flat, analyse more and mock less.</p>`:'')
+  +`<div class=ovg><div><h3>Due to re-solve <span class=muted>${due.length||''}</span></h3>${due.length?`<ul>${due.slice(0,10).map(d=>`<li><label><input type=checkbox data-due="${d.m.id}:${d.i}"><span>${esc(name(d.x.sec))} · ${esc(d.x.topic||'No topic')}${d.x.ref?' · '+esc(d.x.ref):''}<small>${esc(d.x.rule||d.x.what||d.x.type)}</small><small class=muted>From ${esc(d.m.name)}, due ${day1(d.on)}</small></span></label></li>`).join('')}</ul>${due.length>10?`<p class=muted>And ${due.length-10} more</p>`:''}`:`<p class=muted>Nothing due. Mistakes come back here a week after their mock.</p>`}</div>
+   <div><h3>Mistake types</h3>${list(types,'Log mistakes under each mock to see your patterns','your #1 fix')}</div><div><h3>Topics with most mistakes</h3>${list(topics,'Give each mistake a topic to see where you lose marks')}</div></div></section>`}
+$('#addm').onclick=()=>{const m=blankMock();T().mocks.push(m);OPEN.add(m.id);drawMocks();saveSoon();$(`[data-m="${m.id}"] [data-f=name]`).select()};
+$('#mocks').addEventListener('toggle',e=>{const id=e.target.dataset?.m;if(id)OPEN[e.target.open?'add':'delete'](id)},true);
+const mockOf=x=>T().mocks.find(m=>m.id==x.closest('[data-m]').dataset.m);
+$('#mocks').addEventListener('input',e=>{const x=e.target,f=x.dataset.f;if(!f)return;
+ if(!x.checkValidity())return x.setAttribute('aria-invalid',true);x.removeAttribute('aria-invalid'); // out-of-range numbers are not kept
+ const m=mockOf(x),r=x.closest('[data-x]'),o=r?m.mistakes[r.dataset.x]:m,v=x.type=='checkbox'?x.checked:x.type=='number'?(x.value===''?null:+x.value):x.value,[a,b]=f.split('.');
+ if(b)o[a][b]=v;else o[a]=v;
+ if(f=='sec')r.querySelector('[data-f=topic]').setAttribute('list','dl-'+v);
+ saveSoon();mockSums(m)});
+$('#mocks').addEventListener('click',async e=>{const act=e.target.closest('[data-act]')?.dataset.act;if(!act)return;const m=mockOf(e.target);
+ if(act=='addx'){const last=m.mistakes.at(-1);m.mistakes.push({sec:last?.sec||'QA',topic:'',ref:'',type:Cat.MISTAKES[0],what:'',rule:'',ok:false});drawMocks();saveSoon();$(`[data-m="${m.id}"] [data-x="${m.mistakes.length-1}"] [data-f=topic]`).focus()}
+ else if(act=='delx'){const i=+e.target.closest('[data-x]').dataset.x,x=m.mistakes[i];if((x.what||x.rule)&&!await Shell.confirm({title:'Delete this mistake?',body:'What you wrote about it is deleted too'}))return;m.mistakes.splice(i,1);drawMocks();saveSoon();$(`[data-m="${m.id}"] [data-act=addx]`).focus()}
+ else if(act=='delm'&&await Shell.confirm({title:`Delete ${m.name||'this mock'}?`,body:`Its scores and ${pl(m.mistakes.length,'mistake')} are deleted too. This cannot be undone`})){T().mocks.splice(T().mocks.indexOf(m),1);drawMocks();saveSoon();$('#addm').focus()}});
+$('#mockov').addEventListener('change',e=>{const k=e.target.dataset.due;if(!k)return;const[id,i]=k.split(':'),m=T().mocks.find(x=>x.id==id);m.mistakes[i].ok=true;drawMocks();saveSoon()});
+
+{const g=[...new Set(Cat.RESOURCES.map(r=>r[0]))];$('#res').innerHTML=g.map(s=>`<h3>${esc(s)}</h3><ul class=rsl>${Cat.RESOURCES.filter(r=>r[0]==s).map(r=>`<li><a href="${esc(r[3])}" target=_blank rel="noopener noreferrer">${esc(r[1])}</a><span>${esc(r[2])}</span></li>`).join('')}</ul>`).join('')}
+// the open tab is kept in the address, so a reload or a shared link opens it again
+document.getElementById('t-'+location.hash.slice(1))?.setAttribute('aria-selected','true');
+$('#tabs').addEventListener('tabchange',e=>history.replaceState(null,'',e.detail.id=='t-plan'?location.pathname+location.search:'#'+e.detail.id.slice(2)));
+Shell.tabs($('#tabs'));
 pull();
 api('GET','cat').then(a=>{for(const x of a)TRIES[x.id]||=arr(x.tries);render()}).catch(()=>{triesErr='Quiz scores could not be loaded';render()});
 

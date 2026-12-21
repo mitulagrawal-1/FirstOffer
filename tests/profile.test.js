@@ -22,6 +22,23 @@ test('CAT state: rest days are checked, bad ticks dropped, future times clamped'
     assert.strictEqual(catState(bad), null);
 });
 
+test('CAT tracker: known fields kept, extras dropped, bad values rejected', () => {
+  const { catTrack, catState } = require('../backend/profile');
+  const mi = { sec: 'QA', topic: 'Remainders', ref: 'Q 18', type: 'Concept gap', what: 'x', rule: 'y', ok: false };
+  const mock = { id: 'm1', date: '2027-09-05', name: 'Mock 1', VARC: { a: 16, s: 30 }, DILR: { a: 10, s: -2 }, QA: {}, pct: 82.5, an: true, lesson: '', mistakes: [{ ...mi, junk: 1 }], junk: 1 };
+  assert.deepStrictEqual(catTrack({ topics: { percentages: { s: 5, c: 3 } }, mocks: [mock], junk: 1 }), {
+    topics: { percentages: { s: 5, c: 3, n: '' } },
+    mocks: [{ id: 'm1', date: '2027-09-05', name: 'Mock 1', pct: 82.5, an: true, lesson: '', mistakes: [mi], VARC: { a: 16, s: 30 }, DILR: { a: 10, s: -2 }, QA: { a: null, s: null } }]
+  });
+  assert.deepStrictEqual(catTrack({}), { topics: {}, mocks: [] });
+  for (const bad of [null, [], { topics: [] }, { topics: { 'Bad Id': { s: 0, c: 0 } } }, { topics: { a: { s: 32, c: 0 } } }, { topics: { a: { s: 0, c: 6 } } },
+    { mocks: [{ ...mock, id: 'a b' }] }, { mocks: [{ ...mock, date: 'soon' }] }, { mocks: [{ ...mock, pct: 101 }] }, { mocks: [{ ...mock, QA: { s: '9' } }] },
+    { mocks: [{ ...mock, mistakes: [{ ...mi, sec: 'GK' }] }] }, { mocks: [{ ...mock, mistakes: [{ ...mi, what: 'z'.repeat(1001) }] }] }])
+    assert.strictEqual(catTrack(bad), null, JSON.stringify(bad).slice(0, 80));
+  assert.strictEqual(catState({ track: { topics: [] } }), null);
+  assert.deepStrictEqual(catState({ track: {} }).track, { topics: {}, mocks: [] });
+});
+
 test('stale: a token from before the last password change stops working, the fresh one keeps working', () => {
   const { stale } = require('../backend/profile.js');
   assert.strictEqual(stale(1000, null), false); // never changed

@@ -78,8 +78,8 @@ app.get('/api/me', requireAuth, ah(async (req, res) => {
 /* the CAT plan's ticks (the activity rows Friends reads) and rest-day changes, so they follow the account to any browser */
 app.get('/api/me/cat', requireAuth, ah(async (req, res) => {
   const [t, u] = await Promise.all([pool.query("SELECT item, at FROM activity WHERE user_id=$1 AND kind='cat'", [req.uid]),
-    pool.query('SELECT cat_rest FROM users WHERE id=$1', [req.uid])]);
-  res.json({ done: Object.fromEntries(t.rows.map(r => [r.item, Number(r.at)])), rest: u.rows[0]?.cat_rest || {} });
+    pool.query('SELECT cat_rest, cat_track FROM users WHERE id=$1', [req.uid])]);
+  res.json({ done: Object.fromEntries(t.rows.map(r => [r.item, Number(r.at)])), rest: u.rows[0]?.cat_rest || {}, track: u.rows[0]?.cat_track || { topics: {}, mocks: [] } });
 }));
 
 app.put('/api/me/cat', requireAuth, ah(async (req, res) => {
@@ -89,6 +89,8 @@ app.put('/api/me/cat', requireAuth, ah(async (req, res) => {
   try {
     await db.query('BEGIN');
     if (s.rest) await db.query('UPDATE users SET cat_rest=$2 WHERE id=$1', [req.uid, JSON.stringify(s.rest)]);
+    // shortcut: the whole tracker is replaced, so two tabs editing at once keep only the last save; add per-mock rows if that bites
+    if (s.track) await db.query('UPDATE users SET cat_track=$2 WHERE id=$1', [req.uid, JSON.stringify(s.track)]);
     if (s.ticks.length) await db.query(`INSERT INTO activity(user_id,kind,item,at) SELECT $1,'cat',i,a FROM unnest($2::text[],$3::bigint[]) AS x(i,a)
       ON CONFLICT DO NOTHING`, [req.uid, s.ticks.map(x => x[0]), s.ticks.map(x => x[1])]);
     await db.query('COMMIT');
@@ -623,7 +625,8 @@ app.use((err, req, res, next) => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, created BIGINT);
     ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT, ADD COLUMN IF NOT EXISTS dob DATE, ADD COLUMN IF NOT EXISTS goal TEXT,
-      ADD COLUMN IF NOT EXISTS sheet TEXT, ADD COLUMN IF NOT EXISTS cat_rest JSONB, ADD COLUMN IF NOT EXISTS tokens_after BIGINT;
+      ADD COLUMN IF NOT EXISTS sheet TEXT, ADD COLUMN IF NOT EXISTS cat_rest JSONB, ADD COLUMN IF NOT EXISTS tokens_after BIGINT,
+      ADD COLUMN IF NOT EXISTS cat_track JSONB;
     CREATE TABLE IF NOT EXISTS resumes(id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,

@@ -150,3 +150,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .how{font-size:14px;line-height:20px;color:var(--tx2)}.how summary{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;color:var(--tx2)}.how summary:hover{color:var(--tx)}
 .how>:not(summary){max-width:72ch}.how ol,.how ul{margin:8px 0;padding-left:20px}.how li+li{margin-top:4px}
 .empty{color:var(--tx2)}.empty .b{margin-top:12px}
+/* tabs (Shell.tabs): study folders, CAT page */
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:none;color:var(--tx2);font-size:14px;cursor:pointer;transition:background-color 120ms var(--ease),color 120ms var(--ease)}
+.tab:hover{background:var(--s2);color:var(--tx)}.tab[aria-selected=true]{background:var(--s2);color:var(--tx);font-weight:500;box-shadow:inset 0 -2px var(--ac)}
+.tab .n{font:12px/16px var(--mono);color:var(--tx3)}

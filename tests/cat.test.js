@@ -99,3 +99,20 @@ test('an old browser-only copy adds only what the server lacks', () => {
   assert.deepStrictEqual(Cat.merge({ rest: { '2026-12-20': true } }, { done: {}, rest: { '2026-12-21': false } }), { done: {} }); // server rest days win
   assert.deepStrictEqual(Cat.merge(null, server), { done: {} });
 });
+
+test('tracker data: topic ids unique and the shape the server accepts, links are https', () => {
+  const ids = Cat.TOPICS.map(t => t.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.every(id => /^[a-z0-9-]{1,60}$/.test(id)) && ids.length <= 300);
+  assert.ok(Cat.TOPICS.every(t => ['QA', 'VARC', 'DILR'].includes(t.sec)));
+  assert.ok(Cat.RESOURCES.every(r => r.length == 4 && r[3].startsWith('https://')));
+  assert.ok(Cat.MISTAKES.every(m => m.length <= 40));
+});
+
+test('mock total adds the sections given; due lists unsolved mistakes from a week after the mock', () => {
+  assert.equal(Cat.total({ VARC: { s: 30 }, DILR: { s: -2 }, QA: { s: null } }), 28);
+  assert.equal(Cat.total({ VARC: { s: null }, DILR: {}, QA: { s: null } }), null);
+  const mk = (date, ok) => ({ date, mistakes: [{ ok }] });
+  const d = Cat.due([mk('2027-09-10', false), mk('2027-09-01', false), mk('2027-09-01', true), mk('', false)], '2027-09-17');
+  assert.deepEqual(d.map(x => x.on), ['2027-09-08', '2027-09-17']);
+});

@@ -21,12 +21,45 @@ function read(b, now) {
 const CAT_ID = /^\d{4}-\d\d-\d\d .{1,200}$/, DAY = /^\d{4}-\d\d-\d\d$/;
 const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 function catState(b, now = Date.now()) {
-  const { rest, done = {} } = obj(b) ? b : {};
+  const { rest, done = {}, track } = obj(b) ? b : {};
   if (rest !== undefined && !(obj(rest) && Object.keys(rest).length <= 400 && Object.entries(rest).every(([d, v]) => DAY.test(d) && typeof v === 'boolean'))) return null;
   if (!obj(done) || Object.keys(done).length > 3000) return null;
   const ticks = Object.entries(done).filter(([k, at]) => CAT_ID.test(k) && Number.isSafeInteger(at) && at > 0).map(([k, at]) => [k, Math.min(at, now)]);
-  return { rest, ticks };
+  if (track === undefined) return { rest, ticks };
+  const t = catTrack(track);
+  return t && { rest, ticks, track: t };
+}
+/* { track } replaces the topic tracker and mock log: { topics: {id: {s: stages done as bits, c: confidence 0-5, n: note}},
+   mocks: [{ id, date, name, VARC|DILR|QA: {a: attempts, s: score}, pct, an: analysed, lesson, mistakes: [{ sec, topic, ref, type, what, rule, ok }] }] }.
+   Only these fields are kept; a wrong type or a value out of range gives null */
+const SECS = ['VARC', 'DILR', 'QA'];
+const str = (v, n) => typeof v === 'string' && v.length <= n ? v : null;
+const num = (v, lo, hi) => v === null || v === undefined ? null : typeof v === 'number' && v >= lo && v <= hi ? v : NaN; // NaN marks a bad value
+function catTrack(t) {
+  if (!obj(t) || JSON.stringify(t).length > 600000) return null;
+  const { topics = {}, mocks = [] } = t;
+  if (!obj(topics) || Object.keys(topics).length > 300 || !Array.isArray(mocks) || mocks.length > 200) return null;
+  const out = { topics: {}, mocks: [] };
+  for (const [k, v] of Object.entries(topics)) {
+    const n = str(v?.n ?? '', 500);
+    if (!/^[a-z0-9-]{1,60}$/.test(k) || !obj(v) || !Number.isInteger(v.s) || v.s < 0 || v.s > 31 || !Number.isInteger(v.c) || v.c < 0 || v.c > 5 || n === null) return null;
+    out.topics[k] = { s: v.s, c: v.c, n };
+  }
+  for (const m of mocks) {
+    if (!obj(m) || !/^[\w-]{1,40}$/.test(m.id) || !(m.date === '' || DAY.test(m.date)) || str(m.name, 100) === null || str(m.lesson, 2000) === null
+      || typeof m.an !== 'boolean' || !Array.isArray(m.mistakes) || m.mistakes.length > 200) return null;
+    const c = { id: m.id, date: m.date, name: m.name, pct: num(m.pct, 0, 100), an: m.an, lesson: m.lesson, mistakes: [] };
+    for (const s of SECS) c[s] = { a: num(m[s]?.a, 0, 100), s: num(m[s]?.s, -100, 300) };
+    if (Number.isNaN(c.pct) || SECS.some(s => Number.isNaN(c[s].a) || Number.isNaN(c[s].s))) return null;
+    for (const x of m.mistakes) {
+      const y = { sec: x?.sec, ok: x?.ok }; for (const [k, n] of [['topic', 100], ['ref', 60], ['type', 40], ['what', 1000], ['rule', 1000]]) y[k] = str(x?.[k], n);
+      if (!SECS.includes(y.sec) || typeof y.ok !== 'boolean' || Object.values(y).includes(null)) return null;
+      c.mistakes.push(y);
+    }
+    out.mocks.push(c);
+  }
+  return out;
 }
 /* a token issued (iat, in seconds) before the account's last password change (ms) no longer counts */
 const stale = (iat, after) => after != null && iat * 1000 < Number(after);
-module.exports = { read, age, catState, CAT_ID, stale };
+module.exports = { read, age, catState, catTrack, CAT_ID, stale };
