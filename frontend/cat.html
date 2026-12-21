@@ -115,6 +115,7 @@
 .tu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:72ch;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:20px;color:var(--tx2)}.tu b{font-weight:500;color:var(--tx)}.tu select{min-height:32px;max-width:100%}.tu .chk{font-size:13px}.tu .chk input{width:16px;height:16px}
 .day p.src,.src{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--tx2)}#ed .src{margin:0 0 12px}
 .rc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:6px}.rc select{min-height:32px}.rc .chk{font-size:13px}
+.glog{margin:12px 0;font:12px/18px var(--mono);color:var(--tx2)}.glog summary{cursor:pointer;font:500 13px/20px var(--sans,inherit);color:var(--tx)}.glog ol{margin:6px 0 0;padding-left:36px;max-height:240px;overflow:auto}.glog li{margin:2px 0;overflow-wrap:anywhere}
 .ql{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .qt{display:grid;gap:2px;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
 .qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font:12px/16px var(--mono);color:var(--tx2)}.qt.weak span{color:var(--bad)}
@@ -288,15 +289,21 @@ $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObje
 const ROWS={};let A=null; // A: what the dialog shows {e,k,kind,btn}
 async function api(method,path,body){
  const r=await fetch((window.API_URL||'')+'/api/'+path,{method,keepalive:path=='activity',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong ('+r.status+')');return j}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong ('+r.status+')'),{log:j.log});return j}
 /* the server moves to the next model when one is overloaded: the person's own CAT quiz, CAT questions and hints models */
-const busyTill={}; // model -> time until which it is tried after the backups
-let subbed=''; // set when a backup model answered, for the quiz being written
+/* Quiz requests take turns across the person's own models (CAT questions, CAT quiz, hints), so no one model gets several in a row.
+   The server also moves to the next model when one is overloaded, and one busy a moment ago is tried last for 5 minutes */
+const busyTill={},turn={};
+let LOG=null; // {a: lines, on: redraw} for the quiz being written; its dialog shows the lines as they come
+const log=l=>{if(LOG){LOG.a.push(l);LOG.on()}};
 const ask=async(use,prompt,search)=>{const c=Shell.ai();if(!c)throw new Error('Add your Gemini API key in AI settings');
- const want=c[use],backups=[...new Set([c.quiz,c.qbank,c.hint])].filter(m=>m&&m!=want);
- const first=busyTill[want]>Date.now()&&backups.length?backups[0]:want; // a model busy a moment ago is tried last, so each request doesn't wait for it again
- const j=await api('POST','ai',{key:c.key,model:first,prompt,json:true,search,fallback:[want,...backups].filter(m=>m!=first).slice(0,3)});
- if(j.model&&j.model!=want){subbed=`${want} was busy, so ${j.model} wrote this quiz`;if(first==want)busyTill[want]=Date.now()+3e5}
+ const all=[...new Set([c[use],c.qbank,c.quiz,c.hint])].filter(Boolean),k=use=='quiz'||use=='qbank'?(turn[use]=(turn[use]||0)+1)-1:0,now=Date.now();
+ let order=all.map((_,i)=>all[(i+k)%all.length]);order=[...order.filter(m=>!(busyTill[m]>now)),...order.filter(m=>busyTill[m]>now)];
+ const[first,...rest]=order;log(`Asking ${first}${rest.length?` (backups: ${rest.slice(0,3).join(', ')})`:''}`);
+ let j;try{j=await api('POST','ai',{key:c.key,model:first,prompt,json:true,search,fallback:rest.slice(0,3)})}catch(e){(e.log||[]).forEach(log);throw e}
+ (j.log||[]).forEach(log);if(j.model!=first)busyTill[first]=Date.now()+3e5;
+ const r=j.result||{},cut=(t,n=90)=>{t=String(t??'');return t.length>n?t.slice(0,n)+'…':t};
+ log(Array.isArray(r.questions)?`${j.model} wrote ${r.questions.length} question${r.questions.length==1?'':'s'}, first: “${cut(r.questions[0]?.q)}”`:r.passage?`${j.model} wrote the ${/data set/.test(prompt)?'data set':'passage'}: “${cut(r.passage)}”`:`${j.model} answered`);
  return j};
 const arr=x=>Array.isArray(x)?x.filter(Boolean):[];
 async function save(k){const{res,chat,quiz,tries}=ROWS[k];ROWS[k].unsaved='';
@@ -537,7 +544,7 @@ function drawQs(){const tq=t=>T()?.topics[t.id]?.q||[];let tried=0;
 function qdraw(){if(!Q)return;const{t,g}=Q,[n,min]=SIZE[g.size],z=Q.quiz,past=T().topics[t.id]?.q||[];
  $('#qh').innerHTML=`${esc(t.name)}<small>${g.name} quiz</small>`;
  $('#qclk').textContent='';
- const note=(Q.by&&!Q.busy?`<p class=muted>${esc(Q.by)}.</p>`:'')+(Q.busy?`<p class=muted role=status>${esc(Q.busy)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');
+ const note=(Q.by&&!Q.busy?`<p class=muted>${esc(Q.by)}.</p>`:'')+(Q.log?.length?`<details class=glog${Q.busy||Q.err?' open':''}><summary>Generation log</summary><ol>${Q.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details>`:'')+(Q.busy?`<p class=muted role=status>${esc(Q.busy)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');
  let h;
  if(Q.busy)h='';
  else if(Q.result){const{r,n:tot}=Q.result,v=T().topics[t.id];
@@ -549,15 +556,16 @@ function qdraw(){if(!Q)return;const{t,g}=Q,[n,min]=SIZE[g.size],z=Q.quiz,past=T(
  else if(z)h=`<p>${z.questions.length} questions, ${min} minutes. It is handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=start>Start</button>`;
  else h=(past.length?`<p class=muted>Your scores so far: ${past.slice(-8).map(q=>qPct(q)+'%').join(', ')}</p>`:'')
   +`<form id=qask><label class=full>What do you want to practise? (optional)<textarea name=p rows=3 maxlength=500 placeholder="${QHINT[g.name]}">${esc(Q.prompt)}</textarea></label><p>${n} questions in ${min} minutes. The clock starts when you press Start, not now.</p><button class="b p">Write my quiz</button></form>`;
- $('#qzb').innerHTML=note+h}
+ $('#qzb').innerHTML=note+h;const o=$('#qzb .glog ol');if(o)o.scrollTop=o.scrollHeight}
 function openQ(id){
  if(!Shell.ai())return Shell.aiSettings('Quizzes need your own Gemini API key. Add it here first.','err');
  // a quiz running or being written on another subtopic is shown instead of starting a new one
  if(!Q||Q.t.id!=id&&!Q.end&&!Q.busy){const g=Cat.QGROUPS.find(g=>g.topics.some(t=>t.id==id));Q={t:g.topics.find(t=>t.id==id),g,prompt:'',picks:[]}}
  $('#qz').showModal();$('#qz').scrollTop=0;qdraw()}
-async function qwrite(prompt){const q=Q,{t,g}=q;q.prompt=prompt;q.err='';q.busy='Writing your quiz. This can take a minute';subbed='';qdraw();
+async function qwrite(prompt){const q=Q,{t,g}=q;q.prompt=prompt;q.err='';q.busy='Writing your quiz. This can take a minute';q.log=[];q.by='';const lg=LOG={a:q.log,on:()=>{if(Q==q)qdraw()}};qdraw();
  const txt=`CAT 2027 (Indian MBA entrance exam) topic quiz.\nSection: ${g.name}\nTopic: ${t.name}\nCovers: ${t.sub||t.name}\nWhat the student wants to practise: ${prompt||'a balanced mix of this topic'}`;
- try{q.quiz=await writeQuiz('qbank',txt,g.size,q.old||[],x=>{q.busy=x;if(Q==q)qdraw()},'this topic at real CAT difficulty, shaped by what the student wants to practise');q.by=subbed}catch(e){q.err=e.message}
+ try{q.quiz=await writeQuiz('qbank',txt,g.size,q.old||[],x=>{q.busy=x;log(x)},'this topic at real CAT difficulty, shaped by what the student wants to practise');q.by='Written by '+[...new Set(q.log.map(l=>/^(\S+) wrote/.exec(l)?.[1]).filter(Boolean))].join(' and ')}catch(e){q.err=e.message;log('Stopped: '+e.message)}
+ if(LOG==lg)LOG=null;
  q.busy='';if(Q==q)qdraw()}
 function qsubmit(){const q=Q;if(!q?.end)return;const z=q.quiz.questions,r=z.filter((x,i)=>x.answer==q.picks[i]).length,v=T().topics[q.t.id]||={s:0,c:0,n:''};
  v.q=[...(v.q||[]),{at:Date.now(),r,n:z.length}].slice(-50);v.s|=2;v.c=Cat.conf(r,z.length); // Practice is bit 1
@@ -569,7 +577,7 @@ $('#qz').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='qask'
 $('#qz').addEventListener('click',e=>{const a=e.target.closest('[data-qa]')?.dataset.qa;
  if(e.target.id=='qzx'||e.target==$('#qz'))return $('#qz').close();
  if(a=='start'){Q.end=Date.now()+SIZE[Q.g.size][1]*6e4;Q.picks=[];qdraw();$('#qz').scrollTop=0}
- else if(a=='again'){Q.quiz=null;Q.result=null;Q.by='';qdraw()}});
+ else if(a=='again'){Q.quiz=null;Q.result=null;Q.by='';Q.log=[];qdraw()}});
 $('#qz').addEventListener('change',e=>{const m=/^qq(\d+)$/.exec(e.target.name);if(m&&Q?.end)Q.picks[m[1]]=+e.target.value;
  if(e.target.id=='qconf'){T().topics[Q.t.id].c=+e.target.value;saveSoon();drawTopics();drawQs();render()}});
 $('#qz').addEventListener('close',()=>{if(Q)document.querySelector(`[data-q="${Q.t.id}"]`)?.focus()});

@@ -478,12 +478,13 @@ const userKey = (b) => {
   if (typeof b.key !== 'string' || !/^[\x21-\x7e]{8,300}$/.test(b.key)) throw bad('Add your Gemini API key in AI settings');
   return b.key;
 };
-// 503 means the model is overloaded, usually for a moment: wait 1 s, then 3 s, before giving up
-const gemini = async (url, key, body, waits = [1000, 3000], signal) => {
+// 503 means the model is overloaded, usually for a moment: wait 1 s, then 3 s, before giving up. onBusy(ms) hears about each wait
+const gemini = async (url, key, body, waits = [1000, 3000], signal, onBusy) => {
   const r = await fetch(url, { signal, method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: body && JSON.stringify(body) });
   if (r.status === 503 && waits.length) {
+    onBusy?.(waits[0]);
     await new Promise((ok) => setTimeout(ok, waits[0]));
-    return gemini(url, key, body, waits.slice(1), signal);
+    return gemini(url, key, body, waits.slice(1), signal, onBusy);
   }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.error?.message || `Google rejected the request (HTTP ${r.status})`), { busy: r.status === 503, status: r.status });
@@ -500,7 +501,7 @@ const answer = (d) => {
 };
 // Provider failures map to 502, never 401, so a bad AI key doesn't log the user out of ResumeForge.
 // 429 is Google's free-tier rate limit: the study page waits and sends the same request again
-const aiError = (res, e) => res.status(e.bad ? 400 : e.status === 429 ? 429 : 502).json({ error: e.bad ? e.message : 'AI error: ' + e.message, ...(e.status === 429 && { code: 'RATE_LIMIT' }) });
+const aiError = (res, e) => res.status(e.bad ? 400 : e.status === 429 ? 429 : 502).json({ error: e.bad ? e.message : 'AI error: ' + e.message, ...(e.status === 429 && { code: 'RATE_LIMIT' }), ...(e.log && { log: e.log }) });
 
 app.post('/api/ai/models', requireAuth, aiLimit, express.json(), async (req, res) => {
   try {
@@ -519,11 +520,12 @@ app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async
     const names = [...new Set([model, ...fallback])].map(modelName);
     if (pdf !== undefined && (typeof pdf !== 'string' || pdf.length > 10e6 || !/^[A-Za-z0-9+/]+=*$/.test(pdf))) throw bad('That PDF could not be read');
     const parts = [...(pdf ? [{ inlineData: { mimeType: 'application/pdf', data: pdf } }] : []), { text: prompt }];
+    const log = [], say = (name, t) => log.push(`${decodeURIComponent(name)}: ${t}`); // what happened with Google, shown on the page while it generates
     const ask = (name, web, waits) => gemini(`${GOOGLE}/${name}:generateContent`, key, {
       systemInstruction: { parts: [{ text: json ? 'Return only one valid JSON object, exactly in the requested shape.' : 'Follow the instructions exactly and output only what is asked.' }] },
       contents: [{ role: 'user', parts }],
       ...(web ? { tools: [{ google_search: {} }] } : json && { generationConfig: { responseMimeType: 'application/json' } }),
-    }, waits);
+    }, waits, undefined, (ms) => say(name, `busy (HTTP 503), trying again in ${ms / 1000} s`));
     // Google Search is refused on free keys; answer without it then. `grounded` tells the page whether links came from a real search.
     const once = (name, waits) => search === true ? ask(name, true, waits).catch((e) => { if (e.busy) throw e; return ask(name, false, waits); }) : ask(name, false, waits);
     // a model still overloaded after its retries hands over to the next one the page named (from the user's own AI settings)
@@ -531,14 +533,17 @@ app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async
     for (const [i, name] of names.entries()) {
       try { d = await once(name, i ? [2000] : [1000, 3000, 6000]); used = name; break; }
       catch (e) {
+        say(name, e.busy ? (i < names.length - 1 ? `still busy, switching to ${decodeURIComponent(names[i + 1])}` : 'still busy') : 'failed: ' + e.message);
+        e.log = log;
         if (e.busy && i == names.length - 1) e.message = `Gemini is busy right now (tried ${names.map(decodeURIComponent).join(', ')}). Try again in a minute, or pick another model in AI settings`;
         if (!e.busy || i == names.length - 1) throw e;
       }
     }
     const text = answer(d);
     const m = json && text.match(/\{[\s\S]*\}/);
-    if (json && !m) throw new Error('The model did not return the expected format; try again');
-    res.json({ result: json ? JSON.parse(m[0]) : text, grounded: !!d.candidates[0].groundingMetadata?.webSearchQueries?.length, model: decodeURIComponent(used) });
+    if (json && !m) throw Object.assign(new Error('The model did not return the expected format; try again'), { log });
+    say(used, `answered, ${text.length} characters`);
+    res.json({ result: json ? JSON.parse(m[0]) : text, grounded: !!d.candidates[0].groundingMetadata?.webSearchQueries?.length, model: decodeURIComponent(used), log });
   } catch (e) { aiError(res, e); }
 });
 
