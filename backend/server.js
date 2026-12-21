@@ -589,7 +589,7 @@ app.post('/api/ai/study/:id/make', requireAuth, aiLimit, express.json(), async (
   try {
     const key = userKey(req.body), name = modelName(req.body.model), q = typeof topic === 'string' ? topic.trim() : '';
     if (!Object.hasOwn(study.FIELD, kind) || typeof topic !== 'string' || q.length > 300 || (kind === 'answer' && q.length < 3)
-      || !Number.isInteger(count) || count < 3 || count > 15
+      || (kind !== 'answer' && (!Number.isInteger(count) || count < 1 || count > 15)) // answers have no count
       // checked before any query, so a malformed id never reaches Postgres
       || (docs !== undefined && (!Array.isArray(docs) || !docs.length || docs.length > 3000 || docs.some((x) => typeof x !== 'string' || !/^[\w-]{8,64}$/.test(x))))) throw bad('Bad request');
     const f = await folderOf(req.params.id, req.uid);

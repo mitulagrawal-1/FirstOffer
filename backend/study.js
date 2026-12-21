@@ -23,10 +23,11 @@ const spread = (rows, k) => {
 
 // the field each kind's answer must hold, checked by the server
 const FIELD = { notes: 'sections', questions: 'questions', answer: 'paragraphs' };
+const few = (n, word) => `${n} ${word}${n == 1 ? '' : 's'}`; // 1 section, 5 sections
 const PROMPT = {
   answer: () => 'Answer the question in 1 to 4 short paragraphs. If the sources do not answer it, say so in one sentence and do not guess. Return {"paragraphs": [string]}.',
-  notes: (n) => `Write study notes from the sources: ${n} sections, each a heading and 3 to 6 short points. Return {"title": string, "sections": [{"heading": string, "points": [string]}]}.`,
-  questions: (n) => `Write ${n} multiple-choice questions that test understanding of the sources, each with 4 options. Return {"title": string, "questions": [{"q": string, "options": [string, string, string, string], "answer": index 0-3, "why": string}]}.`,
+  notes: (n) => `Write study notes from the sources: ${few(n, 'section')}, each a heading and 3 to 6 short points. Return {"title": string, "sections": [{"heading": string, "points": [string]}]}.`,
+  questions: (n) => `Write ${few(n, 'multiple-choice question')} that test understanding of the sources, each with 4 options. Return {"title": string, "questions": [{"q": string, "options": [string, string, string, string], "answer": index 0-3, "why": string}]}.`,
 };
 const prompt = (kind, n, topic, chunks) => `${PROMPT[kind](n)}
 Use only what the sources say. End each point or explanation with the source numbers it comes from, like [2].
@@ -34,4 +35,4 @@ ${topic ? `${kind === 'answer' ? 'Question' : 'Focus on'}: ${topic}\n` : ''}
 Sources:
 ${chunks.map((c, i) => `[${i + 1}] (${c.name})\n${c.text}`).join('\n\n')}`;
 
-module.exports = { DIM, toBuf, toVec, cos, top, spread, prompt, FIELD };
+module.exports = { few, DIM, toBuf, toVec, cos, top, spread, prompt, FIELD };

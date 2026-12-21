@@ -42,3 +42,13 @@ test('the answer prompt asks the question, forbids guessing and wants no title',
   assert.doesNotMatch(p, /"title"/); assert.doesNotMatch(p, /Focus on/);
   assert.equal(S.FIELD.answer, 'paragraphs'); assert.ok(!Object.hasOwn(S.FIELD, 'toString'));
 });
+
+test('one section or one question is asked for in the singular', () => {
+  assert.equal(S.few(1, 'section'), '1 section');
+  assert.equal(S.few(5, 'section'), '5 sections');
+  const src = [{ name: 'a.pdf', text: 'x' }];
+  assert.match(S.prompt('notes', 1, '', src), /1 section,/);
+  assert.match(S.prompt('questions', 1, '', src), /1 multiple-choice question that/);
+  assert.match(S.prompt('notes', 5, '', src), /5 sections,/);
+  assert.match(S.prompt('questions', 5, '', src), /5 multiple-choice questions that/);
+});

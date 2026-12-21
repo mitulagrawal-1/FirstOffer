@@ -11,7 +11,13 @@
 .st{max-width:1240px;padding:24px 32px 48px;display:grid;gap:24px}
 .st p{margin:0;font-size:14px;line-height:20px}
 .head{display:flex;align-items:center;gap:8px;margin-top:-16px}.head h2{flex:1;min-width:0;font-size:20px;line-height:28px;font-weight:600;overflow-wrap:anywhere}
-.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.work{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);gap:16px;align-items:start}
+/* Notes, Questions and Ask tabs */
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:none;color:var(--tx2);font-size:14px;cursor:pointer;transition:background-color 120ms var(--ease),color 120ms var(--ease)}
+.tab:hover{background:var(--s2);color:var(--tx)}.tab[aria-selected=true]{background:var(--s2);color:var(--tx);font-weight:500;box-shadow:inset 0 -2px var(--ac)}
+.tab .n{font:12px/16px var(--mono);color:var(--tx3)}
+[role=tabpanel]>form.line{margin-top:0}.list{margin-top:16px}
 /* folder boxes: a card with a tab on top, like a paper folder */
 .boxes{list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px 16px}
 .box{position:relative}
@@ -36,16 +42,23 @@ form.line label.n{flex:0 0 120px}form.line label small{display:block;margin-top:
 .empty{padding:0 4px}#open{display:grid;gap:16px}
 .rows input[type=checkbox]{flex:none;width:16px;height:16px;min-height:0;margin:0 4px 0 0;padding:0;accent-color:var(--ac);cursor:pointer}
 .item .ans p+p{margin-top:12px}
-.item{border:1px solid var(--line);border-radius:12px;background:var(--s1)}.item+.item{margin-top:12px}
-.item>summary{display:flex;align-items:center;gap:8px;padding:16px 20px;cursor:pointer;list-style:none}.item>summary::-webkit-details-marker{display:none}
+.item{border-top:1px solid var(--line)}
+.item>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;cursor:pointer;list-style:none}.item>summary::-webkit-details-marker{display:none}
 .item>summary .chev{color:var(--tx3);transition:transform 150ms var(--ease)}.item[open]>summary .chev{transform:rotate(90deg)}
-.item>summary b{flex:1;min-width:0;font-weight:600}.item>summary small{color:var(--tx3);font-size:12px}.item>summary .b{color:var(--tx3)}
-.item .body{padding:0 20px 20px 44px;font-size:14px;line-height:22px;overflow-wrap:anywhere}
+.item>summary b{flex:1;min-width:0;font-weight:500}.item>summary small{color:var(--tx3);font-size:12px;white-space:nowrap}.item>summary .score{font:12px/16px var(--mono);color:var(--ac)}.item>summary .b{color:var(--tx3)}
+.item .body{padding:0 0 20px 24px;font-size:14px;line-height:22px;overflow-wrap:anywhere}
 .item h4{margin:16px 0 4px;font-size:15px;font-weight:600}.item ul{margin:0;padding-left:20px}
 .item fieldset{margin:16px 0 0;padding:0;border:0}.item legend{font-weight:600;padding:0}.item ol{margin:4px 0;padding-left:24px}
 .item .body details{margin-top:4px;color:var(--tx2)}.item .body summary{cursor:pointer;width:max-content;font-size:13px}.item .body summary:hover{color:var(--tx)}
+.item .why{margin:8px 0 0;color:var(--tx2)}
+/* the quiz: pick an option, it is marked in place */
+.opts{list-style:upper-alpha}.opts li{padding-left:4px}.opts li+li{margin-top:4px}
+.opt{display:block;width:100%;min-height:36px;padding:6px 12px;border:1px solid var(--line2);border-radius:8px;background:none;font-size:14px;line-height:22px;text-align:left;cursor:pointer;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
+.opt:not([aria-disabled]):hover{background:var(--s2)}.opt[aria-disabled]{cursor:default}.opt.ok{border-color:var(--ac)}.opt.no{border-color:var(--bad)}
+.res{margin:8px 0 0;color:var(--tx2)}.res b{font-weight:600}.res .ok{color:var(--ac)}.res .no{color:var(--bad)}
+.again{margin-top:16px}
 .src{margin-top:16px}.src p{margin:8px 0 0!important;color:var(--tx2);font-size:13px;white-space:pre-wrap}
-@media(max-width:899px){.st{padding:16px}.work{grid-template-columns:1fr}.item .body{padding-left:20px}.boxes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:899px){.st{padding:16px}.work{grid-template-columns:1fr}.item .body{padding-left:0}.boxes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 @media(prefers-reduced-motion:reduce){.item>summary .chev{transition:none}}
 </style></head><body class=shell>
 <script>Shell.init('study')</script>
@@ -65,17 +78,29 @@ form.line label.n{flex:0 0 120px}form.line label small{display:block;margin-top:
     <p class=msg id=upmsg role=status></p>
     <p class=note>Text is read in your browser and indexed with your own Gemini key. Scanned PDFs (pictures of pages) have no text to read.</p>
    </section>
-   <section class=panel aria-labelledby=mh><h2 id=mh>Make from this folder</h2>
-    <form class=line id=make>
-     <label class=n>Make<select id=kind><option value=notes>Notes</option><option value=questions>Questions</option><option value=answer>Answer</option></select></label>
-     <label><span id=topl>Topic</span><input id=topic maxlength=300 placeholder="e.g. page replacement"><small id=toph>Leave empty for the whole folder</small></label>
-     <label class=n id=cntw><span id=cntl>Sections</span><input id=count type=number min=3 max=15 value=6></label>
-     <button class="b p" id=mk>Make</button>
-    </form>
-    <p class=msg id=mkmsg role=status></p>
+   <section class=panel aria-label="Notes, questions and answers">
+    <div class=tabs role=tablist aria-label="Make from this folder">
+     <button type=button class=tab role=tab id=t-notes aria-controls=p-notes>Notes <span class=n></span></button>
+     <button type=button class=tab role=tab id=t-questions aria-controls=p-questions>Questions <span class=n></span></button>
+     <button type=button class=tab role=tab id=t-answer aria-controls=p-answer>Ask <span class=n></span></button>
+    </div>
+    <div role=tabpanel id=p-notes aria-labelledby=t-notes>
+     <form class=line id=f-notes data-k=notes><label>Topic<input name=topic maxlength=300 placeholder="e.g. page replacement"><small>Leave empty for the whole folder</small></label>
+      <label class=n>Sections<input name=count type=number min=1 max=15 value=5 required></label><button class="b p">Make notes</button></form>
+     <p class=msg role=status></p><div class=list></div>
+    </div>
+    <div role=tabpanel id=p-questions aria-labelledby=t-questions>
+     <form class=line id=f-questions data-k=questions><label>Topic<input name=topic maxlength=300 placeholder="e.g. scheduling"><small>Leave empty for the whole folder</small></label>
+      <label class=n>Questions<input name=count type=number min=1 max=15 value=5 required></label><button class="b p">Make questions</button></form>
+     <p class=msg role=status></p><div class=list></div>
+    </div>
+    <div role=tabpanel id=p-answer aria-labelledby=t-answer>
+     <form class=line id=f-answer data-k=answer><label>Question<input name=topic maxlength=300 minlength=3 required placeholder="e.g. what is Belady's anomaly"></label><button class="b p">Ask</button></form>
+     <p class=msg role=status></p><div class=list></div>
+    </div>
+    <p class=note>Written by AI from your documents. Check anything that looks wrong against the source</p>
    </section>
    </div>
-   <div id=items></div>
   </div>
  </div>
 </main>
@@ -89,6 +114,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),say=(el,m,err)=>{el.textContent
 let F=null,L=[]; // the open folder, and every folder (each with its parent)
 // documents left out of Make, kept apart from F so the choice survives the redraw after an upload or delete; new uploads are in use
 const off=new Set();let offFor=null;
+const KINDS=['notes','questions','answer'],EMPTY={notes:'Notes you make from this folder show up here',questions:'Make a set of questions, then pick an answer to check it',answer:'Ask anything your documents cover. Each answer lists its sources'};
+// open rows and quiz picks survive every redraw; both live in the page only
+const openIds=new Set(),picks=new Map();let seen=null,busy=false;
 const svg=d=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`,X=svg('M7 7l10 10M17 7L7 17'),CHEV=svg('M10 7l5 5-5 5').replace('class=ic','class="ic chev"'),FOLDER=svg('M3 6h6l2 2h10v11H3z'),PLUS=svg('M12 5v14M5 12h14');
 // own fetch, not Shell.api: its keepalive caps a body at 64 KB, and a batch of chunks can be bigger
 async function api(method,path,body){
@@ -108,7 +136,7 @@ function box(f){
 // the hash names the open folder; no hash is the top level
 async function open(){
  const id=location.hash.slice(1);F=null;say($('#ferr'),'');
- if(id!=offFor){off.clear();offFor=id}
+ if(id!=offFor){off.clear();offFor=id;document.querySelectorAll('[role=tabpanel] .msg').forEach(m=>say(m,''))}
  try{L=await api('GET','study');if(id)F=await api('GET','study/'+id)}catch(e){say($('#ferr'),e.message,1)}
  const kids=L.filter(f=>F?f.parent==F.id:f.parent==null).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),path=[];
  for(let x=F&&L.find(f=>f.id==F.id);x;x=L.find(f=>f.id==x.parent))path.unshift(x);
@@ -124,16 +152,34 @@ async function open(){
 function draw(){
  const where=d=>d.folder==F.id?'':`<small>in ${esc(L.find(f=>f.id==d.folder)?.name)}</small>`;
  $('#docs').innerHTML=F.docs.map(d=>`<li><input type=checkbox data-use="${esc(d.id)}" aria-label="Use ${esc(d.name)}"${off.has(d.id)?'':' checked'}><span class=nm>${esc(d.name)}</span>${where(d)}${d.done<d.total?'<small class=err>Partly uploaded, delete and add again</small>':'<small>Ready</small>'}<button class="b g s i d" data-doc="${esc(d.id)}" aria-label="Delete ${esc(d.name)}">${X}</button></li>`).join('')||'<li class=muted>No documents yet</li>';
- $('#items').innerHTML=F.items.map(item).join('')||'<p class="muted empty">Notes, questions and answers you make show up here</p>';
+ if(seen!=F.id){seen=F.id;openIds.clear();for(const k of KINDS){const x=F.items.find(i=>i.kind==k);if(x)openIds.add(x.id)}} // first look: the newest of each kind open
+ for(const k of KINDS){
+  const L2=F.items.filter(i=>i.kind==k);
+  $(`#t-${k} .n`).textContent=L2.length||'';
+  $(`#p-${k} .list`).innerHTML=L2.map(item).join('')||`<p class="muted empty">${EMPTY[k]}</p>`;
+ }
+}
+// the right option's index, from 0-3 or A-D as the model wrote it; -1 when it cannot be read
+const ansOf=q=>{const a=String(q.answer??'').trim().toUpperCase();return /^[0-3]$/.test(a)?+a:/^[A-D]$/.test(a)?'ABCD'.indexOf(a):-1};
+const quizzable=q=>{const a=ansOf(q);return a>=0&&!!q.options?.[a]};
+const optCls=(k,a,p)=>p==null?'':k==a?' ok':k==p?' no':'';
+const result=(q,a,p)=>p==null?'':(p==a?'<b class=ok>Right.</b> ':`<b class=no>Wrong.</b> The answer is ${'ABCD'[a]}. `)+esc(q.why);
+function score(x){
+ const qs=(x.json.questions||[]).filter(quizzable),P=picks.get(x.id)||[],all=x.json.questions||[];
+ if(!qs.length||all.some((q,i)=>quizzable(q)&&P[i]==null))return '';
+ return `${all.filter((q,i)=>quizzable(q)&&P[i]==ansOf(q)).length} of ${qs.length} right`;
 }
 function item(x){
- const j=x.json,cite=s=>esc(s);
+ const j=x.json,cite=s=>esc(s),P=picks.get(x.id)||[];
  const body=x.kind=='answer'?`<div class=ans>${(j.paragraphs||[]).map(p=>`<p>${cite(p)}</p>`).join('')}</div>`
   :x.kind=='notes'
   ?(j.sections||[]).map(s=>`<h4>${esc(s.heading)}</h4><ul>${(s.points||[]).map(p=>`<li>${cite(p)}</li>`).join('')}</ul>`).join('')
-  :(j.questions||[]).map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend><ol type=A>${(q.options||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ol><details><summary>Show answer</summary>${esc('ABCD'[q.answer]||'?')}. ${esc(q.why)}</details></fieldset>`).join('');
- return `<details class=item><summary>${CHEV}<b>${esc(j.title)}</b><small>${({notes:'Notes',questions:'Questions',answer:'Answer'})[x.kind]} · ${Shell.ago(x.created)}</small><button class="b g s i d" data-item=${x.id} aria-label="Delete ${esc(j.title)}">${X}</button></summary><div class=body>${body}
-  <details class=src><summary>Sources used</summary>${(j.sources||[]).map((s,i)=>`<p><b>[${i+1}] ${esc(s.name)}</b>\n${esc(s.text)}</p>`).join('')}</details><p class=note>Written by AI from your documents. Check anything that looks wrong against the source.</p></div></details>`;
+  :(j.questions||[]).map((q,i)=>{const a=ansOf(q),p=P[i];return `<fieldset><legend>${i+1}. ${esc(q.q)}</legend>`+(quizzable(q)
+    ?`<ol class=opts>${(q.options||[]).map((o,k)=>`<li><button type=button class="opt${optCls(k,a,p)}" data-q=${i} data-k=${k}${p==null?'':' aria-disabled=true'}>${esc(o)}</button></li>`).join('')}</ol><p class=res role=status>${result(q,a,p)}</p>`
+    :`<ol type=A>${(q.options||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ol><p class=why>${esc(q.why)}</p>`)+'</fieldset>'}).join('')
+   +`<button type=button class="b s again"${score(x)?'':' hidden'}>Try again</button>`;
+ return `<details class=item data-id=${x.id}${openIds.has(x.id)?' open':''}><summary>${CHEV}<b>${esc(j.title)}</b>${x.kind=='questions'?`<small class=score>${score(x)}</small>`:''}<small>${Shell.ago(x.created)}</small><button class="b g s i d" data-item=${x.id} aria-label="Delete ${esc(j.title)}">${X}</button></summary><div class=body>${body}
+  <details class=src><summary>Sources used</summary>${(j.sources||[]).map((s,i)=>`<p><b>[${i+1}] ${esc(s.name)}</b>\n${esc(s.text)}</p>`).join('')}</details></div></details>`;
 }
 
 $('#delf').innerHTML=X;
@@ -207,21 +253,36 @@ $('#files').onchange=async()=>{
  btn.disabled=false;if(F?.id==id)open();
 };
 document.addEventListener('change',e=>{const u=e.target.dataset?.use;if(u!==undefined)e.target.checked?off.delete(u):off.add(u)});
-// Answer turns the topic into a required question and hides the count
-$('#kind').onchange=()=>{const k=$('#kind').value,a=k=='answer',t=$('#topic');
- $('#cntl').textContent=k=='notes'?'Sections':'Questions';$('#cntw').hidden=$('#toph').hidden=a;
- $('#topl').textContent=a?'Question':'Topic';t.required=a;t.minLength=a?3:0;t.placeholder=a?'e.g. what is Belady\'s anomaly':'e.g. page replacement'};
-$('#make').onsubmit=async e=>{
- e.preventDefault();const m=$('#mkmsg'),ids=F.docs.map(d=>d.id),use=ids.filter(i=>!off.has(i));
+Shell.tabs($('[role=tablist]'));
+// one request at a time; the result goes to the folder it was made in, even if another is open by then
+const setBusy=b=>{busy=b;document.querySelectorAll('[role=tabpanel] form .b.p').forEach(x=>x.disabled=b)};
+document.querySelectorAll('[role=tabpanel] form').forEach(f=>f.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const k=f.dataset.k,m=f.nextElementSibling,ids=F.docs.map(d=>d.id),use=ids.filter(i=>!off.has(i));
  if(ids.length&&!use.length)return say(m,'Choose at least one document',1);
  let c;try{c=key()}catch(e){return say(m,e.message,1)}
- $('#mk').disabled=true;say(m,'Finding the right parts of your documents and writing…');
- try{const x=await api('POST',`ai/study/${F.id}/make`,{key:c.key,model:c.study||c.hint,kind:$('#kind').value,topic:$('#topic').value.trim(),count:Math.min(15,Math.max(3,+$('#count').value||6)),docs:use.length<ids.length?use:undefined});
-  F.items.unshift(x);draw();say(m,'');$('#items .item').open=true}
- catch(e){say(m,e.code=='RATE_LIMIT'?"Google's free-tier limit reached, try again in a minute":e.message,1)}
- $('#mk').disabled=false;
-};
-$('#kind').onchange(); // browsers restore the select on reload without firing change
+ const id=F.id,body={key:c.key,model:c.study||c.hint,kind:k,topic:f.topic.value.trim(),docs:use.length<ids.length?use:undefined};
+ if(k!='answer')body.count=Math.min(15,Math.max(1,Math.round(+f.count.value)||5));
+ setBusy(true);say(m,k=='answer'?'Finding the right parts of your documents and answering…':'Finding the right parts of your documents and writing…');
+ try{const x=await api('POST',`ai/study/${id}/make`,body);
+  if(F?.id==id){F.items.unshift(x);openIds.add(x.id);draw();say(m,'');if(k=='answer')f.topic.value=''}}
+ catch(e){if(F?.id==id)say(m,e.code=='RATE_LIMIT'?"Google's free-tier limit reached, try again in a minute":e.message,1)}
+ setBusy(false);
+});
+// remember which rows are open (toggle does not bubble, so listen while capturing)
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('item'))d.open?openIds.add(+d.dataset.id):openIds.delete(+d.dataset.id)},true);
+// the quiz: mark the pick in place, so focus and the status line stay where they are
+document.addEventListener('click',e=>{
+ const d=e.target.closest('.item');if(!d)return;
+ const x=F.items.find(i=>i.id==d.dataset.id);
+ if(e.target.closest('.again')){picks.delete(x.id);d.outerHTML=item(x);document.querySelector(`.item[data-id="${x.id}"] .opt`)?.focus();return}
+ const b=e.target.closest('.opt');if(!b||b.hasAttribute('aria-disabled'))return;
+ const qi=+b.dataset.q,q=x.json.questions[qi],a=ansOf(q),p=+b.dataset.k,P=picks.get(x.id)||[];P[qi]=p;picks.set(x.id,P);
+ const fs=b.closest('fieldset');
+ fs.querySelectorAll('.opt').forEach((o,k)=>{o.className='opt'+optCls(k,a,p);o.setAttribute('aria-disabled','true')});
+ fs.querySelector('.res').innerHTML=result(q,a,p);
+ const sc=score(x);d.querySelector('.score').textContent=sc;d.querySelector('.again').hidden=!sc;
+});
 if(location.hash=='#new'){history.replaceState(null,'',location.pathname);$('#newb').click()} // from Getting started on Today
 addEventListener('hashchange',open);open();
 </script>
