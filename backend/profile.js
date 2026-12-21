@@ -30,16 +30,19 @@ function catState(b, now = Date.now()) {
   return t && { rest, ticks, track: t };
 }
 /* { track } replaces the topic tracker and mock log: { topics: {id: {s: stages done as bits, c: confidence 0-5, n: note}},
-   mocks: [{ id, date, name, VARC|DILR|QA: {a: attempts, s: score}, pct, an: analysed, lesson, mistakes: [{ sec, topic, ref, type, what, rule, ok }] }] }.
+   mocks: [{ id, date, name, VARC|DILR|QA: {a: attempts, s: score}, pct, an: analysed, lesson, mistakes: [{ sec, topic, ref, type, what, rule, ok }] }], res, main }.
    Only these fields are kept; a wrong type or a value out of range gives null */
 const SECS = ['VARC', 'DILR', 'QA'];
 const str = (v, n) => typeof v === 'string' && v.length <= n ? v : null;
 const num = (v, lo, hi) => v === null || v === undefined ? null : typeof v === 'number' && v >= lo && v <= hi ? v : NaN; // NaN marks a bad value
 function catTrack(t) {
   if (!obj(t) || JSON.stringify(t).length > 600000) return null;
-  const { topics = {}, mocks = [] } = t;
+  const { topics = {}, mocks = [], res = {}, main = {} } = t, ID = /^[a-z0-9-]{1,60}$/;
   if (!obj(topics) || Object.keys(topics).length > 300 || !Array.isArray(mocks) || mocks.length > 200) return null;
-  const out = { topics: {}, mocks: [] };
+  // res: {resource id: 0 not started, 1 using, 2 finished}; main: {resource section: id of the one main source}
+  if (!obj(res) || Object.keys(res).length > 200 || !Object.entries(res).every(([k, v]) => ID.test(k) && [0, 1, 2].includes(v))) return null;
+  if (!obj(main) || Object.keys(main).length > 20 || !Object.entries(main).every(([k, v]) => /^[\w ]{1,20}$/.test(k) && typeof v === 'string' && ID.test(v))) return null;
+  const out = { topics: {}, mocks: [], res: { ...res }, main: { ...main } };
   for (const [k, v] of Object.entries(topics)) {
     const n = str(v?.n ?? '', 500);
     if (!/^[a-z0-9-]{1,60}$/.test(k) || !obj(v) || !Number.isInteger(v.s) || v.s < 0 || v.s > 31 || !Number.isInteger(v.c) || v.c < 0 || v.c > 5 || n === null) return null;

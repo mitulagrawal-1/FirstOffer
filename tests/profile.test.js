@@ -28,15 +28,16 @@ test('CAT tracker: known fields kept, extras dropped, bad values rejected', () =
   const mock = { id: 'm1', date: '2027-09-05', name: 'Mock 1', VARC: { a: 16, s: 30 }, DILR: { a: 10, s: -2 }, QA: {}, pct: 82.5, an: true, lesson: '', mistakes: [{ ...mi, junk: 1 }], junk: 1 };
   assert.deepStrictEqual(catTrack({ topics: { percentages: { s: 5, c: 3 } }, mocks: [mock], junk: 1 }), {
     topics: { percentages: { s: 5, c: 3, n: '' } },
-    mocks: [{ id: 'm1', date: '2027-09-05', name: 'Mock 1', pct: 82.5, an: true, lesson: '', mistakes: [mi], VARC: { a: 16, s: 30 }, DILR: { a: 10, s: -2 }, QA: { a: null, s: null } }]
+    mocks: [{ id: 'm1', date: '2027-09-05', name: 'Mock 1', pct: 82.5, an: true, lesson: '', mistakes: [mi], VARC: { a: 16, s: 30 }, DILR: { a: 10, s: -2 }, QA: { a: null, s: null } }], res: {}, main: {}
   });
-  assert.deepStrictEqual(catTrack({}), { topics: {}, mocks: [] });
+  assert.deepStrictEqual(catTrack({}), { topics: {}, mocks: [], res: {}, main: {} });
+  assert.deepStrictEqual(catTrack({ res: { 'rodha-quant': 2 }, main: { Quant: 'rodha-quant' } }), { topics: {}, mocks: [], res: { 'rodha-quant': 2 }, main: { Quant: 'rodha-quant' } });
   for (const bad of [null, [], { topics: [] }, { topics: { 'Bad Id': { s: 0, c: 0 } } }, { topics: { a: { s: 32, c: 0 } } }, { topics: { a: { s: 0, c: 6 } } },
     { mocks: [{ ...mock, id: 'a b' }] }, { mocks: [{ ...mock, date: 'soon' }] }, { mocks: [{ ...mock, pct: 101 }] }, { mocks: [{ ...mock, QA: { s: '9' } }] },
-    { mocks: [{ ...mock, mistakes: [{ ...mi, sec: 'GK' }] }] }, { mocks: [{ ...mock, mistakes: [{ ...mi, what: 'z'.repeat(1001) }] }] }])
+    { mocks: [{ ...mock, mistakes: [{ ...mi, sec: 'GK' }] }] }, { mocks: [{ ...mock, mistakes: [{ ...mi, what: 'z'.repeat(1001) }] }] }, { res: { a: 3 } }, { res: { 'A B': 1 } }, { main: { Quant: 'Bad Id' } }, { main: [] }])
     assert.strictEqual(catTrack(bad), null, JSON.stringify(bad).slice(0, 80));
   assert.strictEqual(catState({ track: { topics: [] } }), null);
-  assert.deepStrictEqual(catState({ track: {} }).track, { topics: {}, mocks: [] });
+  assert.deepStrictEqual(catState({ track: {} }).track, { topics: {}, mocks: [], res: {}, main: {} });
 });
 
 test('stale: a token from before the last password change stops working, the fresh one keeps working', () => {

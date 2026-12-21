@@ -176,6 +176,18 @@ const Cat = (() => {
   // mistakes still to re-solve whose revisit day (a week after the mock) has come: [{m, x, i, on}], oldest first
   const due = (mocks, today) => mocks.flatMap(m => m.date ? m.mistakes.map((x, i) => ({ m, x, i, on: add(m.date, 7) })) : [])
     .filter(d => !d.x.ok && d.on <= today).sort((a, b) => a.on.localeCompare(b.on));
-  return { merge, parse, key, ist, add, place, streak, ics, study, quiz, best, score, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due };
+  /* From a plan task to the tracker: its section's topics (best match first), and the resource sections it draws on */
+  const TOPIC_SEC = { QA: 'QA', DILR: 'DILR', RC: 'VARC', VA: 'VARC' };
+  const STOP = new Set('set question learn method timed untimed past cat level practice the and for with each one min easy what not from then your write check after wrong answer'.split(' '));
+  const stem = s => new Set((String(s).toLowerCase().match(/[a-z]{3,}/g) || []).map(w => w.replace(/(es|s)$/, '')).filter(w => !STOP.has(w)));
+  // topics of the task's section, sorted by words shared between the task and the topic; [] for tests, reminders and the exam
+  function topicsFor(e) {
+    const sec = TOPIC_SEC[e.section]; if (!sec || !study(e)) return [];
+    const w = stem(e.title + ' ' + e.details), hits = t => [...stem(t.name + ' ' + t.sub)].filter(x => w.has(x)).length * 2 + [...stem(t.name)].filter(x => w.has(x)).length;
+    return TOPICS.filter(t => t.sec == sec).map(t => [t, hits(t)]).sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ ...t, hit: n > 0 }));
+  }
+  const RES_SEC = { QA: ['Quant'], DILR: ['DILR'], VA: ['VARC'], RC: ['Reading', 'VARC'], 'Full test': ['Mocks'] };
+  const resId = r => r[1].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return { merge, parse, key, ist, add, place, streak, ics, study, quiz, best, score, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId };
 })();
 if (typeof module != 'undefined') module.exports = Cat;

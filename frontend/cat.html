@@ -112,6 +112,9 @@
 .ovg label{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;cursor:pointer}.ovg label input{width:18px;height:18px;margin:1px 0 0}
 .bars{display:flex;align-items:flex-end;gap:6px;height:120px;max-width:720px;margin:0 0 8px;border-bottom:1px solid var(--line2)}
 .bars div{flex:1;max-width:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:12px/16px var(--mono);color:var(--tx2)}.bars i{width:100%;margin-top:4px;border-radius:3px 3px 0 0;background:var(--ac)}
+.tu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:72ch;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:20px;color:var(--tx2)}.tu b{font-weight:500;color:var(--tx)}.tu select{min-height:32px;max-width:100%}.tu .chk{font-size:13px}.tu .chk input{width:16px;height:16px}
+.day p.src,.src{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--tx2)}#ed .src{margin:0 0 12px}
+.rc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:6px}.rc select{min-height:32px}.rc .chk{font-size:13px}
 .rsi{max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
 .rsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
 .rsl li{padding:8px 0;border-top:1px solid var(--line)}.rsl a{font-weight:500}.rsl span{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
@@ -128,7 +131,7 @@
    <button type=button class=tab role=tab id=t-plan aria-controls=p-plan>Daily plan</button>
    <button type=button class=tab role=tab id=t-topics aria-controls=p-topics>Topics <span class=n id=n-topics></span></button>
    <button type=button class=tab role=tab id=t-mocks aria-controls=p-mocks>Mocks <span class=n id=n-mocks></span></button>
-   <button type=button class=tab role=tab id=t-res aria-controls=p-res>Free resources</button>
+   <button type=button class=tab role=tab id=t-res aria-controls=p-res>Free resources <span class=n id=n-res></span></button>
   </div>
   <div role=tabpanel id=p-topics aria-labelledby=t-topics class=tp hidden><section class=panel>
    <div class=tools><h2>Topic tracker</h2><span class=muted>Tick each stage as you finish it. Confidence: 1 = lost, 5 = can teach it</span><span class=sp></span><label class=chk><input type=checkbox id=weak>Only weak topics (confidence 1–2)</label></div>
@@ -171,6 +174,7 @@ async function pull(){let s;try{s=await api('GET','me/cat')}catch(e){if(!got){ca
   try{if(Object.keys(m.done).length||m.rest){await api('PUT','me/cat',m);Object.assign(s.done,m.done);if(m.rest)s.rest=m.rest}localStorage.setItem(MOVED,'1')}catch(_){} // tried again on the next load
  }
  if(dirty&&S.track)s.track=S.track; // edits not saved yet win over the server's copy
+ s.track.res||={};s.track.main||={}; // trackers saved before resources had progress
  S=s;got=true;catErr='';render();drawTrack()}
 const failed=e=>{catErr='Not saved, try again: '+e.message;render()};
 
@@ -225,7 +229,7 @@ function day(){
  const all=P.filter(e=>e.on==cur),a=all.filter(shown),off=resting(cur);
  const sc=scoreOf(cur);
  const bar=(sc!=null&&(sc||cur<=today())?`<div class=sc title="For each item, half for ticking it and half for its best quiz"><span>Learning score</span><b>${sc}</b><span class=meter><i style="width:${sc}%"></i></span>${triesErr?`<span class=err>${triesErr}</span>`:''}</div>`:'')+(inPlan(cur)&&(off||cur>=today())?`<p class=rb>${off?'<span>Rest day</span>':''}${cur>=today()?`<button class="b s" id=rest>${off?'Study on this day':'Make this a rest day'}</button>`:''}</p>`:'');
- if(a.length)return bar+`<ul class=day>${a.map(e=>`<li class="${cls(e)}"><input type=checkbox id=t${e.i} data-t=${e.i} aria-label="Done: ${esc(e.title)}"${isDone(e)?' checked':''}><div><button class=t id=v${e.i} data-i=${e.i}><i class=dot></i>${esc(e.title)}${tag(e)}${moved(e)}</button><p>${esc(e.details)}</p>${aiBtns(e,'l')}</div></li>`).join('')}</ul>`;
+ if(a.length)return bar+`<ul class=day>${a.map(e=>`<li class="${cls(e)}"><input type=checkbox id=t${e.i} data-t=${e.i} aria-label="Done: ${esc(e.title)}"${isDone(e)?' checked':''}><div><button class=t id=v${e.i} data-i=${e.i}><i class=dot></i>${esc(e.title)}${tag(e)}${moved(e)}</button><p>${esc(e.details)}</p>${srcHtml(e)}${aiBtns(e,'l')}${progHtml(e,'l')}</div></li>`).join('')}</ul>`;
  const n=P.find(e=>e.on>cur&&shown(e));
  return bar+`<p class=empty>${all.length?'Nothing on this day matches the filters':off?'Nothing to do':'Nothing planned'}${n?`<button class="b s" data-d=${n.on}>Next: ${fmt(n.on,{weekday:'short',day:'numeric',month:'short'})}</button>`:''}</p>`}
 
@@ -246,8 +250,8 @@ function render(){
 function details(){
  const e=P.find(x=>x.i==open);
  $('#ed').innerHTML=`<div class="m ${cls(e)}"><i class=dot></i><span>${esc(name(e.section))}</span><span>${esc(e.phase)}</span>${tag(e)||`<span>${esc(e.type[0].toUpperCase()+e.type.slice(1))}</span>`}</div>
-  <h2 id=eh>${esc(e.title)}</h2><p>${fmt(e.on,{dateStyle:'full'})}</p>${origin(e)?`<p>Carried over from ${fmt(e.from,{dateStyle:'full'})}</p>`:''}<p>${esc(e.details)}</p>${aiBtns(e,'d')}
-  <label><input type=checkbox id=done${isDone(e)?' checked':''}>Done</label>
+  <h2 id=eh>${esc(e.title)}</h2><p>${fmt(e.on,{dateStyle:'full'})}</p>${origin(e)?`<p>Carried over from ${fmt(e.from,{dateStyle:'full'})}</p>`:''}<p>${esc(e.details)}</p>${srcHtml(e)}${aiBtns(e,'d')}
+  <label><input type=checkbox id=done${isDone(e)?' checked':''}>Done</label>${progHtml(e,'d')}
   <div class=row><span class=sp></span><button class="b" id=close>Close</button></div>`}
 
 function stepMonth(n){return new Date(Date.UTC(+cur.slice(0,4),cur.slice(5,7)-1+n,1)).toISOString().slice(0,10)}
@@ -395,7 +399,38 @@ $('#tst').onclick=()=>{if(dirty)saveTrack()};
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 const weakTopic=v=>v&&v.c>0&&v.c<3,topicOf=t=>T().topics[t.id]||{s:0,c:0,n:''};
 const pl=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
-function drawTrack(){if(!T())return;drawTopics();drawMocks();$('#addm').disabled=false}
+function drawTrack(){if(!T())return;drawTopics();drawMocks();drawRes();$('#addm').disabled=false}
+
+/* In the daily plan: your main source for the task's section, and once a task is ticked, its topic's stages and confidence,
+   so progress is updated the moment the work is done */
+const PICK={}; // task key -> topic picked by hand. shortcut: forgotten on reload, keep it in the tracker if people ask
+function srcHtml(e){const secs=Cat.RES_SEC[e.section];if(!T()||!secs||!Cat.study(e))return'';
+ const r=secs.map(s=>Cat.RESOURCES.find(x=>Cat.resId(x)==T().main[s])).find(Boolean);
+ return `<p class=src>${r?`Your source: <a href="${esc(r[3])}" target=_blank rel="noopener noreferrer">${esc(r[1])}</a>`:`<a href="#res" data-go=res>Pick your main ${secs.at(-1)=='Mocks'?'mock series':esc(secs.at(-1))+' source'}</a>`}</p>`}
+function progHtml(e,p){if(!T()||!isDone(e))return'';const a=Cat.topicsFor(e);if(!a.length)return'';
+ const id=PICK[Cat.key(e)]||(a[0].hit?a[0].id:''),t=a.find(x=>x.id==id),v=t&&topicOf(t),q=p+'u'+e.i;
+ return `<div class=tu data-tu=${e.i}><b>Update your progress</b><select id=${q}t data-tf=topic aria-label="Topic for ${esc(e.title)}">${t?'':'<option value="">Pick the topic</option>'}${a.map(x=>`<option value=${x.id}${x.id==id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`
+  +(t?Cat.STAGES.map((s,i)=>`<label class=chk><input type=checkbox id=${q}b${i} data-tf=b${i}${v.s>>i&1?' checked':''}>${s}</label>`).join('')
+   +`<label class=chk>Confidence<select id=${q}c data-tf=c>${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></label>`:'')+'</div>'}
+function progInput(ev){const x=ev.target,w=x.closest('[data-tu]'),f=x.dataset.tf;if(!w||!f)return;
+ const id=w.querySelector('[data-tf=topic]').value;
+ if(f=='topic')PICK[Cat.key(E.find(y=>y.i==w.dataset.tu))]=id;
+ else if(id){const v=T().topics[id]||={s:0,c:0,n:''};if(f=='c')v.c=+x.value;else{const b=1<<f.slice(1);v.s=x.checked?v.s|b:v.s&~b}saveSoon();drawTopics()}
+ render()}
+$('#view').addEventListener('change',progInput);$('#ed').addEventListener('change',progInput);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;e.preventDefault();$('#ed').close();document.getElementById('t-'+g.dataset.go).click();$('#p-'+g.dataset.go).scrollIntoView()});
+
+/* Free resources: progress on each, and one main source a section, which the plan links to */
+const RST=['Not started','Using','Finished'];
+function drawRes(){const g=[...new Set(Cat.RESOURCES.map(r=>r[0]))],R=T()?.res||{},M=T()?.main||{},off=T()?'':' disabled';
+ $('#res').innerHTML=g.map(s=>`<h3>${esc(s)}</h3><ul class=rsl>${Cat.RESOURCES.filter(r=>r[0]==s).map(r=>{const id=Cat.resId(r);
+  return `<li><a href="${esc(r[3])}" target=_blank rel="noopener noreferrer">${esc(r[1])}</a><span>${esc(r[2])}</span><div class=rc><select data-rs=${id}${off} aria-label="Progress: ${esc(r[1])}">${RST.map((x,i)=>`<option value=${i}${(R[id]||0)==i?' selected':''}>${x}</option>`).join('')}</select><label class=chk><input type=radio name="main-${esc(s)}" data-main="${esc(s)}" value=${id}${M[s]==id?' checked':''}${off}>Main source</label></div></li>`}).join('')}</ul>`).join('');
+ const n=Object.values(R).filter(v=>v==2).length;$('#n-res').textContent=n?n+' done':''}
+$('#res').addEventListener('change',e=>{if(!T())return;const x=e.target,R=T().res;
+ if(x.dataset.rs){if(+x.value)R[x.dataset.rs]=+x.value;else delete R[x.dataset.rs]}
+ else if(x.dataset.main){T().main[x.dataset.main]=x.value;R[x.value]||=1} // your main source is one you are using
+ else return;
+ saveSoon();drawRes();render();$(x.dataset.rs?`[data-rs="${x.dataset.rs}"]`:`[data-main][value="${x.value}"]`).focus()}); // the list was redrawn
 
 function drawTopics(){
  const weak=$('#weak').checked;let h='';
@@ -467,9 +502,10 @@ $('#mocks').addEventListener('click',async e=>{const act=e.target.closest('[data
  else if(act=='delm'&&await Shell.confirm({title:`Delete ${m.name||'this mock'}?`,body:`Its scores and ${pl(m.mistakes.length,'mistake')} are deleted too. This cannot be undone`})){T().mocks.splice(T().mocks.indexOf(m),1);drawMocks();saveSoon();$('#addm').focus()}});
 $('#mockov').addEventListener('change',e=>{const k=e.target.dataset.due;if(!k)return;const[id,i]=k.split(':'),m=T().mocks.find(x=>x.id==id);m.mistakes[i].ok=true;drawMocks();saveSoon()});
 
-{const g=[...new Set(Cat.RESOURCES.map(r=>r[0]))];$('#res').innerHTML=g.map(s=>`<h3>${esc(s)}</h3><ul class=rsl>${Cat.RESOURCES.filter(r=>r[0]==s).map(r=>`<li><a href="${esc(r[3])}" target=_blank rel="noopener noreferrer">${esc(r[1])}</a><span>${esc(r[2])}</span></li>`).join('')}</ul>`).join('')}
+drawRes();
 // the open tab is kept in the address, so a reload or a shared link opens it again
 document.getElementById('t-'+location.hash.slice(1))?.setAttribute('aria-selected','true');
+$('#tabs').addEventListener('tabchange',e=>{if(e.detail.id=='t-plan'&&E.length)render()}); // topic edits elsewhere show up in the plan
 $('#tabs').addEventListener('tabchange',e=>history.replaceState(null,'',e.detail.id=='t-plan'?location.pathname+location.search:'#'+e.detail.id.slice(2)));
 Shell.tabs($('#tabs'));
 pull();

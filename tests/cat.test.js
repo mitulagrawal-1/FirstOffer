@@ -44,11 +44,12 @@ test('swapping a rest day slides the pairs and keeps two a day; an extra one dou
 });
 
 test('missed work is carried to the next study day until done, and stays on the day it was done', () => {
-  const p = put({}, '2026-12-18'), first = E.filter(e => e.date == '2026-12-17');
-  assert.deepEqual(on(p, '2026-12-18').map(e => e.from), ['', '', ...first.map(() => '2026-12-17')]);
-  const done = { [Cat.key(first[1])]: Date.parse('2026-12-18T21:00+05:30') };
-  assert.ok(on(put({ done }, '2026-12-21'), '2026-12-18').some(e => e.i == first[1].i && e.from == '2026-12-17'));
-  assert.equal(on(put({}, '2026-12-21'), '2026-12-21').length, 0); // a rest day: it waits for the 22nd
+  assert.equal(E[0].date, '2026-12-21'); // the plan starts on its launch day, so nobody begins with missed work
+  const p = put({}, '2026-12-22'), first = E.filter(e => e.date == '2026-12-21');
+  assert.deepEqual(on(p, '2026-12-22').map(e => e.from), ['', '', ...first.map(() => '2026-12-21')]);
+  const done = { [Cat.key(first[1])]: Date.parse('2026-12-22T21:00+05:30') };
+  assert.ok(on(put({ done }, '2026-12-25'), '2026-12-22').some(e => e.i == first[1].i && e.from == '2026-12-21'));
+  assert.equal(on(put({}, '2026-12-25'), '2026-12-25').length, 0); // a rest day: it waits for the 26th
   for (const t of ['2027-11-27', '2027-11-28', '2027-12-05']) assert.deepEqual(on(put({}, t), '2027-11-28').map(e => e.type), ['exam']);
 });
 
@@ -115,4 +116,19 @@ test('mock total adds the sections given; due lists unsolved mistakes from a wee
   const mk = (date, ok) => ({ date, mistakes: [{ ok }] });
   const d = Cat.due([mk('2027-09-10', false), mk('2027-09-01', false), mk('2027-09-01', true), mk('', false)], '2027-09-17');
   assert.deepEqual(d.map(x => x.on), ['2027-09-08', '2027-09-17']);
+});
+
+test('a plan task finds its topic; tests and reminders have none; resource ids are unique', () => {
+  const t = (section, title, details = '') => Cat.topicsFor({ section, title, details, type: 'study' })[0];
+  assert.equal(t('DILR', 'DILR: Tables: learn the method').name, 'Tables & bar charts');
+  assert.equal(t('QA', 'Quant: Percentages: learn').name, 'Percentages');
+  assert.equal(t('VA', 'VA: para jumbles (TITA)').name, 'Para jumbles (TITA)');
+  assert.equal(t('RC', 'RC: inference (economics)').name, 'Inference questions');
+  assert.equal(t('QA', 'Quant: 22 questions in 40 min').hit, false); // no match: the person picks
+  assert.equal(Cat.topicsFor({ section: 'QA', title: 'x', details: '', type: 'admin' }).length, 0);
+  assert.equal(Cat.topicsFor({ section: 'Full test', title: 'Mock', details: '', type: 'mock' }).length, 0);
+  const ids = Cat.RESOURCES.map(Cat.resId);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.every(id => /^[a-z0-9-]{1,60}$/.test(id)));
+  assert.ok(Object.values(Cat.RES_SEC).flat().every(s => Cat.RESOURCES.some(r => r[0] == s)));
 });
