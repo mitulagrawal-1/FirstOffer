@@ -132,3 +132,11 @@ test('a plan task finds its topic; tests and reminders have none; resource ids a
   assert.ok(ids.every(id => /^[a-z0-9-]{1,60}$/.test(id)));
   assert.ok(Object.values(Cat.RES_SEC).flat().every(s => Cat.RESOURCES.some(r => r[0] == s)));
 });
+
+test('questions: five groups cover every topic but the reading habit once; confidence follows the score', () => {
+  assert.deepEqual(Cat.QGROUPS.map(g => g.name), ['Quant', 'LR', 'DI', 'VA', 'RC']);
+  const ids = Cat.QGROUPS.flatMap(g => g.topics.map(t => t.id));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(Cat.TOPICS.filter(t => !ids.includes(t.id)).map(t => t.id), ['daily-reading-habit']);
+  assert.deepEqual([[8, 8], [7, 8], [6, 8], [4, 8], [3, 8], [2, 8], [0, 5]].map(([r, n]) => Cat.conf(r, n)), [5, 5, 4, 3, 2, 1, 1]);
+});

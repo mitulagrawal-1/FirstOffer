@@ -66,13 +66,13 @@
 .ais{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ais em{font:12px/16px var(--mono);color:var(--tx2)}
 .sc{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:14px;line-height:20px;color:var(--tx2)}.sc b{font:500 17px/24px var(--mono);color:var(--tx)}.sc .meter{flex:1;max-width:240px}
 .cell .ds{margin-left:auto;font:12px/24px var(--mono);color:var(--tx2)}.ch{display:flex;align-items:center}
-#ai{width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 48px);font-size:15px;line-height:24px}
-#ai header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:16px 24px;background:var(--s1);border-bottom:1px solid var(--line)}
-#ai header h2{font-size:17px;line-height:24px;font-weight:600;min-width:0}#ai header small{display:block;font-size:13px;line-height:20px;font-weight:400;color:var(--tx2)}
-#clk{font:500 20px/28px var(--mono)}#clk.low{color:var(--bad)}
-#aib2{padding:8px 24px 24px}#aib2 h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 8px}#aib2 p{margin:8px 0;max-width:72ch;overflow-wrap:anywhere}
-#aib2 ul,#aib2 ol{margin:0;padding-left:24px;max-width:72ch}#aib2 li{margin:4px 0}
-#aib2 .lk{list-style:none;padding:0;max-width:none}.lk li{border-top:1px solid var(--line)}
+.qd{width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 48px);font-size:15px;line-height:24px}
+.qd header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:16px 24px;background:var(--s1);border-bottom:1px solid var(--line)}
+.qd header h2{font-size:17px;line-height:24px;font-weight:600;min-width:0}.qd header small{display:block;font-size:13px;line-height:20px;font-weight:400;color:var(--tx2)}
+.clk{font:500 20px/28px var(--mono)}.clk.low{color:var(--bad)}
+.qb{padding:8px 24px 24px}.qb h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 8px}.qb p{margin:8px 0;max-width:72ch;overflow-wrap:anywhere}
+.qb ul,.qb ol{margin:0;padding-left:24px;max-width:72ch}.qb li{margin:4px 0}
+.qb .lk{list-style:none;padding:0;max-width:none}.lk li{border-top:1px solid var(--line)}
 .lk a{display:flex;gap:16px;padding:12px 0;text-decoration:none}.lk a:hover b{text-decoration:underline;text-underline-offset:3px}
 .lk img{flex:none;align-self:flex-start;width:144px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--s3)}.lk b{display:block;font-weight:500}.lk span{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
 .msg{white-space:pre-wrap}.msg.me{margin-left:auto!important;width:fit-content;max-width:80%!important;padding:8px 12px;border-radius:8px;background:var(--s2)}
@@ -80,10 +80,10 @@
 .err{color:var(--bad)}
 .psg{white-space:pre-wrap;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .tw{overflow-x:auto}.tw table{border-collapse:collapse;font-size:14px;line-height:20px}.tw th,.tw td{padding:6px 12px;border:1px solid var(--line2);text-align:left}.tw th{background:var(--s2);font-weight:500}
-#ai fieldset{margin:0;padding:16px 0;border:0;border-top:1px solid var(--line);min-width:0}#ai legend{float:left;width:100%;max-width:72ch;margin-bottom:8px;padding:0;white-space:pre-wrap;font-weight:500}
-#ai .op{clear:both;display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid transparent;border-radius:8px;cursor:pointer}#ai .op:hover{background:var(--s2)}
-#ai .op:has(input:checked){background:var(--s2);border-color:var(--line2)}.op input{width:18px;height:18px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--ac)}
-#ai .op.ok{border-color:var(--ac)}#ai .op.no{border-color:var(--bad)}.op em{margin-left:auto;flex:none;font-size:13px;font-style:normal;color:var(--tx2)}
+.qd fieldset{margin:0;padding:16px 0;border:0;border-top:1px solid var(--line);min-width:0}.qd legend{float:left;width:100%;max-width:72ch;margin-bottom:8px;padding:0;white-space:pre-wrap;font-weight:500}
+.qd .op{clear:both;display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid transparent;border-radius:8px;cursor:pointer}.qd .op:hover{background:var(--s2)}
+.qd .op:has(input:checked){background:var(--s2);border-color:var(--line2)}.op input{width:18px;height:18px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--ac)}
+.qd .op.ok{border-color:var(--ac)}.qd .op.no{border-color:var(--bad)}.op em{margin-left:auto;flex:none;font-size:13px;font-style:normal;color:var(--tx2)}
 /* tabs: daily plan, topic tracker, mock log, free resources */
 .wrap>.tabs{margin:0}.tp{display:grid;gap:16px}.tp[hidden]{display:none}.tp>*{min-width:0}
 .tp h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 4px}.tp h4{font-size:14px;line-height:20px;font-weight:600;margin:0}.tp h4+p{margin:4px 0 0;font-size:13px;line-height:20px}
@@ -115,11 +115,15 @@
 .tu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:72ch;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:20px;color:var(--tx2)}.tu b{font-weight:500;color:var(--tx)}.tu select{min-height:32px;max-width:100%}.tu .chk{font-size:13px}.tu .chk input{width:16px;height:16px}
 .day p.src,.src{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--tx2)}#ed .src{margin:0 0 12px}
 .rc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:6px}.rc select{min-height:32px}.rc .chk{font-size:13px}
+.ql{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.qt{display:grid;gap:2px;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
+.qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font:12px/16px var(--mono);color:var(--tx2)}.qt.weak span{color:var(--bad)}
+#qzb .full{margin:16px 0}#qzb .full textarea{width:100%}.qr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;font-size:14px;color:var(--tx2)}
 .rsi{max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
 .rsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
 .rsl li{padding:8px 0;border-top:1px solid var(--line)}.rsl a{font-weight:500}.rsl span{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
 @media(max-width:899px){
- #ai header{padding:12px 16px}#aib2{padding:8px 16px 16px}.lk img{width:96px}
+ .qd header{padding:12px 16px}.qb{padding:8px 16px 16px}.lk img{width:96px}
  .wrap{padding:16px}.panel{padding:16px}
  .cal{grid-template-columns:1fr}.wd,.cell.none{display:none}.cell,.week .cell{min-height:0;padding:8px}.ev{min-height:40px}.dn{height:32px;line-height:32px}.dn .wl{display:inline}}
 </style></head><body class=shell>
@@ -130,12 +134,16 @@
   <div class=tabs role=tablist aria-label="CAT 2027" id=tabs>
    <button type=button class=tab role=tab id=t-plan aria-controls=p-plan>Daily plan</button>
    <button type=button class=tab role=tab id=t-topics aria-controls=p-topics>Topics <span class=n id=n-topics></span></button>
+   <button type=button class=tab role=tab id=t-q aria-controls=p-q>Questions <span class=n id=n-q></span></button>
    <button type=button class=tab role=tab id=t-mocks aria-controls=p-mocks>Mocks <span class=n id=n-mocks></span></button>
    <button type=button class=tab role=tab id=t-res aria-controls=p-res>Free resources <span class=n id=n-res></span></button>
   </div>
   <div role=tabpanel id=p-topics aria-labelledby=t-topics class=tp hidden><section class=panel>
    <div class=tools><h2>Topic tracker</h2><span class=muted>Tick each stage as you finish it. Confidence: 1 = lost, 5 = can teach it</span><span class=sp></span><label class=chk><input type=checkbox id=weak>Only weak topics (confidence 1–2)</label></div>
    <div id=topics><p class=muted role=status>Loading your tracker</p></div></section></div>
+  <div role=tabpanel id=p-q aria-labelledby=t-q class=tp hidden><section class=panel>
+   <div class=tools><h2>Questions</h2><span class=muted>Pick a subtopic, say what you want to practise, and take a timed quiz. Your score sets its confidence</span></div>
+   <div id=qs></div></section></div>
   <div role=tabpanel id=p-mocks aria-labelledby=t-mocks class=tp hidden><div id=mockov></div><section class=panel>
    <div class=tools><h2>Mock log</h2><span class=muted>Log every full mock, then its mistakes. Analysis should take longer than the mock</span><span class=sp></span><button class="b p" id=addm disabled>Add mock</button></div>
    <div id=mocks><p class=muted role=status>Loading your mocks</p></div></section></div>
@@ -160,7 +168,8 @@
  </div>
 </main>
 <dialog id=ed aria-labelledby=eh></dialog>
-<dialog id=ai aria-labelledby=ah><header><h2 id=ah></h2><span class=sp></span><span id=clk role=timer></span><button class=b id=aix>Close</button></header><div id=aib2></div></dialog>
+<dialog id=ai class=qd aria-labelledby=ah><header><h2 id=ah></h2><span class=sp></span><span id=clk class=clk role=timer></span><button class=b id=aix>Close</button></header><div id=aib2 class=qb></div></dialog>
+<dialog id=qz class=qd aria-labelledby=qh><header><h2 id=qh></h2><span class=sp></span><span id=qclk class=clk role=timer></span><button class=b id=qzx>Close</button></header><div id=qzb class=qb></div></dialog>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(!localStorage.getItem('rf_token'))location.replace('./');
@@ -329,16 +338,18 @@ const sendChat=(k,q)=>work(k,'Thinking',async r=>{
 const SIZE={RC:[5,10],VA:[8,12],DILR:[5,14],QA:[8,16]},size=e=>SIZE[e.section]||[10,18];
 const EXTRA={RC:'Write one original passage of 400-500 words on the topic of this task, at CAT level.\nReturn JSON: {"passage":"","table":[],"notes":"main idea, tone and structure in 3 lines"}',DILR:'Write one CAT-level data set for this task with all its conditions. It must have exactly one consistent solution: solve it fully.\nReturn JSON: {"passage":"the set and its conditions","table":[["heading","heading"],["cell","cell"]],"notes":"the full solution"}\n"table" is empty if the set has none.'};
 // the passage or data set first, then the questions in batches of up to 5
-const makeQuiz=k=>work(k,'Writing the quiz. This can take a minute',async r=>{
- const e=A.e,[n]=size(e),old=arr(r.quiz?.questions),qs=[];let set={};
- if(EXTRA[e.section]){set=(await ask('quiz',`${about(e)}\n\n${EXTRA[e.section]}\n${PLAIN}`)).result;if(!set.passage)throw new Error('The model did not write a usable quiz; try again')}
+// use: the AI setting; txt: what the quiz is about; sec: a SIZE key; old: questions not to repeat; say: progress text; level: what to test
+async function writeQuiz(use,txt,sec,old,say,level='what this task teaches, at the level its phase calls for, up to real CAT difficulty'){
+ const[n]=SIZE[sec]||[10,18],qs=[];let set={};
+ if(EXTRA[sec]){set=(await ask(use,`${txt}\n\n${EXTRA[sec]}\n${PLAIN}`)).result;if(!set.passage)throw new Error('The model did not write a usable quiz; try again')}
  while(qs.length<n){
   const m=Math.min(5,n-qs.length),seen=old.concat(qs).map(q=>String(q?.q).slice(0,120)).join('\n');
-  if(n>5){r.busy=`Writing questions ${qs.length+1} to ${qs.length+m} of ${n}`;if(A?.k==k)draw()}
-  try{const{result:j}=await ask('quiz',`${about(e)}\n\n${set.passage?`All questions are about this:\n${set.passage}\n${JSON.stringify(set.table||[])}\nNotes for you, not shown to the student: ${typeof set.notes=='string'?set.notes:JSON.stringify(set.notes||'')}\n\n`:''}Write ${m} multiple-choice questions that test what this task teaches, at the level its phase calls for, up to real CAT difficulty.\nReturn JSON: {"questions":[{"q":"question","why":"worked solution that reaches the answer","options":["four different options, without letters"],"answer":0}]}\n"answer" is the index (0-3) of the one correct option: work out "why" first and check that the option matches it. Spread the correct positions. Never refer to options by letter or number. ${PLAIN}${seen?`\nDo not repeat these:\n${seen}`:''}`);
+  if(n>5)say(`Writing questions ${qs.length+1} to ${qs.length+m} of ${n}`);
+  try{const{result:j}=await ask(use,`${txt}\n\n${set.passage?`All questions are about this:\n${set.passage}\n${JSON.stringify(set.table||[])}\nNotes for you, not shown to the student: ${typeof set.notes=='string'?set.notes:JSON.stringify(set.notes||'')}\n\n`:''}Write ${m} multiple-choice questions that test ${level}.\nReturn JSON: {"questions":[{"q":"question","why":"worked solution that reaches the answer","options":["four different options, without letters"],"answer":0}]}\n"answer" is the index (0-3) of the one correct option: work out "why" first and check that the option matches it. Spread the correct positions. Never refer to options by letter or number. ${PLAIN}${seen?`\nDo not repeat these:\n${seen}`:''}`);
    const a=arr(j.questions).slice(0,m);if(!a.length)throw new Error('The model did not write a usable quiz; try again');qs.push(...a)
   }catch(x){if(qs.length<3)throw x;break}} // a shorter quiz is better than none
- r.quiz=Cat.quiz({passage:set.passage,table:set.table,questions:qs})});
+ return Cat.quiz({passage:set.passage,table:set.table,questions:qs})}
+const makeQuiz=k=>work(k,'Writing the quiz. This can take a minute',async r=>{r.quiz=await writeQuiz('quiz',about(A.e),A.e.section,arr(r.quiz?.questions),t=>{r.busy=t;if(A?.k==k)draw()})});
 function start(k){const r=ROWS[k];r.run={end:Date.now()+size(A.e)[1]*6e4,picks:[]};draw();$('#ai').scrollTop=0}
 function submit(k){const r=ROWS[k],q=r.quiz.questions;if(!r.run)return;
  r.quiz.picks=q.map((_,i)=>r.run.picks[i]??-1);r.run=null;
@@ -346,7 +357,7 @@ function submit(k){const r=ROWS[k],q=r.quiz.questions;if(!r.run)return;
  TRIES[k]=r.tries;render();if(A?.k==k){draw();$('#ai').scrollTop=0}save(k)}
 // the clock keeps running with the dialog closed, and hands the quiz in at zero
 setInterval(()=>{for(const k in ROWS){const r=ROWS[k];if(!r.run)continue;const s=Math.ceil((r.run.end-Date.now())/1000);if(s<=0)submit(k);else if(A?.k==k&&A.kind=='quiz')clock(s)}},500);
-const clock=s=>{$('#clk').textContent=s==null?'':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#clk').className=s<60?'low':''};
+const clock=s=>{$('#clk').textContent=s==null?'':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#clk').classList.toggle('low',s<60)};
 addEventListener('beforeunload',e=>{if(Object.values(ROWS).some(r=>r.run))e.preventDefault()});
 
 const setHtml=z=>(z.passage?`<p class=psg>${esc(z.passage)}</p>`:'')+(z.table.length?`<div class=tw><table>${z.table.map((row,i)=>`<tr>${row.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`:'');
@@ -399,7 +410,7 @@ $('#tst').onclick=()=>{if(dirty)saveTrack()};
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 const weakTopic=v=>v&&v.c>0&&v.c<3,topicOf=t=>T().topics[t.id]||{s:0,c:0,n:''};
 const pl=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
-function drawTrack(){if(!T())return;drawTopics();drawMocks();drawRes();$('#addm').disabled=false}
+function drawTrack(){if(!T())return;drawTopics();drawMocks();drawRes();drawQs();$('#addm').disabled=false}
 
 /* In the daily plan: your main source for the task's section, and once a task is ticked, its topic's stages and confidence,
    so progress is updated the moment the work is done */
@@ -503,6 +514,58 @@ $('#mocks').addEventListener('click',async e=>{const act=e.target.closest('[data
 $('#mockov').addEventListener('change',e=>{const k=e.target.dataset.due;if(!k)return;const[id,i]=k.split(':'),m=T().mocks.find(x=>x.id==id);m.mistakes[i].ok=true;drawMocks();saveSoon()});
 
 drawRes();
+/* Questions: a timed AI quiz on one subtopic, written by the "CAT questions" model from what the student asks for.
+   The score is kept on the topic (q), ticks Practice and suggests its confidence, which the student can change.
+   shortcut: the quiz itself lives only in this page, so a reload loses one in progress; keep it in cat_ai if people ask */
+let Q=null; // {t, g, prompt, quiz, end, picks, result, busy, err, old}
+const QHINT={Quant:'Harder questions on successive discounts, or only TITA-style answers',LR:'A seating puzzle with 7 people and tricky conditions',DI:'A table with missing values to work out',VA:'Five-sentence para jumbles',RC:'A dense philosophy passage with inference questions'};
+const qPct=q=>Math.round(q.r/q.n*100);
+function drawQs(){const tq=t=>T()?.topics[t.id]?.q||[];let tried=0;
+ $('#qs').innerHTML=Cat.QGROUPS.map(g=>{const done=g.topics.filter(t=>tq(t).length);tried+=done.length;
+  const best=done.map(t=>Math.max(...tq(t).map(qPct)));
+  return `<h3>${g.name}</h3><p class=tsum>${done.length} of ${g.topics.length} subtopics quizzed${best.length?`, average best ${Math.round(best.reduce((a,b)=>a+b,0)/best.length)}%`:''}</p><ul class=ql>${g.topics.map(t=>{const q=tq(t),v=T()?.topics[t.id];
+   return `<li><button type=button class="qt${weakTopic(v)?' weak':''}" data-q=${t.id}><b>${esc(t.name)}</b>${t.sub?`<small>${esc(t.sub)}</small>`:''}<span>${q.length?`Best ${Math.max(...q.map(qPct))}% · last ${qPct(q.at(-1))}% · ${pl(q.length,'quiz')}`:'Not tried yet'}${v?.c?' · confidence '+v.c:''}</span></button></li>`}).join('')}</ul>`}).join('');
+ $('#n-q').textContent=tried?tried+'/'+Cat.QGROUPS.reduce((a,g)=>a+g.topics.length,0):''}
+function qdraw(){if(!Q)return;const{t,g}=Q,[n,min]=SIZE[g.size],z=Q.quiz,past=T().topics[t.id]?.q||[];
+ $('#qh').innerHTML=`${esc(t.name)}<small>${g.name} quiz</small>`;
+ $('#qclk').textContent='';
+ const note=(Q.busy?`<p class=muted role=status>${esc(Q.busy)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');
+ let h;
+ if(Q.busy)h='';
+ else if(Q.result){const{r,n:tot}=Q.result,v=T().topics[t.id];
+  h=`<p><b class=big>${Math.round(r/tot*100)}%</b></p><p>${r} of ${tot} right. Practice is ticked for this subtopic.</p>
+   <div class=qr><label class=chk>Confidence <select id=qconf>${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></label><span>Suggested from your score. Change it if it feels wrong.</span></div>
+   <button type=button class=b data-qa=again>New quiz</button>${setHtml(z)}
+   ${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map((o,j)=>{const ok=j==q.answer,my=j==Q.picks[i];return `<div class="op${ok?' ok':my?' no':''}"><span>${esc(o)}</span>${ok||my?`<em>${[my&&'Your answer',ok&&'Correct'].filter(Boolean).join(', ')}</em>`:''}</div>`}).join('')}${Q.picks[i]==null?'<p class=muted>Not answered</p>':''}<p>${esc(q.why)}</p></fieldset>`).join('')}<p class=muted>Written by AI. If an answer looks wrong, check it.</p>`}
+ else if(Q.end)h=`<form id=qrun>${setHtml(z)}${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map((o,j)=>`<label class=op><input type=radio name=qq${i} value=${j}${Q.picks[i]===j?' checked':''}><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}<button class="b p">Submit quiz</button></form>`;
+ else if(z)h=`<p>${z.questions.length} questions, ${min} minutes. It is handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=start>Start</button>`;
+ else h=(past.length?`<p class=muted>Your scores so far: ${past.slice(-8).map(q=>qPct(q)+'%').join(', ')}</p>`:'')
+  +`<form id=qask><label class=full>What do you want to practise? (optional)<textarea name=p rows=3 maxlength=500 placeholder="${QHINT[g.name]}">${esc(Q.prompt)}</textarea></label><p>${n} questions in ${min} minutes. The clock starts when you press Start, not now.</p><button class="b p">Write my quiz</button></form>`;
+ $('#qzb').innerHTML=note+h}
+function openQ(id){
+ if(!Shell.ai())return Shell.aiSettings('Quizzes need your own Gemini API key. Add it here first.','err');
+ // a quiz running or being written on another subtopic is shown instead of starting a new one
+ if(!Q||Q.t.id!=id&&!Q.end&&!Q.busy){const g=Cat.QGROUPS.find(g=>g.topics.some(t=>t.id==id));Q={t:g.topics.find(t=>t.id==id),g,prompt:'',picks:[]}}
+ $('#qz').showModal();$('#qz').scrollTop=0;qdraw()}
+async function qwrite(prompt){const q=Q,{t,g}=q;q.prompt=prompt;q.err='';q.busy='Writing your quiz. This can take a minute';qdraw();
+ const txt=`CAT 2027 (Indian MBA entrance exam) topic quiz.\nSection: ${g.name}\nTopic: ${t.name}\nCovers: ${t.sub||t.name}\nWhat the student wants to practise: ${prompt||'a balanced mix of this topic'}`;
+ try{q.quiz=await writeQuiz('qbank',txt,g.size,q.old||[],x=>{q.busy=x;if(Q==q)qdraw()},'this topic at real CAT difficulty, shaped by what the student wants to practise')}catch(e){q.err=e.message}
+ q.busy='';if(Q==q)qdraw()}
+function qsubmit(){const q=Q;if(!q?.end)return;const z=q.quiz.questions,r=z.filter((x,i)=>x.answer==q.picks[i]).length,v=T().topics[q.t.id]||={s:0,c:0,n:''};
+ v.q=[...(v.q||[]),{at:Date.now(),r,n:z.length}].slice(-50);v.s|=2;v.c=Cat.conf(r,z.length); // Practice is bit 1
+ q.end=0;q.result={r,n:z.length};q.old=z;saveSoon();drawTopics();drawQs();render();qdraw();$('#qz').scrollTop=0}
+setInterval(()=>{if(!Q?.end)return;const s=Math.ceil((Q.end-Date.now())/1000);if(s<=0)return qsubmit();if($('#qz').open){$('#qclk').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#qclk').classList.toggle('low',s<60)}},500);
+addEventListener('beforeunload',e=>{if(Q?.end||Q?.busy)e.preventDefault()});
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)});
+$('#qz').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='qask')qwrite(e.target.elements.p.value.trim());else if(e.target.id=='qrun')qsubmit()});
+$('#qz').addEventListener('click',e=>{const a=e.target.closest('[data-qa]')?.dataset.qa;
+ if(e.target.id=='qzx'||e.target==$('#qz'))return $('#qz').close();
+ if(a=='start'){Q.end=Date.now()+SIZE[Q.g.size][1]*6e4;Q.picks=[];qdraw();$('#qz').scrollTop=0}
+ else if(a=='again'){Q.quiz=null;Q.result=null;qdraw()}});
+$('#qz').addEventListener('change',e=>{const m=/^qq(\d+)$/.exec(e.target.name);if(m&&Q?.end)Q.picks[m[1]]=+e.target.value;
+ if(e.target.id=='qconf'){T().topics[Q.t.id].c=+e.target.value;saveSoon();drawTopics();drawQs();render()}});
+$('#qz').addEventListener('close',()=>{if(Q)document.querySelector(`[data-q="${Q.t.id}"]`)?.focus()});
+
 // the open tab is kept in the address, so a reload or a shared link opens it again
 document.getElementById('t-'+location.hash.slice(1))?.setAttribute('aria-selected','true');
 $('#tabs').addEventListener('tabchange',e=>{if(e.detail.id=='t-plan'&&E.length)render()}); // topic edits elsewhere show up in the plan

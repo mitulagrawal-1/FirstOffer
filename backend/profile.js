@@ -29,7 +29,7 @@ function catState(b, now = Date.now()) {
   const t = catTrack(track);
   return t && { rest, ticks, track: t };
 }
-/* { track } replaces the topic tracker and mock log: { topics: {id: {s: stages done as bits, c: confidence 0-5, n: note}},
+/* { track } replaces the topic tracker and mock log: { topics: {id: {s: stages done as bits, c: confidence 0-5, n: note, q: quiz scores}},
    mocks: [{ id, date, name, VARC|DILR|QA: {a: attempts, s: score}, pct, an: analysed, lesson, mistakes: [{ sec, topic, ref, type, what, rule, ok }] }], res, main }.
    Only these fields are kept; a wrong type or a value out of range gives null */
 const SECS = ['VARC', 'DILR', 'QA'];
@@ -45,8 +45,10 @@ function catTrack(t) {
   const out = { topics: {}, mocks: [], res: { ...res }, main: { ...main } };
   for (const [k, v] of Object.entries(topics)) {
     const n = str(v?.n ?? '', 500);
-    if (!/^[a-z0-9-]{1,60}$/.test(k) || !obj(v) || !Number.isInteger(v.s) || v.s < 0 || v.s > 31 || !Number.isInteger(v.c) || v.c < 0 || v.c > 5 || n === null) return null;
-    out.topics[k] = { s: v.s, c: v.c, n };
+    const q = v?.q ?? []; // quiz scores from the Questions tab: [{at, r: right, n: questions}]
+    if (!/^[a-z0-9-]{1,60}$/.test(k) || !obj(v) || !Number.isInteger(v.s) || v.s < 0 || v.s > 31 || !Number.isInteger(v.c) || v.c < 0 || v.c > 5 || n === null
+      || !Array.isArray(q) || q.length > 50 || !q.every(x => obj(x) && Number.isSafeInteger(x.at) && Number.isInteger(x.n) && x.n > 0 && x.n <= 50 && Number.isInteger(x.r) && x.r >= 0 && x.r <= x.n)) return null;
+    out.topics[k] = q.length ? { s: v.s, c: v.c, n, q: q.map(({ at, r, n }) => ({ at, r, n })) } : { s: v.s, c: v.c, n };
   }
   for (const m of mocks) {
     if (!obj(m) || !/^[\w-]{1,40}$/.test(m.id) || !(m.date === '' || DAY.test(m.date)) || str(m.name, 100) === null || str(m.lesson, 2000) === null
