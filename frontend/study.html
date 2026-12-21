@@ -8,20 +8,32 @@
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
 <script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="study.js"></script>
 <style>
-.st{max-width:1240px;padding:24px 32px 48px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr);gap:16px;align-items:start}
-.st .col{display:grid;gap:16px;min-width:0}.st p{margin:0;font-size:14px;line-height:20px}
+.st{max-width:1240px;padding:24px 32px 48px;display:grid;gap:24px}
+.st p{margin:0;font-size:14px;line-height:20px}
+.head{display:flex;align-items:center;gap:8px;margin-top:-16px}.head h2{flex:1;min-width:0;font-size:20px;line-height:28px;font-weight:600;overflow-wrap:anywhere}
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+/* folder boxes: a card with a tab on top, like a paper folder */
+.boxes{list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px 16px}
+.box{position:relative}
+.box a{display:flex;flex-direction:column;gap:4px;min-height:104px;padding:16px;border:1px solid var(--line);border-radius:0 12px 12px 12px;background:var(--s1);color:var(--tx);text-decoration:none;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
+.box a::before{content:"";position:absolute;top:-8px;left:0;width:72px;height:9px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:var(--s1);transition:inherit}
+.box a:hover,.box a:hover::before{background:var(--s2);border-color:var(--line2)}
+.box .ic{color:var(--tx3);margin-bottom:8px}.box b{font-weight:500;padding-right:28px;overflow-wrap:anywhere}.box small{margin-top:auto;font:12px/16px var(--mono);color:var(--tx3)}
+.box>button{position:absolute;top:8px;right:8px}
+/* drag a box onto another box or onto the path to move it */
+.box a.dragging{opacity:.5}.box a.drop,.box a.drop::before{border-color:var(--ac);background:var(--s2)}#crumbs a.drop{color:var(--ac);text-decoration:underline}
 .rows{list-style:none;margin:0;padding:0}.rows li{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;font-size:14px;line-height:20px}.rows li+li{border-top:1px solid var(--line)}
 .rows small{color:var(--tx3);font-size:12px;line-height:16px;white-space:nowrap}.rows small.err{color:var(--bad);white-space:normal;text-align:right}.rows .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows .b{color:var(--tx3)}
-/* the open folder is marked like the open page in the sidebar */
-#folders li{margin:0 -8px;padding:4px 8px;border-radius:6px}#folders li.on{background:var(--s2);box-shadow:inset 2px 0 var(--ac)}#folders li.on+li,#folders li.on{border-top-color:transparent}
-#folders a{flex:1;min-width:0;color:var(--tx);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#folders a:hover{color:var(--ac)}#folders li.on a{font-weight:500}
+#nfd{width:min(420px,calc(100vw - 32px))}#nfd form{padding:24px}#nfd h2{font-size:17px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
+#nfd label{display:block;margin-top:16px;font-size:13px;line-height:20px;color:var(--tx2)}#nfd :is(input,select){display:block;width:100%;margin-top:4px}
+#nfd .dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 form.line{display:flex;flex-wrap:wrap;align-items:start;gap:8px;margin-top:16px}form.line label{flex:1 1 160px;font-size:13px;line-height:20px;color:var(--tx2)}form.line input,form.line select{display:block;width:100%;margin-top:4px}
-form.line label.n{flex:0 0 120px}form.line label small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--tx3)}form.line>.b{margin-top:24px}#newf{flex-wrap:nowrap}#newf label{flex:1;min-width:0}
+form.line label.n{flex:0 0 120px}form.line label small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--tx3)}form.line>.b{margin-top:24px}
 .msg{margin-top:8px!important;color:var(--tx2)}.msg.err{color:var(--bad)}.msg:empty{display:none}
 .st p.note{margin-top:8px;font-size:13px;color:var(--tx3)}
 #addrow{display:flex;align-items:center;gap:16px;margin-top:16px}#addrow p{margin:0;flex:1}
-.empty{padding:0 4px}
+.empty{padding:0 4px}#open{display:grid;gap:16px}
 .rows input[type=checkbox]{flex:none;width:16px;height:16px;min-height:0;margin:0 4px 0 0;padding:0;accent-color:var(--ac);cursor:pointer}
 .item .ans p+p{margin-top:12px}
 .item{border:1px solid var(--line);border-radius:12px;background:var(--s1)}.item+.item{margin-top:12px}
@@ -33,20 +45,20 @@ form.line label.n{flex:0 0 120px}form.line label small{display:block;margin-top:
 .item fieldset{margin:16px 0 0;padding:0;border:0}.item legend{font-weight:600;padding:0}.item ol{margin:4px 0;padding-left:24px}
 .item .body details{margin-top:4px;color:var(--tx2)}.item .body summary{cursor:pointer;width:max-content;font-size:13px}.item .body summary:hover{color:var(--tx)}
 .src{margin-top:16px}.src p{margin:8px 0 0!important;color:var(--tx2);font-size:13px;white-space:pre-wrap}
-@media(max-width:899px){.st{grid-template-columns:1fr;padding:16px}.item .body{padding-left:20px}}
+@media(max-width:899px){.st{padding:16px}.work{grid-template-columns:1fr}.item .body{padding-left:20px}.boxes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 @media(prefers-reduced-motion:reduce){.item>summary .chev{transition:none}}
 </style></head><body class=shell>
 <script>Shell.init('study')</script>
 <main id=main>
- <div class=bar><h1>Study folders</h1></div><script>Pomo.place()</script>
+ <div class=bar><h1>Study folders</h1><span class=sp></span><button type=button class=b id=newb></button></div><script>Pomo.place()</script>
  <div class=st>
-  <section class=panel aria-labelledby=fh><h2 id=fh>Folders</h2>
-   <ul class=rows id=folders><li class=muted>Loading</li></ul>
-   <form class=line id=newf><label>New folder<input id=fname maxlength=100 required placeholder="e.g. Operating systems"></label><button class="b">Create</button></form>
-   <p class="msg err" id=ferr role=alert></p>
-  </section>
-  <div class=col id=open hidden>
-   <section class=panel aria-labelledby=dh><h2 id=dh></h2>
+  <nav class=crumbs id=crumbs aria-label="Folder path" hidden></nav>
+  <div class=head id=head hidden><h2 id=fn></h2><button type=button class="b g s" id=renf>Rename</button><button type=button class="b g s" id=movf>Move</button><button type=button class="b g s i d" id=delf></button></div>
+  <p class="msg err" id=ferr role=alert></p>
+  <ul class=boxes id=folders aria-label=Folders><li class=muted>Loading</li></ul>
+  <div id=open hidden>
+   <div class=work>
+   <section class=panel aria-labelledby=dh><h2 id=dh>Documents</h2>
     <ul class=rows id=docs></ul>
     <div id=addrow><button type=button class=b id=add>Add documents</button><p class=note>PDF or text files</p>
      <input id=files type=file multiple hidden accept=".pdf,.txt,.md,.markdown,.csv,.tex,.html,text/*"></div>
@@ -62,18 +74,22 @@ form.line label.n{flex:0 0 120px}form.line label small{display:block;margin-top:
     </form>
     <p class=msg id=mkmsg role=status></p>
    </section>
+   </div>
    <div id=items></div>
   </div>
  </div>
 </main>
+<dialog id=nfd aria-labelledby=nfh><form id=newf><h2 id=nfh>New folder</h2>
+ <label id=fnl>Name<input id=fname maxlength=100 required placeholder="e.g. Operating systems"></label><label id=mvl>Move to<select id=dest></select></label><p class="msg err" id=nferr role=alert></p>
+ <div class=dfoot><button type=button class=b id=nfc>Cancel</button><button class="b p" id=nfok>Create</button></div></form></dialog>
 <script>
 if(!localStorage.getItem('rf_token'))location.replace('./');
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),say=(el,m,err)=>{el.textContent=m;el.classList.toggle('err',!!err)};
-let F=null; // the open folder
+let F=null,L=[]; // the open folder, and every folder (each with its parent)
 // documents left out of Make, kept apart from F so the choice survives the redraw after an upload or delete; new uploads are in use
 const off=new Set();let offFor=null;
-const svg=d=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`,X=svg('M7 7l10 10M17 7L7 17'),CHEV=svg('M10 7l5 5-5 5').replace('class=ic','class="ic chev"');
+const svg=d=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`,X=svg('M7 7l10 10M17 7L7 17'),CHEV=svg('M10 7l5 5-5 5').replace('class=ic','class="ic chev"'),FOLDER=svg('M3 6h6l2 2h10v11H3z'),PLUS=svg('M12 5v14M5 12h14');
 // own fetch, not Shell.api: its keepalive caps a body at 64 KB, and a batch of chunks can be bigger
 async function api(method,path,body){
  const r=await fetch((window.API_URL||'')+'/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
@@ -84,20 +100,30 @@ async function api(method,path,body){
 }
 const key=()=>{const c=Shell.ai();if(!c){Shell.aiSettings('Add your Gemini API key to index documents and make notes','err');throw new Error('Add your Gemini API key in AI settings')}return c};
 
-async function folders(){
- try{const L=await api('GET','study');
-  $('#folders').innerHTML=L.map(f=>`<li${F?.id==f.id?' class=on':''}><a href="#${f.id}">${esc(f.name)}</a><small>${f.docs} doc${f.docs==1?'':'s'}</small><button class="b g s i d" data-del=${f.id} aria-label="Delete folder ${esc(f.name)}">${X}</button></li>`).join('')||'<li class=muted>No folders yet</li>';
- }catch(e){say($('#ferr'),e.message,1)}
+const plural=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
+function box(f){
+ const n=L.filter(c=>c.parent==f.id).length;
+ return `<li class=box><a href="#${f.id}">${FOLDER}<b>${esc(f.name)}</b><small>${plural(f.docs,'document')}${n?' · '+plural(n,'folder'):''}</small></a><button class="b g s i d" data-del=${f.id} aria-label="Delete folder ${esc(f.name)}">${X}</button></li>`;
 }
+// the hash names the open folder; no hash is the top level
 async function open(){
- const id=location.hash.slice(1);$('#open').hidden=!id;F=null;
+ const id=location.hash.slice(1);F=null;say($('#ferr'),'');
  if(id!=offFor){off.clear();offFor=id}
- if(!id)return folders();
- try{F=await api('GET','study/'+id)}catch(e){$('#open').hidden=true;say($('#ferr'),e.message,1);return folders()}
- $('#dh').textContent=F.name;draw();folders();
+ try{L=await api('GET','study');if(id)F=await api('GET','study/'+id)}catch(e){say($('#ferr'),e.message,1)}
+ const kids=L.filter(f=>F?f.parent==F.id:f.parent==null).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),path=[];
+ for(let x=F&&L.find(f=>f.id==F.id);x;x=L.find(f=>f.id==x.parent))path.unshift(x);
+ $('#folders').innerHTML=kids.map(box).join('')||(F?'':'<li class="muted empty">Make a folder for each subject, then add your PDFs and notes to it</li>');
+ $('#folders').hidden=F&&!kids.length;
+ $('#open').hidden=$('#head').hidden=$('#crumbs').hidden=!F;
+ $('#newb').innerHTML=PLUS+(F?'New subfolder':'New folder');
+ if(!F)return;
+ $('#crumbs').innerHTML='<a href="#">Study folders</a>'+path.map((f,i)=>`<span aria-hidden=true>/</span>`+(i<path.length-1?`<a href="#${f.id}">${esc(f.name)}</a>`:`<span aria-current=page>${esc(f.name)}</span>`)).join('');
+ $('#fn').textContent=F.name;$('#delf').dataset.del=F.id;$('#delf').setAttribute('aria-label','Delete folder '+F.name);
+ draw();
 }
 function draw(){
- $('#docs').innerHTML=F.docs.map(d=>`<li><input type=checkbox data-use="${esc(d.id)}" aria-label="Use ${esc(d.name)}"${off.has(d.id)?'':' checked'}><span class=nm>${esc(d.name)}</span>${d.done<d.total?'<small class=err>Partly uploaded, delete and add again</small>':'<small>Ready</small>'}<button class="b g s i d" data-doc="${esc(d.id)}" aria-label="Delete ${esc(d.name)}">${X}</button></li>`).join('')||'<li class=muted>No documents yet</li>';
+ const where=d=>d.folder==F.id?'':`<small>in ${esc(L.find(f=>f.id==d.folder)?.name)}</small>`;
+ $('#docs').innerHTML=F.docs.map(d=>`<li><input type=checkbox data-use="${esc(d.id)}" aria-label="Use ${esc(d.name)}"${off.has(d.id)?'':' checked'}><span class=nm>${esc(d.name)}</span>${where(d)}${d.done<d.total?'<small class=err>Partly uploaded, delete and add again</small>':'<small>Ready</small>'}<button class="b g s i d" data-doc="${esc(d.id)}" aria-label="Delete ${esc(d.name)}">${X}</button></li>`).join('')||'<li class=muted>No documents yet</li>';
  $('#items').innerHTML=F.items.map(item).join('')||'<p class="muted empty">Notes, questions and answers you make show up here</p>';
 }
 function item(x){
@@ -110,14 +136,49 @@ function item(x){
   <details class=src><summary>Sources used</summary>${(j.sources||[]).map((s,i)=>`<p><b>[${i+1}] ${esc(s.name)}</b>\n${esc(s.text)}</p>`).join('')}</details><p class=note>Written by AI from your documents. Check anything that looks wrong against the source.</p></div></details>`;
 }
 
-$('#newf').onsubmit=async e=>{e.preventDefault();say($('#ferr'),'');
- try{const f=await api('POST','study',{name:$('#fname').value.trim()});$('#fname').value='';location.hash=f.id}catch(e){say($('#ferr'),e.message,1)}};
+$('#delf').innerHTML=X;
+// one dialog for New folder, Rename and Move
+let mode='new';
+const under=id=>{const no=new Set([id]);for(let grew=1;grew;){grew=0;for(const f of L)if(no.has(f.parent)&&!no.has(f.id)){no.add(f.id);grew=1}}return no}; // a folder and every folder inside it
+const pathOf=f=>{const p=[];for(let x=f;x;x=L.find(y=>y.id==x.parent))p.unshift(x.name);return p.join(' / ')};
+function dlg(m){
+ mode=m;const mv=m=='move';
+ $('#nfh').textContent=m=='new'?(F?'New folder in '+F.name:'New folder'):mv?'Move '+F.name:'Rename folder';
+ $('#fnl').hidden=mv;$('#fname').required=!mv;$('#fname').value=m=='rename'?F.name:'';$('#mvl').hidden=!mv;
+ if(mv){ // anywhere but this folder and the folders inside it
+  const no=under(F.id);
+  $('#dest').innerHTML='<option value="">Top level</option>'+L.filter(f=>!no.has(f.id)).map(f=>[pathOf(f),f.id]).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([t,id])=>`<option value=${id}>${esc(t)}</option>`).join('');
+  $('#dest').value=L.find(f=>f.id==F.id)?.parent??'';
+ }
+ $('#nfok').textContent={new:'Create',rename:'Rename',move:'Move'}[m];say($('#nferr'),'');$('#nfd').showModal();
+}
+$('#newb').onclick=()=>dlg('new');$('#renf').onclick=()=>dlg('rename');$('#movf').onclick=()=>dlg('move');
+$('#nfc').onclick=()=>$('#nfd').close();
+// drag and drop: the Move button does the same for keyboards and touch screens
+let drag=null; // id of the folder being dragged
+const idOf=a=>{const h=a.getAttribute('href').slice(1);return h?+h:null}; // a crumb with no id is the top level
+const target=e=>{const a=e.target.closest?.('.box a,#crumbs a');if(!a||drag==null)return null;const to=idOf(a);return to!==null&&under(drag).has(to)?null:{a,to}};
+document.addEventListener('dragstart',e=>{const a=e.target.closest?.('.box a');if(!a)return;drag=idOf(a);e.dataTransfer.effectAllowed='move';a.classList.add('dragging')});
+document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.dragging,.drop').forEach(x=>x.classList.remove('dragging','drop'))});
+document.addEventListener('dragenter',e=>{const t=target(e);document.querySelectorAll('.drop').forEach(x=>x!=t?.a&&x.classList.remove('drop'));t?.a.classList.add('drop')});
+document.addEventListener('dragover',e=>{if(target(e)){e.preventDefault();e.dataTransfer.dropEffect='move'}});
+document.addEventListener('drop',async e=>{
+ const t=target(e);if(!t)return;e.preventDefault();const id=drag;drag=null; // the redraw removes the box, so its dragend may never come
+ if(L.find(f=>f.id==id)?.parent==t.to)return; // already there
+ try{await api('PATCH','study/'+id,{parent:t.to});open()}catch(e){say($('#ferr'),e.message,1)}
+});
+$('#newf').onsubmit=async e=>{e.preventDefault();say($('#nferr'),'');const name=$('#fname').value.trim();
+ try{
+  if(mode=='new')await api('POST','study',{name,parent:F?.id});
+  else await api('PATCH','study/'+F.id,mode=='rename'?{name}:{parent:$('#dest').value?+$('#dest').value:null});
+  $('#nfd').close();open();
+ }catch(e){say($('#nferr'),e.message,1)}};
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-del],[data-doc],[data-item]');if(!b)return;e.preventDefault();
- const [title,body]=b.dataset.del?['Delete this folder?','Its documents and everything made from them are deleted too. This cannot be undone']:b.dataset.doc?['Delete this document?','Notes and answers already made from it stay. This cannot be undone']:['Delete this?','This cannot be undone'];
+ const [title,body]=b.dataset.del?['Delete this folder?','Its subfolders, documents and everything made from them are deleted too. This cannot be undone']:b.dataset.doc?['Delete this document?','Notes and answers already made from it stay. This cannot be undone']:['Delete this?','This cannot be undone'];
  if(!await Shell.confirm({title,body}))return;
  try{
-  if(b.dataset.del){await api('DELETE','study/'+b.dataset.del);if(F?.id==b.dataset.del)location.hash='';else folders()}
+  if(b.dataset.del){await api('DELETE','study/'+b.dataset.del);if(F?.id==b.dataset.del)location.hash=L.find(f=>f.id==F.id)?.parent??'';else open()}
   else{await api('DELETE',`study/${F.id}/${b.dataset.doc?'docs/'+encodeURIComponent(b.dataset.doc):'items/'+b.dataset.item}`);open()}
  }catch(e){Shell.confirm({title:'Could not delete',body:e.message,ok:'OK',danger:false,cancel:false})}
 });
@@ -156,12 +217,12 @@ $('#make').onsubmit=async e=>{
  let c;try{c=key()}catch(e){return say(m,e.message,1)}
  $('#mk').disabled=true;say(m,'Finding the right parts of your documents and writing…');
  try{const x=await api('POST',`ai/study/${F.id}/make`,{key:c.key,model:c.study||c.hint,kind:$('#kind').value,topic:$('#topic').value.trim(),count:Math.min(15,Math.max(3,+$('#count').value||6)),docs:use.length<ids.length?use:undefined});
-  F.items.unshift(x);draw();folders();say(m,'');$('#items .item').open=true}
+  F.items.unshift(x);draw();say(m,'');$('#items .item').open=true}
  catch(e){say(m,e.code=='RATE_LIMIT'?"Google's free-tier limit reached, try again in a minute":e.message,1)}
  $('#mk').disabled=false;
 };
 $('#kind').onchange(); // browsers restore the select on reload without firing change
-if(location.hash=='#new'){history.replaceState(null,'',location.pathname);$('#fname').focus()} // from Getting started on Today
+if(location.hash=='#new'){history.replaceState(null,'',location.pathname);$('#newb').click()} // from Getting started on Today
 addEventListener('hashchange',open);open();
 </script>
 </body></html>

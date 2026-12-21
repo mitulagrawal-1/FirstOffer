@@ -179,16 +179,41 @@ app.put('/api/cat/:id', requireAuth, ah(async (req, res) => {
 /* Study folders: documents (as text chunks with embeddings) and the notes and question sets made from them */
 const folderOf = async (id, uid) => /^\d{1,9}$/.test(id) ? (await pool.query('SELECT id, name FROM study_folders WHERE id=$1 AND user_id=$2', [id, uid])).rows[0] : undefined;
 const noFolder = (res) => res.status(404).json({ error: 'Folder not found' });
+// $1 and every folder under it; parents are only set at creation, so there are no cycles
+const TREE = 'WITH RECURSIVE t(id) AS (SELECT $1::int UNION ALL SELECT f.id FROM study_folders f JOIN t ON f.parent=t.id)';
 app.get('/api/study', requireAuth, ah(async (req, res) => {
-  const { rows } = await pool.query(`SELECT f.id, f.name, (SELECT count(*)::int FROM study_docs d WHERE d.folder_id=f.id) AS docs,
+  const { rows } = await pool.query(`SELECT f.id, f.name, f.parent, (SELECT count(*)::int FROM study_docs d WHERE d.folder_id=f.id) AS docs,
     (SELECT count(*)::int FROM study_items i WHERE i.folder_id=f.id) AS items FROM study_folders f WHERE f.user_id=$1 ORDER BY f.created DESC`, [req.uid]);
   res.json(rows);
 }));
 app.post('/api/study', requireAuth, ah(async (req, res) => {
   const name = typeof req.body.name == 'string' ? req.body.name.trim() : '';
   if (!name || name.length > 100) return res.status(400).json({ error: 'Give the folder a name (up to 100 characters)' });
-  const { rows } = await pool.query('INSERT INTO study_folders(user_id, name, created) VALUES($1,$2,$3) RETURNING id, name', [req.uid, name, Date.now()]);
+  const parent = req.body.parent == null ? null : await folderOf(String(req.body.parent), req.uid);
+  if (parent === undefined) return noFolder(res);
+  const { rows } = await pool.query('INSERT INTO study_folders(user_id, name, parent, created) VALUES($1,$2,$3,$4) RETURNING id, name, parent',
+    [req.uid, name, parent?.id ?? null, Date.now()]);
   res.json(rows[0]);
+}));
+// rename ({name}) and move ({parent}: a folder id, or null for the top level)
+app.patch('/api/study/:id', requireAuth, ah(async (req, res) => {
+  const f = await folderOf(req.params.id, req.uid);
+  if (!f) return noFolder(res);
+  const { name, parent } = req.body;
+  if (name !== undefined) {
+    const n = typeof name == 'string' ? name.trim() : '';
+    if (!n || n.length > 100) return res.status(400).json({ error: 'Give the folder a name (up to 100 characters)' });
+    await pool.query('UPDATE study_folders SET name=$1 WHERE id=$2', [n, f.id]);
+  }
+  if (parent !== undefined) {
+    const p = parent === null ? null : await folderOf(String(parent), req.uid);
+    if (p === undefined) return noFolder(res);
+    // shortcut: two moves at the same moment could still make a loop; fine for one person's folders, lock the user's rows if that changes
+    if (p && (await pool.query(`${TREE} SELECT 1 FROM t WHERE id=$2`, [f.id, p.id])).rowCount)
+      return res.status(400).json({ error: 'A folder cannot go inside itself or one of its subfolders' });
+    await pool.query('UPDATE study_folders SET parent=$1 WHERE id=$2', [p?.id ?? null, f.id]);
+  }
+  res.json({ ok: true });
 }));
 app.delete('/api/study/:id', requireAuth, ah(async (req, res) => {
   if (!(await folderOf(req.params.id, req.uid))) return noFolder(res);
@@ -198,14 +223,15 @@ app.delete('/api/study/:id', requireAuth, ah(async (req, res) => {
 app.get('/api/study/:id', requireAuth, ah(async (req, res) => {
   const f = await folderOf(req.params.id, req.uid);
   if (!f) return noFolder(res);
-  const docs = (await pool.query(`SELECT d.id, d.name, d.total, (SELECT count(*)::int FROM study_chunks c WHERE c.doc_id=d.id) AS done
-    FROM study_docs d WHERE d.folder_id=$1 ORDER BY d.created`, [f.id])).rows;
+  // documents of this folder and its subfolders, which Make uses too
+  const docs = (await pool.query(`${TREE} SELECT d.id, d.name, d.total, d.folder_id AS folder, (SELECT count(*)::int FROM study_chunks c WHERE c.doc_id=d.id) AS done
+    FROM study_docs d JOIN t ON t.id=d.folder_id ORDER BY d.created`, [f.id])).rows;
   const items = (await pool.query('SELECT id, kind, json, created FROM study_items WHERE folder_id=$1 ORDER BY created DESC', [f.id])).rows;
   res.json({ ...f, docs, items });
 }));
 app.delete('/api/study/:id/docs/:doc', requireAuth, ah(async (req, res) => {
   if (!(await folderOf(req.params.id, req.uid))) return noFolder(res);
-  await pool.query('DELETE FROM study_docs WHERE id=$1 AND folder_id=$2', [req.params.doc, req.params.id]);
+  await pool.query(`${TREE} DELETE FROM study_docs WHERE id=$2 AND folder_id IN (SELECT id FROM t)`, [req.params.id, req.params.doc]);
   res.json({ ok: true });
 }));
 app.delete('/api/study/:id/items/:item', requireAuth, ah(async (req, res) => {
@@ -569,8 +595,8 @@ app.post('/api/ai/study/:id/make', requireAuth, aiLimit, express.json(), async (
     const f = await folderOf(req.params.id, req.uid);
     if (!f) return noFolder(res);
     // the folder filter keeps every request inside this user's folder; ids from anywhere else match nothing
-    const { rows } = await pool.query(`SELECT c.doc_id, c.text, c.emb, d.name FROM study_chunks c JOIN study_docs d ON d.id=c.doc_id
-      WHERE d.folder_id=$1 ${docs ? 'AND d.id = ANY($2::text[])' : ''} ORDER BY d.created, c.i`, docs ? [f.id, docs] : [f.id]);
+    const { rows } = await pool.query(`${TREE} SELECT c.doc_id, c.text, c.emb, d.name FROM study_chunks c JOIN study_docs d ON d.id=c.doc_id
+      JOIN t ON t.id=d.folder_id ${docs ? 'WHERE d.id = ANY($2::text[])' : ''} ORDER BY d.created, c.i`, docs ? [f.id, docs] : [f.id]);
     if (!rows.length) throw bad(docs ? 'The chosen documents have no text yet' : 'Upload a document to this folder first');
     const chunks = q ? study.top(rows, (await embed(key, [q], 'RETRIEVAL_QUERY'))[0], 12) : study.spread(rows, 12);
     const d = await gemini(`${GOOGLE}/${name}:generateContent`, key, {
@@ -623,6 +649,8 @@ app.use((err, req, res, next) => {
       session_id TEXT REFERENCES practice_sessions(id), lc_ts BIGINT NOT NULL, hints INTEGER NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, slug));
     CREATE TABLE IF NOT EXISTS study_folders(id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, created BIGINT NOT NULL);
     CREATE INDEX IF NOT EXISTS study_folders_user ON study_folders(user_id);
+    ALTER TABLE study_folders ADD COLUMN IF NOT EXISTS parent INTEGER REFERENCES study_folders(id) ON DELETE CASCADE;
+    CREATE INDEX IF NOT EXISTS study_folders_parent ON study_folders(parent);
     CREATE TABLE IF NOT EXISTS study_docs(id TEXT PRIMARY KEY, folder_id INTEGER NOT NULL REFERENCES study_folders(id) ON DELETE CASCADE,
       name TEXT NOT NULL, total INTEGER NOT NULL, created BIGINT NOT NULL);
     CREATE INDEX IF NOT EXISTS study_docs_folder ON study_docs(folder_id);

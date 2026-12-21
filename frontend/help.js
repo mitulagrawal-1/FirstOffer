@@ -23,7 +23,7 @@ const HELP = {
   study: {
     name: 'Study folders', href: 'study.html',
     about: 'Turn your own PDFs and notes into study notes, questions and answers',
-    how: ['Make a folder for one subject', 'Add PDF or text documents. They are read in your browser and split into parts', 'Choose which documents to use, then make notes, questions or ask a question', 'Each answer lists the parts of your documents it used'],
+    how: ['Make a folder for each subject, and subfolders inside it for units or chapters', 'Make from a folder uses the documents in its subfolders too', 'Drag a folder onto another folder to move it, or onto the path at the top to move it up', 'Add PDF or text documents. They are read in your browser and split into parts', 'Choose which documents to use, then make notes, questions or ask a question', 'Each answer lists the parts of your documents it used'],
     terms: ['folder', 'part', 'sources', 'key']
   },
   pomo: {
