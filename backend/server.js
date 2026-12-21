@@ -511,24 +511,34 @@ app.post('/api/ai/models', requireAuth, aiLimit, express.json(), async (req, res
 
 // Larger body limit only here, after auth, so a job-description PDF (max ~7 MB) fits.
 app.post('/api/ai', requireAuth, aiLimit, express.json({ limit: '10mb' }), async (req, res) => {
-  const { prompt, json, model, pdf, search } = req.body;
+  const { prompt, json, model, pdf, search, fallback = [] } = req.body;
   try {
     const key = userKey(req.body);
     if (typeof prompt !== 'string' || !prompt || prompt.length > 40000) throw bad('Bad prompt');
-    const name = modelName(model);
+    if (!Array.isArray(fallback) || fallback.length > 3) throw bad('Bad fallback models');
+    const names = [...new Set([model, ...fallback])].map(modelName);
     if (pdf !== undefined && (typeof pdf !== 'string' || pdf.length > 10e6 || !/^[A-Za-z0-9+/]+=*$/.test(pdf))) throw bad('That PDF could not be read');
     const parts = [...(pdf ? [{ inlineData: { mimeType: 'application/pdf', data: pdf } }] : []), { text: prompt }];
-    const ask = (web) => gemini(`${GOOGLE}/${name}:generateContent`, key, {
+    const ask = (name, web, waits) => gemini(`${GOOGLE}/${name}:generateContent`, key, {
       systemInstruction: { parts: [{ text: json ? 'Return only one valid JSON object, exactly in the requested shape.' : 'Follow the instructions exactly and output only what is asked.' }] },
       contents: [{ role: 'user', parts }],
       ...(web ? { tools: [{ google_search: {} }] } : json && { generationConfig: { responseMimeType: 'application/json' } }),
-    });
+    }, waits);
     // Google Search is refused on free keys; answer without it then. `grounded` tells the page whether links came from a real search.
-    const d = search === true ? await ask(true).catch((e) => { if (e.busy) throw e; return ask(false); }) : await ask(false);
+    const once = (name, waits) => search === true ? ask(name, true, waits).catch((e) => { if (e.busy) throw e; return ask(name, false, waits); }) : ask(name, false, waits);
+    // a model still overloaded after its retries hands over to the next one the page named (from the user's own AI settings)
+    let d, used;
+    for (const [i, name] of names.entries()) {
+      try { d = await once(name, i ? [2000] : [1000, 3000, 6000]); used = name; break; }
+      catch (e) {
+        if (e.busy && i == names.length - 1) e.message = `Gemini is busy right now (tried ${names.map(decodeURIComponent).join(', ')}). Try again in a minute, or pick another model in AI settings`;
+        if (!e.busy || i == names.length - 1) throw e;
+      }
+    }
     const text = answer(d);
     const m = json && text.match(/\{[\s\S]*\}/);
     if (json && !m) throw new Error('The model did not return the expected format; try again');
-    res.json({ result: json ? JSON.parse(m[0]) : text, grounded: !!d.candidates[0].groundingMetadata?.webSearchQueries?.length });
+    res.json({ result: json ? JSON.parse(m[0]) : text, grounded: !!d.candidates[0].groundingMetadata?.webSearchQueries?.length, model: decodeURIComponent(used) });
   } catch (e) { aiError(res, e); }
 });
 
