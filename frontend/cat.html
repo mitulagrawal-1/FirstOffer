@@ -296,15 +296,21 @@ async function api(method,path,body){
 const busyTill={},turn={};
 let LOG=null; // {a: lines, on: redraw} for the quiz being written; its dialog shows the lines as they come
 const log=l=>{if(LOG){LOG.a.push(l);LOG.on()}};
-const ask=async(use,prompt,search)=>{const c=Shell.ai();if(!c)throw new Error('Add your Gemini API key in AI settings');
- const all=[...new Set([c[use],c.qbank,c.quiz,c.hint])].filter(Boolean),k=use=='quiz'||use=='qbank'?(turn[use]=(turn[use]||0)+1)-1:0,now=Date.now();
+const ask=async(use,prompt,search,json=true)=>{const c=Shell.ai();if(!c)throw new Error('Add your Gemini API key in AI settings');
+ const all=[...new Set([c[use],...(use=='qparse'?[c.res]:[]),c.qwrite,c.quiz,c.hint])].filter(Boolean),k=use=='quiz'?(turn[use]=(turn[use]||0)+1)-1:0,now=Date.now();
  let order=all.map((_,i)=>all[(i+k)%all.length]);order=[...order.filter(m=>!(busyTill[m]>now)),...order.filter(m=>busyTill[m]>now)];
  const[first,...rest]=order;log(`Asking ${first}${rest.length?` (backups: ${rest.slice(0,3).join(', ')})`:''}`);
- let j;try{j=await api('POST','ai',{key:c.key,model:first,prompt,json:true,search,fallback:rest.slice(0,3)})}catch(e){(e.log||[]).forEach(log);throw e}
+ let j;try{j=await api('POST','ai',{key:c.key,model:first,prompt,json,search,fallback:rest.slice(0,3)})}catch(e){(e.log||[]).forEach(log);throw e}
  (j.log||[]).forEach(log);if(j.model!=first)busyTill[first]=Date.now()+3e5;
- const r=j.result||{},cut=(t,n=90)=>{t=String(t??'');return t.length>n?t.slice(0,n)+'…':t};
- log(Array.isArray(r.questions)?`${j.model} wrote ${r.questions.length} question${r.questions.length==1?'':'s'}, first: “${cut(r.questions[0]?.q)}”`:r.passage?`${j.model} wrote the ${/data set/.test(prompt)?'data set':'passage'}: “${cut(r.passage)}”`:`${j.model} answered`);
+ const r=j.result||{},cut=(t,n=90)=>{t=String(t??'');return t.length>n?t.slice(0,n)+'…':t},did=use=='qparse'?'parsed':'wrote';
+ log(typeof r=='string'?`${j.model} wrote ${r.length} characters of text: “${cut(r.replace(/\s+/g,' '),140)}”`:Array.isArray(r.questions)?`${j.model} ${did} ${r.questions.length} question${r.questions.length==1?'':'s'}, first: “${cut(r.questions[0]?.q)}”`:r.passage?`${j.model} ${did} the ${/data set/.test(prompt)?'data set':'passage'}: “${cut(r.passage)}”`:`${j.model} answered`);
  return j};
+/* the Questions tab writes a quiz in two steps: one model writes plain text, a second (parse: its AI setting) turns it into JSON.
+   Without parse one model does both, as the plan tasks' quiz does */
+async function gen(use,task,shape,parse){
+ if(!parse)return(await ask(use,`${task}\nReturn JSON: ${shape}\n${PLAIN}`)).result;
+ const{result:text}=await ask(use,`${task}\nWrite it as plain text with clear labels: a passage or data set with its table rows and notes, or for each question the question, its four options, the correct option and the worked solution. ${PLAIN}`,false,false);
+ return(await ask(parse,`Turn the text below into JSON in exactly this shape: ${shape}\nCopy the wording exactly. Do not solve, add or change anything. Leave out any question without four options or a clear correct option.\n\nText:\n${text}`)).result}
 const arr=x=>Array.isArray(x)?x.filter(Boolean):[];
 async function save(k){const{res,chat,quiz,tries}=ROWS[k];ROWS[k].unsaved='';
  try{await api('PUT','cat/'+encodeURIComponent(k),{data:{res,chat:chat.slice(-40),quiz,tries}})}catch(e){ROWS[k].unsaved='Not saved: '+e.message}if(A?.k==k)draw()}
@@ -351,17 +357,19 @@ const sendChat=(k,q)=>work(k,'Thinking',async r=>{
 
 // questions and minutes, close to CAT pace
 const SIZE={RC:[5,10],VA:[8,12],DILR:[5,14],QA:[8,16]},size=e=>SIZE[e.section]||[10,18];
-const EXTRA={RC:'Write one original passage of 400-500 words on the topic of this task, at CAT level.\nReturn JSON: {"passage":"","table":[],"notes":"main idea, tone and structure in 3 lines"}',DILR:'Write one CAT-level data set for this task with all its conditions. It must have exactly one consistent solution: solve it fully.\nReturn JSON: {"passage":"the set and its conditions","table":[["heading","heading"],["cell","cell"]],"notes":"the full solution"}\n"table" is empty if the set has none.'};
+// [what to write, the JSON shape it ends up in]
+const EXTRA={RC:['Write one original passage of 400-500 words on this topic, at CAT level.','{"passage":"","table":[],"notes":"main idea, tone and structure in 3 lines"}'],DILR:['Write one CAT-level data set on this topic with all its conditions. It must have exactly one consistent solution: solve it fully.','{"passage":"the set and its conditions","table":[["heading","heading"],["cell","cell"]],"notes":"the full solution"}\n"table" is empty if the set has none.']};
+const QSHAPE='{"questions":[{"q":"question","why":"worked solution that reaches the answer","options":["four different options, without letters"],"answer":0}]}\n"answer" is the index (0-3) of the one correct option.';
 // the passage or data set first, then the questions in batches of up to 5
 // use: the AI setting; txt: what the quiz is about; sec: a SIZE key; old: questions not to repeat; say: progress text; level: what to test
-async function writeQuiz(use,txt,sec,old,say,level='what this task teaches, at the level its phase calls for, up to real CAT difficulty'){
+async function writeQuiz(use,txt,sec,old,say,level='what this task teaches, at the level its phase calls for, up to real CAT difficulty',parse){
  const[n]=SIZE[sec]||[10,18],qs=[];let set={};
- if(EXTRA[sec]){set=(await ask(use,`${txt}\n\n${EXTRA[sec]}\n${PLAIN}`)).result;if(!set.passage)throw new Error('The model did not write a usable quiz; try again')}
+ if(EXTRA[sec]){if(n>5||parse)say(sec=='RC'?'Writing the passage':'Writing the data set');set=await gen(use,`${txt}\n\n${EXTRA[sec][0]}`,EXTRA[sec][1],parse);if(!set?.passage)throw new Error('The model did not write a usable quiz; try again')}
  while(qs.length<n){
   const m=Math.min(5,n-qs.length),seen=old.concat(qs).map(q=>String(q?.q).slice(0,120)).join('\n');
-  if(n>5)say(`Writing questions ${qs.length+1} to ${qs.length+m} of ${n}`);
-  try{const{result:j}=await ask(use,`${txt}\n\n${set.passage?`All questions are about this:\n${set.passage}\n${JSON.stringify(set.table||[])}\nNotes for you, not shown to the student: ${typeof set.notes=='string'?set.notes:JSON.stringify(set.notes||'')}\n\n`:''}Write ${m} multiple-choice questions that test ${level}.\nReturn JSON: {"questions":[{"q":"question","why":"worked solution that reaches the answer","options":["four different options, without letters"],"answer":0}]}\n"answer" is the index (0-3) of the one correct option: work out "why" first and check that the option matches it. Spread the correct positions. Never refer to options by letter or number. ${PLAIN}${seen?`\nDo not repeat these:\n${seen}`:''}`);
-   const a=arr(j.questions).slice(0,m);if(!a.length)throw new Error('The model did not write a usable quiz; try again');qs.push(...a)
+  if(n>5||parse)say(`Writing questions ${qs.length+1} to ${qs.length+m} of ${n}`);
+  try{const j=await gen(use,`${txt}\n\n${set.passage?`All questions are about this:\n${set.passage}\n${JSON.stringify(set.table||[])}\nNotes for you, not shown to the student: ${typeof set.notes=='string'?set.notes:JSON.stringify(set.notes||'')}\n\n`:''}Write ${m} multiple-choice questions that test ${level}. For each, work out the worked solution first and check that the correct option matches it. Spread the correct positions. Never refer to options by letter or number.${seen?`\nDo not repeat these:\n${seen}`:''}`,QSHAPE,parse);
+   const a=arr(j?.questions).slice(0,m);if(!a.length)throw new Error('The model did not write a usable quiz; try again');qs.push(...a)
   }catch(x){if(qs.length<3)throw x;break}} // a shorter quiz is better than none
  return Cat.quiz({passage:set.passage,table:set.table,questions:qs})}
 const makeQuiz=k=>work(k,'Writing the quiz. This can take a minute',async r=>{r.quiz=await writeQuiz('quiz',about(A.e),A.e.section,arr(r.quiz?.questions),t=>{r.busy=t;if(A?.k==k)draw()})});
@@ -564,7 +572,8 @@ function openQ(id){
  $('#qz').showModal();$('#qz').scrollTop=0;qdraw()}
 async function qwrite(prompt){const q=Q,{t,g}=q;q.prompt=prompt;q.err='';q.busy='Writing your quiz. This can take a minute';q.log=[];q.by='';const lg=LOG={a:q.log,on:()=>{if(Q==q)qdraw()}};qdraw();
  const txt=`CAT 2027 (Indian MBA entrance exam) topic quiz.\nSection: ${g.name}\nTopic: ${t.name}\nCovers: ${t.sub||t.name}\nWhat the student wants to practise: ${prompt||'a balanced mix of this topic'}`;
- try{q.quiz=await writeQuiz('qbank',txt,g.size,q.old||[],x=>{q.busy=x;log(x)},'this topic at real CAT difficulty, shaped by what the student wants to practise');q.by='Written by '+[...new Set(q.log.map(l=>/^(\S+) wrote/.exec(l)?.[1]).filter(Boolean))].join(' and ')}catch(e){q.err=e.message;log('Stopped: '+e.message)}
+ try{q.quiz=await writeQuiz('qwrite',txt,g.size,q.old||[],x=>{q.busy=x;log(x)},'this topic at real CAT difficulty, shaped by what the student wants to practise','qparse');
+  const who=v=>[...new Set(q.log.map(l=>new RegExp('^(\\S+) '+v).exec(l)?.[1]).filter(Boolean))].join(' and ');q.by=`Written by ${who('wrote')}, parsed by ${who('parsed')}`}catch(e){q.err=e.message;log('Stopped: '+e.message)}
  if(LOG==lg)LOG=null;
  q.busy='';if(Q==q)qdraw()}
 function qsubmit(){const q=Q;if(!q?.end)return;const z=q.quiz.questions,r=z.filter((x,i)=>x.answer==q.picks[i]).length,v=T().topics[q.t.id]||={s:0,c:0,n:''};

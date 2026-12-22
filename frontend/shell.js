@@ -129,9 +129,9 @@ const Shell = (() => {
   }
   const ago = t => { const s = (Date.now() - t) / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); for (const [u, n] of [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return f.format(-Math.floor(s / n), u); return 'just now' };
   /* AI settings: one Gemini key and a model per feature, saved per account in this browser. Pages read Shell.ai() and listen for 'aichange' */
-  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'LeetCode hints', 'Help with AI in the LeetCode extension'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['quiz', 'CAT quiz', 'Writing the AI quiz for a CAT task'], ['qbank', 'CAT questions', 'Topic quizzes on the CAT page\'s Questions tab'], ['study', 'Study folders', 'Notes and questions from your documents']];
+  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'LeetCode hints', 'Help with AI in the LeetCode extension'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['quiz', 'CAT quiz', 'Writing the AI quiz for a CAT task'], ['qwrite', 'CAT question writer', 'Writes Questions-tab quizzes on the CAT page'], ['qparse', 'CAT question parser', 'Turns a written quiz into questions the page can show'], ['study', 'Study folders', 'Notes and questions from your documents']];
   // picked when the key has it, and assumed for keys saved before the feature existed
-  const PREFER = { hint: 'gemini-2.5-flash', res: 'gemini-3.5-flash-lite', quiz: 'gemini-4-hydrogen', qbank: 'gemini-4-helium' };
+  const PREFER = { hint: 'gemini-2.5-flash', res: 'gemini-3.5-flash-lite', quiz: 'gemini-4-hydrogen', qwrite: 'gemini-3.8-flash', qparse: 'gemini-3.5-flash-lite' };
   const aiStore = () => 'rf_ai_' + localStorage.getItem('rf_email');
   const aiForget = () => { localStorage.removeItem(aiStore()); dispatchEvent(new Event('aichange')) };
   function ai() {
@@ -143,7 +143,7 @@ const Shell = (() => {
   const mrank = (m, u) => {
     if (/tts|image|audio|live|embed|vision|robotics|computer|learnlm|gemma|aqa/i.test(m)) return -1;
     const v = parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
-    const f = /pro/.test(m) ? (u == 'deep' ? 3 : 0) : /lite/.test(m) ? (u == 'quick' || u == 'res' ? 3 : 0) : /flash/.test(m) ? (u == 'deep' ? 1 : u == 'hint' || u == 'quiz' || u == 'qbank' || u == 'study' ? 3 : 2) : 0;
+    const f = /pro/.test(m) ? (u == 'deep' ? 3 : 0) : /lite/.test(m) ? (u == 'quick' || u == 'res' || u == 'qparse' ? 3 : 0) : /flash/.test(m) ? (u == 'deep' ? 1 : u == 'hint' || u == 'quiz' || u == 'qwrite' || u == 'study' ? 3 : 2) : 0;
     return f * 100 + v * 10 + (/preview|exp/.test(m) ? 0 : 1);
   };
   let MODELS = [], loadedFor = '';
