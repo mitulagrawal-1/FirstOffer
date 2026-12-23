@@ -179,6 +179,8 @@ const Cat = (() => {
     .map(([name, f]) => ({ name, topics: TOPICS.filter(f) }));
   // suggested confidence from a quiz: 85%+ 5, 70%+ 4, 50%+ 3, 30%+ 2, else 1
   const conf = (right, total) => { const p = right / total; return p >= .85 ? 5 : p >= .7 ? 4 : p >= .5 ? 3 : p >= .3 ? 2 : 1 };
-  return { merge, parse, key, ist, add, place, streak, ics, study, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf };
+  // palette state of question i: a answered, m marked, am both, n seen but not answered, '' not seen yet. picks went through JSON, so a gap is null
+  const qstat = ({ picks, marks, seen }, i) => (picks[i] != null ? 'a' : '') + (marks[i] ? 'm' : '') || (seen[i] ? 'n' : '');
+  return { merge, parse, key, ist, add, place, streak, ics, study, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf, qstat };
 })();
 if (typeof module != 'undefined') module.exports = Cat;

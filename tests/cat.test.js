@@ -126,6 +126,11 @@ test('questions: five groups cover every topic but the reading habit once; confi
   assert.deepEqual([[8, 8], [7, 8], [6, 8], [4, 8], [3, 8], [2, 8], [0, 5]].map(([r, n]) => Cat.conf(r, n)), [5, 5, 4, 3, 2, 1, 1]);
 });
 
+test('palette state of a question, also after the quiz was saved and read back', () => {
+  const q = { picks: [0, , 2], marks: [0, 1, 1], seen: [1, 1, 1, 1] };
+  for (const r of [q, JSON.parse(JSON.stringify(q))]) assert.deepEqual([0, 1, 2, 3, 4].map(i => Cat.qstat(r, i)), ['a', 'm', 'am', 'n', '']);
+});
+
 test('question bank: every topic in the Questions tab has entries that can be shown, timed and marked', () => {
   const dir = path.join(__dirname, '../backend/cat-questions'), one = g => ['Quant', 'VA'].includes(g.name);
   assert.deepEqual(fs.readdirSync(dir).sort(), Cat.QGROUPS.flatMap(g => g.topics.map(t => t.id + '.json')).sort());

@@ -68,7 +68,7 @@
 .qd{width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 48px);font-size:15px;line-height:24px}
 .qd header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:16px 24px;background:var(--s1);border-bottom:1px solid var(--line)}
 .qd header h2{font-size:17px;line-height:24px;font-weight:600;min-width:0}.qd header small{display:block;font-size:13px;line-height:20px;font-weight:400;color:var(--tx2)}
-.clk{font:500 20px/28px var(--mono)}.clk.low{color:var(--bad)}
+.clk{font:500 20px/28px var(--mono)}
 .qb{padding:8px 24px 24px}.qb h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 8px}.qb p{margin:8px 0;max-width:72ch;overflow-wrap:anywhere}
 .qb ul,.qb ol{margin:0;padding-left:24px;max-width:72ch}.qb li{margin:4px 0}
 .qb .lk{list-style:none;padding:0;max-width:none}.lk li{border-top:1px solid var(--line)}
@@ -83,6 +83,18 @@
 .qd .op{clear:both;display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid transparent;border-radius:8px;cursor:pointer}.qd .op:hover{background:var(--s2)}
 .qd .op:has(input:checked){background:var(--s2);border-color:var(--line2)}.op input{width:18px;height:18px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--ac)}
 .qd .op.ok{border-color:var(--ac)}.qd .op.no{border-color:var(--bad)}.op em{margin-left:auto;flex:none;font-size:13px;font-style:normal;color:var(--tx2)}
+/* a quiz being taken: the whole window, as in the exam. Passage, question and palette side by side, each scrolling on its own; stacked below 900px */
+html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0}#qz.ex[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.ex .qb{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 280px;padding:0}.ex .qb.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 280px}
+.ex .qb>*{min-width:0;padding:16px 24px}.exp,.exq,.exa{overflow:auto}.exp{border-right:1px solid var(--line)}.exp .psg{margin:0 0 16px;padding:0;border:0;background:none}
+.ex .qb h3{margin:0 0 8px}.ex .qb h3:focus{outline:0}.ex .exs{margin:0 0 16px;white-space:pre-wrap;font-weight:500}
+.exa{grid-area:1/-2/3/-1;border-left:1px solid var(--line);background:var(--bg)}.exf{grid-column:1/-2;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line)}
+.exa ul{list-style:none;padding:0;margin:0 0 24px}.exa li{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:13px;line-height:20px;color:var(--tx2)}
+.pal{display:grid;grid-template-columns:repeat(5,40px);gap:8px;margin-bottom:24px}.exa .b.p{width:100%}
+.qn{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--tx2);font:500 14px/20px var(--mono)}button.qn{cursor:pointer}li .qn{width:32px;height:32px}
+.qn.n{border-color:var(--bad);color:var(--tx)}.qn.m{border-color:var(--med);color:var(--tx)}.qn.a,.qn.am{border-color:var(--ac);background:var(--ac);color:var(--ac-tx)}
+.qn.m::after,.qn.am::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border:2px solid var(--bg);border-radius:50%;background:var(--med)}.qn[aria-current]{outline:2px solid var(--tx);outline-offset:2px}
+@media(max-width:900px){.ex .qb,.ex .qb.two{display:block;overflow:auto}.exp,.exq,.exa{overflow:visible}.exp{border-right:0;border-bottom:1px solid var(--line)}.exa{border-left:0;border-top:1px solid var(--line)}.exf{position:sticky;bottom:0;background:var(--s1)}.ex .qb>*{padding:16px}.qd header{padding:12px 16px}}
 /* tabs: daily plan, topic tracker, mock log, free resources */
 .wrap>.tabs{margin:0}.tp{display:grid;gap:16px}.tp[hidden]{display:none}.tp>*{min-width:0}
 .tp h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 4px}.tp h4{font-size:14px;line-height:20px;font-weight:600;margin:0}.tp h4+p{margin:4px 0 0;font-size:13px;line-height:20px}
@@ -117,7 +129,7 @@
 .ql{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .qt{display:grid;gap:2px;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
 .qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font:12px/16px var(--mono);color:var(--tx2)}.qt.weak span{color:var(--bad)}
-#qzb .full{margin:16px 0}#qzb .full textarea{width:100%}.qr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;font-size:14px;color:var(--tx2)}
+.qr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;font-size:14px;color:var(--tx2)}
 .rsi{max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
 .rsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
 .rsl li{padding:8px 0;border-top:1px solid var(--line)}.rsl a{font-weight:500}.rsl span{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
@@ -141,7 +153,7 @@
    <div class=tools><h2>Topic tracker</h2><span class=muted>Tick each stage as you finish it. Confidence: 1 = lost, 5 = can teach it</span><span class=sp></span><label class=chk><input type=checkbox id=weak>Only weak topics (confidence 1–2)</label></div>
    <div id=topics><p class=muted role=status>Loading your tracker</p></div></section></div>
   <div role=tabpanel id=p-q aria-labelledby=t-q class=tp hidden><section class=panel>
-   <div class=tools><h2>Questions</h2><span class=muted>Pick a subtopic and take a timed quiz. Your score sets its confidence</span></div>
+   <div class=tools><h2>Questions</h2><span class=muted>Pick a subtopic and take a quiz. Your score sets its confidence</span></div>
    <div id=qs></div></section></div>
   <div role=tabpanel id=p-mocks aria-labelledby=t-mocks class=tp hidden><div id=mockov></div><section class=panel>
    <div class=tools><h2>Mock log</h2><span class=muted>Log every full mock, then its mistakes. Analysis should take longer than the mock</span><span class=sp></span><button class="b p" id=addm disabled>Add mock</button></div>
@@ -480,69 +492,88 @@ $('#mocks').addEventListener('click',async e=>{const act=e.target.closest('[data
 $('#mockov').addEventListener('change',e=>{const k=e.target.dataset.due;if(!k)return;const[id,i]=k.split(':'),m=T().mocks.find(x=>x.id==id);m.mistakes[i].ok=true;drawMocks();saveSoon()});
 
 drawRes();
-/* Questions: per subtopic, a timed quiz from the server's question bank.
+/* Questions: per subtopic, a quiz from the server's question bank, one question at a time and untimed; the clock only counts up.
    The score is kept on the topic (q), ticks Practice and suggests its confidence, which the student can change.
-   shortcut: the quiz itself lives only in this page, so a reload loses one in progress; keep it in cat_ai if people ask */
-let Q=null; // {t, g, quiz, end, picks, result, busy, err}
+   shortcut: a quiz being taken is kept in this browser, one per topic, so it survives a reload but not a change of device; keep it in cat_ai if people ask */
+let Q=null; // {t, g, quiz, picks, marks, seen, cur, ms: time spent, result, busy, err}
+const QKEY='rf_catquiz_'+localStorage.getItem('rf_email');
+const qruns=()=>{try{return JSON.parse(localStorage.getItem(QKEY))||{}}catch{return{}}};
+function qkeep(q=Q){const all=qruns(),{quiz,picks,marks,seen,cur,ms,result}=q;
+ if(quiz)all[q.t.id]={quiz,picks,marks,seen,cur,ms,result};else delete all[q.t.id];
+ try{localStorage.setItem(QKEY,JSON.stringify(all))}catch{q.err='This browser is out of space, so a reload will lose this quiz'}}
+const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const qPct=q=>Math.round(q.r/q.n*100);
-function drawQs(){const tq=t=>T()?.topics[t.id]?.q||[];let tried=0;
+function drawQs(){const tq=t=>T()?.topics[t.id]?.q||[];let tried=0;const runs=qruns();
  $('#qs').innerHTML=Cat.QGROUPS.map(g=>{const done=g.topics.filter(t=>tq(t).length);tried+=done.length;
   const best=done.map(t=>Math.max(...tq(t).map(qPct)));
   return `<h3>${g.name}</h3><p class=tsum>${done.length} of ${g.topics.length} subtopics quizzed${best.length?`, average best ${Math.round(best.reduce((a,b)=>a+b,0)/best.length)}%`:''}</p><ul class=ql>${g.topics.map(t=>{const q=tq(t),v=T()?.topics[t.id];
-   return `<li><button type=button class="qt${weakTopic(v)?' weak':''}" data-q=${t.id}><b>${esc(t.name)}</b>${t.sub?`<small>${esc(t.sub)}</small>`:''}<span>${q.length?`Best ${Math.max(...q.map(qPct))}% · last ${qPct(q.at(-1))}% · ${pl(q.length,'quiz')}`:'Not tried yet'}${v?.c?' · confidence '+v.c:''}</span></button></li>`}).join('')}</ul>`}).join('');
+   return `<li><button type=button class="qt${weakTopic(v)?' weak':''}" data-q=${t.id}><b>${esc(t.name)}</b>${t.sub?`<small>${esc(t.sub)}</small>`:''}<span>${runs[t.id]&&!runs[t.id].result?'In progress · ':''}${q.length?`Best ${Math.max(...q.map(qPct))}% · last ${qPct(q.at(-1))}% · ${pl(q.length,'quiz')}`:'Not tried yet'}${v?.c?' · confidence '+v.c:''}</span></button></li>`}).join('')}</ul>`}).join('');
  $('#n-q').textContent=tried?tried+'/'+Cat.QGROUPS.reduce((a,g)=>a+g.topics.length,0):''}
 function qdraw(){if(!Q)return;const{t,g}=Q,z=Q.quiz,past=T().topics[t.id]?.q||[];
  $('#qh').innerHTML=`${esc(t.name)}<small>${g.name} quiz</small>`;
- $('#qclk').textContent='';
+ const on=!!z&&!Q.result&&!Q.busy;$('#qz').classList.toggle('ex',on);$('#qzb').classList.remove('two');$('#qclk').textContent=on?mmss(Q.ms):'';if(on)return qexam();
  const note=(Q.busy?`<p class=muted role=status>${esc(Q.busy)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');
  let h;
  if(Q.busy)h='';
  else if(Q.result){const{r,n:tot}=Q.result,v=T().topics[t.id];
-  h=`<p><b class=big>${Math.round(r/tot*100)}%</b></p><p>${r} of ${tot} right. Practice is ticked for this subtopic.</p>
+  h=`<p><b class=big>${Math.round(r/tot*100)}%</b></p><p>${r} of ${tot} right in ${mmss(Q.ms)}. Practice is ticked for this subtopic.</p>
    <div class=qr><label class=chk>Confidence <select id=qconf>${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></label><span>Suggested from your score. Change it if it feels wrong.</span></div>
    <button type=button class=b data-qa=again>New quiz</button>${setHtml(z)}
    ${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.table?setHtml(q):''}${q.options.map((o,j)=>{const ok=j==q.answer,my=j==Q.picks[i];return `<div class="op${ok?' ok':my?' no':''}"><span>${esc(o)}</span>${ok||my?`<em>${[my&&'Your answer',ok&&'Correct'].filter(Boolean).join(', ')}</em>`:''}</div>`}).join('')}${Q.picks[i]==null?'<p class=muted>Not answered</p>':''}<p>${esc(q.why)}</p></fieldset>`).join('')}<p class=muted>Written by AI. If an answer looks wrong, check it.</p>`}
- else if(Q.end)h=`<form id=qrun>${setHtml(z)}${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.table?setHtml(q):''}${q.options.map((o,j)=>`<label class=op><input type=radio name=qq${i} value=${j}${Q.picks[i]===j?' checked':''}><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}<button class="b p">Submit quiz</button></form>`;
- else if(z)h=`<p>${pl(z.questions.length,'question')}, ${z.min} minutes. It is handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=start>Start</button>`;
  else h=(past.length?`<p class=muted>Your scores so far: ${past.slice(-8).map(q=>qPct(q)+'%').join(', ')}</p>`:'')
-  +`<p>${one(g)?'5 questions':'One set with its questions'}, picked at random from ones you have not seen. The clock starts when they load. They are handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=bank>Start</button>`;
+  +`<p>${one(g)?'5 questions':'One set with its questions'}, picked at random from ones you have not seen. There is no time limit; a clock shows how long you take. Your place is kept if you close or reload the page.</p><button type=button class="b p" data-qa=bank>Start</button>`;
  $('#qzb').innerHTML=note+h}
+// one question at a time: its passage or data, the question, and the palette
+function qexam(){const{quiz:z,cur:i}=Q,q=z.questions[i],n=z.questions.length,src=z.passage||z.table.length?z:q.table?q:{passage:'',table:[]},set=setHtml(src);
+ Q.seen[i]=1;$('#qzb').classList.toggle('two',!!set);
+ $('#qzb').innerHTML=`${set?`<section class=exp tabindex=0 aria-label="Passage or data">${set}</section>`:''}
+  <form id=qrun class=exq><h3 id=exn tabindex=-1>Question ${i+1} of ${n}</h3><p class=exs id=exs>${esc(q.q)}</p><div role=radiogroup aria-labelledby=exs>${q.options.map((o,j)=>`<label class=op><input type=radio name=qo value=${j}${Q.picks[i]===j?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div></form>
+  <div class=exf><button type=button class=b data-qa=mark>Mark for review and next</button><button type=button class=b data-qa=clear>Clear response</button><span class=sp></span><button type=button class="b p" data-qa=next>Save and next</button></div>
+  <aside class=exa aria-label="Question palette"></aside>`;qpal();qkeep();
+ if(Q.err)$('#exn').insertAdjacentHTML('afterend',`<p class=err role=alert>${esc(Q.err)}</p>`)}
+const QST={a:'Answered',n:'Not answered','':'Not visited',m:'Marked for review',am:'Answered and marked for review'};
+function qpal(){const st=Q.quiz.questions.map((_,i)=>Cat.qstat(Q,i));
+ $('.exa').innerHTML=`<ul>${Object.entries(QST).map(([k,l])=>`<li><span class="qn ${k}">${st.filter(x=>x==k).length}</span>${l}</li>`).join('')}</ul><h3>Choose a question</h3>
+  <div class=pal>${st.map((k,i)=>`<button type=button class="qn ${k}" data-go=${i} aria-label="Question ${i+1}, ${QST[k].toLowerCase()}"${i==Q.cur?' aria-current=true':''}>${i+1}</button>`).join('')}</div><button type=button class="b p" data-qa=submit>Submit</button>`}
+function qgo(i){Q.cur=i;qexam();$('#qzb').scrollTop=0;$('#exn').focus()}
 function openQ(id){
- // a quiz running or loading on another subtopic is shown instead of starting a new one
- if(!Q||Q.t.id!=id&&!Q.end&&!Q.busy){const g=Cat.QGROUPS.find(g=>g.topics.some(t=>t.id==id));Q={t:g.topics.find(t=>t.id==id),g,picks:[]}}
- $('#qz').showModal();$('#qz').scrollTop=0;qdraw()}
+ if(!Q||Q.t.id!=id){const g=Cat.QGROUPS.find(g=>g.topics.some(t=>t.id==id));if(!g)return;Q={t:g.topics.find(t=>t.id==id),g,...qruns()[id]}}
+ sessionStorage.setItem(QKEY,id);$('#qz').showModal();$('#qz').scrollTop=0;qdraw()}
 const one=g=>g.name=='Quant'||g.name=='VA'; // topics of single questions; the others are sets
 // Start reads the questions; opening a topic does not. Seen ones are remembered in this browser, per topic, and come back when all are used
 async function qbank(){const q=Q,id=q.t.id,k=one(q.g)?5:1;let all={};try{all=JSON.parse(localStorage.rf_catseen)||{}}catch{}
  const seen=arr(all[id]);q.err='';q.busy='Getting your questions';qdraw();
  try{const a=await api('GET',`cat-questions/${id}?k=${k}&skip=${seen.join()}`),ns=a.map(x=>x.n);
   all[id]=ns.some(n=>seen.includes(n))?ns:[...seen,...ns];localStorage.rf_catseen=JSON.stringify(all);
-  q.quiz=k==1?a[0]:{passage:'',table:[],min:a.reduce((s,x)=>s+x.min,0),questions:a.flatMap(x=>x.questions.map(y=>({...y,passage:x.passage,table:x.table})))};
-  if($('#qz').open)qstart(q)}catch(e){q.err=e.message}
- q.busy='';if(Q==q){qdraw();$('#qz').scrollTop=0}}
-const qstart=q=>{q.end=Date.now()+q.quiz.min*6e4;q.picks=[]};
-function qsubmit(){const q=Q;if(!q?.end)return;const z=q.quiz.questions,r=z.filter((x,i)=>x.answer==q.picks[i]).length,v=T().topics[q.t.id]||={s:0,c:0,n:''};
+  q.quiz=k==1?a[0]:{passage:'',table:[],questions:a.flatMap(x=>x.questions.map(y=>({...y,passage:x.passage,table:x.table})))};
+  Object.assign(q,{picks:[],marks:[],seen:[],cur:0,ms:0,result:null});qkeep(q)}catch(e){q.err=e.message}
+ q.busy='';drawQs();if(Q==q){qdraw();$('#qz').scrollTop=0}}
+function qsubmit(){const q=Q;if(!q?.quiz||q.result)return;const z=q.quiz.questions,r=z.filter((x,i)=>x.answer==q.picks[i]).length,v=T().topics[q.t.id]||={s:0,c:0,n:''};
  v.q=[...(v.q||[]),{at:Date.now(),r,n:z.length}].slice(-50);v.s|=2;v.c=Cat.conf(r,z.length); // Practice is bit 1
- q.end=0;q.result={r,n:z.length};saveSoon();drawTopics();drawQs();render();qdraw();$('#qz').scrollTop=0}
-setInterval(()=>{if(!Q?.end)return;const s=Math.ceil((Q.end-Date.now())/1000);if(s<=0)return qsubmit();if($('#qz').open){$('#qclk').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#qclk').classList.toggle('low',s<60)}},500);
-addEventListener('beforeunload',e=>{if(Q?.end||Q?.busy)e.preventDefault()});
+ q.result={r,n:z.length};qkeep();saveSoon();drawTopics();drawQs();render();qdraw();$('#qz').scrollTop=0}
+setInterval(()=>{if(Q?.quiz&&!Q.result&&!Q.busy&&$('#qz').open&&!document.hidden){Q.ms+=1000;$('#qclk').textContent=mmss(Q.ms)}},1000);
+addEventListener('pagehide',()=>{if(Q?.quiz)qkeep()}); // the clock; answers are kept as they are given
 $('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)});
-$('#qz').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='qrun')qsubmit()});
-$('#qz').addEventListener('click',e=>{const a=e.target.closest('[data-qa]')?.dataset.qa;
- if(e.target.id=='qzx'||e.target==$('#qz'))return $('#qz').close();
+$('#qz').addEventListener('submit',e=>{e.preventDefault();});
+$('#qz').addEventListener('click',async e=>{const go=e.target.closest('[data-go]')?.dataset.go;if(go)return qgo(+go);const a=e.target.closest('[data-qa]')?.dataset.qa;
+ if(e.target.id=='qzx'||e.target==$('#qz')&&!Q.quiz)return $('#qz').close();
  if(a=='bank')qbank();
- else if(a=='start'){qstart(Q);qdraw();$('#qz').scrollTop=0}
- else if(a=='again'){Q.quiz=null;Q.result=null;qdraw()}});
-$('#qz').addEventListener('change',e=>{const m=/^qq(\d+)$/.exec(e.target.name);if(m&&Q?.end)Q.picks[m[1]]=+e.target.value;
+ else if(a=='next'||a=='mark'){if(a=='mark')Q.marks[Q.cur]=1;else Q.marks[Q.cur]=0;qgo((Q.cur+1)%Q.quiz.questions.length)}
+ else if(a=='clear'){delete Q.picks[Q.cur];qexam();$('#exn').focus()}
+ else if(a=='submit'){const n=Q.quiz.questions.length,left=n-Q.quiz.questions.filter((_,i)=>Q.picks[i]!=null).length;
+  if(!left||await Shell.confirm({title:'Submit the quiz?',body:`${left} of ${pl(n,'question')} not answered`,ok:'Submit',danger:false}))qsubmit()}
+ else if(a=='again'){Q.quiz=null;Q.result=null;qkeep();drawQs();qdraw()}});
+$('#qz').addEventListener('change',e=>{if(e.target.name=='qo'){Q.picks[Q.cur]=+e.target.value;qpal();qkeep()}
  if(e.target.id=='qconf'){T().topics[Q.t.id].c=+e.target.value;saveSoon();drawTopics();drawQs();render()}});
-$('#qz').addEventListener('close',()=>{if(Q)document.querySelector(`[data-q="${Q.t.id}"]`)?.focus()});
+$('#qz').addEventListener('close',()=>{if($('#qz').open)return;sessionStorage.removeItem(QKEY);if(Q?.quiz)qkeep();drawQs();if(Q)document.querySelector(`[data-q="${Q.t.id}"]`)?.focus()});
 
 // the open tab is kept in the address, so a reload or a shared link opens it again
 document.getElementById('t-'+location.hash.slice(1))?.setAttribute('aria-selected','true');
 $('#tabs').addEventListener('tabchange',e=>{if(e.detail.id=='t-plan'&&E.length)render()}); // topic edits elsewhere show up in the plan
 $('#tabs').addEventListener('tabchange',e=>history.replaceState(null,'',e.detail.id=='t-plan'?location.pathname+location.search:'#'+e.detail.id.slice(2)));
 Shell.tabs($('#tabs'));
-pull();
+// a reload with a quiz open opens it again
+pull().then(()=>{const id=sessionStorage.getItem(QKEY);if(id&&T()&&!$('#qz').open)openQ(id)});
 
 
 fetch('cat-2027.md').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
