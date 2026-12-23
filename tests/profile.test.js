@@ -34,6 +34,9 @@ test('CAT tracker: known fields kept, extras dropped, bad values rejected', () =
   assert.deepStrictEqual(catTrack({ topics: { a: { s: 0, c: 0, d: [3, 1], b: [3] }, z: { s: 0, c: 0, d: [], b: [] } } }).topics, { a: { s: 0, c: 0, n: '', d: [3, 1], b: [3] }, z: { s: 0, c: 0, n: '' } });
   for (const x of [{ d: 'x' }, { d: [0] }, { b: ['1'] }, { b: Array(201).fill(1) }]) assert.strictEqual(catTrack({ topics: { a: { s: 0, c: 0, ...x } } }), null);
   assert.deepStrictEqual(catTrack({ log: { '2026-12-23': { a: 3, o: 0, x: 1 } } }).log, { '2026-12-23': { a: 3, o: 0 } });
+  const en = { t: 'averages', w: 'o', n: 5, r: null };
+  assert.deepStrictEqual(catTrack({ log: { '2026-12-23': { e: [{ ...en, x: 1 }, { t: '', w: 'm', n: 3, r: 3 }] } } }).log, { '2026-12-23': { e: [en, { t: '', w: 'm', n: 3, r: 3 }] } });
+  for (const bad of [{ ...en, t: 'A b' }, { ...en, w: 'x' }, { ...en, n: 0 }, { ...en, r: 6 }, { ...en, r: undefined }, null]) assert.strictEqual(catTrack({ log: { '2026-12-23': { e: [bad] } } }), null);
   for (const log of [[], { soon: { a: 1 } }, { '2026-12-23': { o: -1 } }, { '2026-12-23': { m: 1.5 } }, { '2026-12-23': 3 }]) assert.strictEqual(catTrack({ log }), null);
   assert.deepStrictEqual(catTrack({}), { topics: {}, mocks: [], res: {}, main: {} });
   assert.deepStrictEqual(catTrack({ res: { 'rodha-quant': 2 }, main: { Quant: 'rodha-quant' } }), { topics: {}, mocks: [], res: { 'rodha-quant': 2 }, main: { Quant: 'rodha-quant' } });

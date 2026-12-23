@@ -2,12 +2,28 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const Cat = require('../frontend/cat.js');
 
-test('daily log: counts add up the bank, other and mock questions; a typed mock number wins over the mock log', () => {
+test('daily log: counts add up the bank, other and mock questions; mock entries and the mock log are not added twice', () => {
   const mock = (date, a, b) => ({ date, VARC: { a }, DILR: { a: null }, QA: { a: b } });
-  const t = { topics: {}, mocks: [mock('2027-01-02', 16, 20), mock('2027-01-03', 10, 5), mock('', 9, 9), mock('2027-01-05', null, null)], log: { '2027-01-01': { a: 5, o: 12 }, '2027-01-03': { m: 40 }, '2027-01-04': { o: 0 } } };
+  const e = (w, n, t = '') => ({ t, w, n, r: null });
+  const t = { topics: {}, mocks: [mock('2027-01-02', 16, 20), mock('2027-01-03', 10, 5), mock('', 9, 9), mock('2027-01-05', null, null)],
+    log: { '2027-01-01': { a: 5, o: 2, e: [e('o', 7), e('o', 3, 'averages')] }, '2027-01-02': { e: [e('m', 4)] }, '2027-01-03': { m: 1, e: [e('m', 39)] }, '2027-01-04': {} } };
   assert.deepEqual(Cat.counts(t), { '2027-01-01': { a: 5, o: 12, m: 0, n: 17 }, '2027-01-02': { a: 0, o: 0, m: 36, n: 36 }, '2027-01-03': { a: 0, o: 0, m: 40, n: 40 } });
   const at = Date.parse('2026-12-22T20:00:00Z'); // already the 23rd in India
   assert.deepEqual(Cat.counts({ topics: { a: { q: [{ at, r: 1, n: 5 }, { at, r: 1, n: 1 }] }, b: {} }, mocks: [] }), { '2026-12-23': { a: 6, o: 0, m: 0, n: 6 } });
+});
+
+test('topic progress: right answers, mocks and confidence fill it, open mock mistakes take off, never below 0 or over 100', () => {
+  const p = (x, id = 'averages') => Cat.progress({ topics: {}, mocks: [], ...x })[id];
+  const log = (...e) => ({ d: { e: e.map(([t, w, n, r]) => ({ t, w, n, r })) } }), miss = (n, ok) => [{ mistakes: Array(n).fill({ topic: ' averages ', ok }) }];
+  assert.equal(p({}).p, 0);
+  assert.equal(p({ topics: { averages: { c: 0, q: [{ r: 1, n: 1 }, { r: 4, n: 5 }] } } }).p, 10); // 5 of 25
+  assert.equal(p({ log: log(['averages', 'o', 20, null]) }).p, 20); // half of 20
+  assert.equal(p({ log: log(['averages', 'o', 20, 0]) }).p, 0);
+  assert.equal(p({ log: log(['averages', 'm', 9, 5], ['', 'o', 50, 50], ['gone', 'o', 9, 9]) }).p, 20);
+  assert.equal(p({ topics: { averages: { c: 5 } }, mocks: miss(2, false) }).p, 20);
+  assert.equal(p({ topics: { averages: { c: 5 } }, mocks: miss(2, true) }).p, 30);
+  assert.equal(p({ mocks: miss(3, false) }).p, 0);
+  assert.equal(p({ topics: { averages: { c: 5, q: [{ r: 40, n: 40 }] } }, log: log(['averages', 'm', 30, 30]) }).p, 100);
 });
 
 test('streak: days in a row; an unfinished today does not break it', () => {

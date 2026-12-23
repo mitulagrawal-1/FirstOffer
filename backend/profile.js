@@ -32,7 +32,8 @@ function catState(b, now = Date.now()) {
 /* { track } replaces the topic tracker and mock log: { topics: {id: {s: stages done as bits, c: confidence 0-5, n: note, q: quiz scores,
    d, b: question bank numbers done, and to come back to}},
    mocks: [{ id, date, name, VARC|DILR|QA: {a: attempts, s: score}, pct, an: analysed, lesson, mistakes: [{ sec, topic, ref, type, what, rule, ok }] }], res, main,
-   log: {date: {a, o, m}} questions done that day in the question bank, elsewhere and in mocks }.
+   log: {date: {a, e: [{t: topic id or '', w: 'o' elsewhere or 'm' in a mock, n: questions, r: right or null}]}} questions done that day, a in the question bank;
+   o and m on a day are totals from before entries had topics }.
    Only these fields are kept; a wrong type or a value out of range gives null */
 const SECS = ['VARC', 'DILR', 'QA'];
 const str = (v, n) => typeof v === 'string' && v.length <= n ? v : null;
@@ -44,9 +45,12 @@ function catTrack(t) {
   // res: {resource id: 0 not started, 1 using, 2 finished}; main: {resource section: id of the one main source}
   if (!obj(res) || Object.keys(res).length > 200 || !Object.entries(res).every(([k, v]) => ID.test(k) && [0, 1, 2].includes(v))) return null;
   if (!obj(main) || Object.keys(main).length > 20 || !Object.entries(main).every(([k, v]) => /^[\w ]{1,20}$/.test(k) && typeof v === 'string' && ID.test(v))) return null;
+  const entry = e => obj(e) && (e.t === '' || typeof e.t === 'string' && ID.test(e.t)) && ['o', 'm'].includes(e.w) && Number.isInteger(e.n) && e.n > 0 && e.n <= 999
+    && (e.r === null || Number.isInteger(e.r) && e.r >= 0 && e.r <= e.n);
+  if (!Object.values(obj(log) ? log : {}).every(l => l?.e === undefined || Array.isArray(l.e) && l.e.length <= 60 && l.e.every(entry))) return null;
   if (!obj(log) || Object.keys(log).length > 1500 || !Object.entries(log).every(([d, l]) => DAY.test(d) && obj(l) && ['a', 'o', 'm'].every(k => l[k] === undefined || Number.isInteger(l[k]) && l[k] >= 0 && l[k] <= 9999))) return null;
   const out = { topics: {}, mocks: [], res: { ...res }, main: { ...main } };
-  if (Object.keys(log).length) out.log = Object.fromEntries(Object.entries(log).map(([d, l]) => [d, Object.fromEntries(['a', 'o', 'm'].filter(k => l[k] !== undefined).map(k => [k, l[k]]))]));
+  if (Object.keys(log).length) out.log = Object.fromEntries(Object.entries(log).map(([d, l]) => [d, { ...Object.fromEntries(['a', 'o', 'm'].filter(k => l[k] !== undefined).map(k => [k, l[k]])), ...(l.e?.length && { e: l.e.map(({ t, w, n, r }) => ({ t, w, n, r })) }) }]));
   for (const [k, v] of Object.entries(topics)) {
     const n = str(v?.n ?? '', 500);
     const q = v?.q ?? []; // quiz scores from the Questions tab: [{at, r: right, n: questions}]

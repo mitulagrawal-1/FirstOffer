@@ -63,6 +63,9 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 .tt thead th,.ml thead th{border:0;font-size:12px;line-height:16px;font-weight:500;color:var(--tx3);white-space:nowrap}
 .tt td{text-align:center;vertical-align:middle}.tt td:last-child{text-align:left}.tt thead th:not(:first-child):not(:last-child){text-align:center}
 .tt tbody th{font-weight:500;min-width:220px}.tt small{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--tx3)}
+.tt .pb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font:12px/16px var(--mono);color:var(--tx2)}.tt .pb .meter{flex:none;width:120px}.tt .pa{display:flex;gap:8px;margin:6px 0}
+.el{list-style:none;margin:0 0 12px;padding:0;max-width:720px}.el li{display:flex;align-items:center;gap:4px 16px;padding:4px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px}.el span{color:var(--tx2)}.el .b{margin-left:auto}
+#addq{align-items:end;margin-bottom:16px}#addq input{width:96px}#addq select{max-width:100%}
 .tt .grp th{padding-top:16px;font-size:12px;line-height:16px;font-weight:500;color:var(--tx2)}
 .tt input[type=checkbox],.ml input[type=checkbox]{width:18px;height:18px;margin:8px 0 0;cursor:pointer}.tt input[type=checkbox]{margin:0}
 .tt .weak select{border-color:var(--bad);color:var(--bad)}.tt [data-n]{width:100%;min-width:160px}
@@ -106,6 +109,7 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
   </div>
   <div role=tabpanel id=p-topics aria-labelledby=t-topics class=tp hidden><section class=panel>
    <div class=tools><h2>Topic tracker</h2><span class=muted>Tick each stage as you finish it. Confidence: 1 = lost, 5 = can teach it</span><span class=sp></span><label class=chk><input type=checkbox id=weak>Only weak topics (confidence 1–2)</label></div>
+   <p class=rsi>The bar fills with right answers (half of it, full at 25), right answers in mocks (a fifth, full at 5) and your confidence (the rest). A mock mistake you have not re-solved takes 5% off.</p>
    <div id=topics><p class=muted role=status>Loading your tracker</p></div></section></div>
   <div role=tabpanel id=p-q aria-labelledby=t-q class=tp hidden><section class=panel>
    <div class=tools><h2>Questions</h2><span class=muted>Pick a subtopic to get a question you have not done</span></div>
@@ -135,6 +139,7 @@ let S={},got=false; // GET /api/me/cat; the page uses its track
 async function pull(){let s;try{s=await api('GET','me/cat')}catch(e){if(!got)$('#topics').innerHTML=$('#mocks').innerHTML=$('#figs').innerHTML=`<p class=err role=alert>Could not load your tracker: ${esc(e.message)}. Reload to try again</p>`;return}
  if(dirty&&S.track)s.track=S.track; // edits not saved yet win over the server's copy
  const t=s.track;t.res||={};t.main||={};t.log||=Cat.seed(t.topics); // trackers saved before these were kept
+ for(const l of Object.values(t.log))for(const w of['o','m'])if(w in l){if(l[w])(l.e||=[]).push({t:'',w,n:l[w],r:null});delete l[w]} // day totals from before entries had topics
  S=s;got=true;render();drawTrack()}
 async function api(method,path,body){
  const r=await fetch((window.API_URL||'')+'/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
@@ -144,7 +149,7 @@ const setHtml=z=>(z.passage?`<p class=psg>${esc(z.passage)}</p>`:'')+(z.table.le
 const fmt=(d,o)=>new Intl.DateTimeFormat(undefined,{timeZone:'UTC',...o}).format(new Date(d));
 const name=s=>s=='QA'?'Quant':s;
 
-/* Daily log: questions done each day. T().log is {date: {a: here, o: elsewhere, m: in mocks}}; a comes from the Questions tab, the others are typed in */
+/* Daily log: questions done each day. T().log is described at Cat.counts: a comes from the Questions tab, the entries (e) are added here, each for a topic */
 const today=()=>Cat.ist(Date.now()),HINT='Pick a day to add questions to it';
 let cur=today(),was=cur;
 // left open past midnight: move to the new day
@@ -161,21 +166,29 @@ function drawLog(){
   const k=n(d);
   h+=`<i style="grid-area:${i%7+2}/${c}" class="${k?'l'+(k<10?1:k<25?2:3):d==Cat.EXAM?'x':''}${d==t?' now':''}${d==cur?' sel':''}" data-d=${d} data-t="${fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: ${k?`${pl(k,'question')} (${parts(D[d])})`:d==Cat.EXAM?'CAT 2027':d>t?'to come':'no questions'}"></i>`}
  $('#map').innerHTML=h;$('#map').setAttribute('aria-label',`Activity map: questions done on ${days.length} days`);$('#mapt').textContent=HINT}
+const ADD={t:'',w:'o'}; // what the add form starts with: the last topic and place used
+const TNAME=Object.fromEntries(Cat.TOPICS.map(t=>[t.id,t.name]));
 function drawDay(){
- const x=Cat.counts(T())[cur]||{a:0,o:0,m:0,n:0},l=T().log[cur]||{};
+ const x=Cat.counts(T())[cur]||{a:0,o:0,m:0,n:0},e=T().log[cur]?.e||[],typed=e.reduce((s,y)=>s+(y.w=='m'?y.n:0),0);
  $('#dayh').textContent=(cur==today()?'Today, ':'')+fmt(cur,{weekday:'short',day:'numeric',month:'short',year:'numeric'});$('#dayd').max=today();$('#dayd').value=cur;
- $('#dayb').innerHTML=`<div class=mf><label>Other questions<input type=number inputmode=numeric data-l=o min=0 max=999 step=1 placeholder=0 value="${l.o||''}"></label><label>Mock questions<input type=number inputmode=numeric data-l=m min=0 max=999 step=1 placeholder=0 value="${l.m??(x.m||'')}"></label></div>
-  <p class=muted id=daym></p>`;dayNote()}
-const dayNote=()=>{const x=Cat.counts(T())[cur],l=T().log[cur];$('#daym').textContent=`${x?.a||0} from the Questions tab, counted for you. ${pl(x?.n||0,'question')} in all.${x?.m&&l?.m==null?' Mock questions are what you attempted in the Mocks tab; type a number to change it.':''}`};
+ $('#dayb').innerHTML=`<form class=mf id=addq><label>Topic<select name=t><option value="">No topic</option>${['QA','VARC','DILR'].map(s=>`<optgroup label="${name(s)}">${Cat.TOPICS.filter(t=>t.sec==s).map(t=>`<option value=${t.id}${t.id==ADD.t?' selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+   <label>Where<select name=w><option value=o>Elsewhere</option><option value=m${ADD.w=='m'?' selected':''}>In a mock</option></select></label>
+   <label>Questions<input type=number inputmode=numeric name=n min=1 max=999 step=1 required></label><label>Right (optional)<input type=number inputmode=numeric name=r min=0 max=999 step=1></label><button class="b p">Add</button></form>
+  ${e.length?`<ul class=el>${e.map((y,i)=>`<li><b>${esc(TNAME[y.t]||'No topic')}</b><span>${pl(y.n,'question')}${y.r==null?'':`, ${y.r} right`}${y.w=='m'?', in a mock':''}</span><button type=button class="b s i g d" data-del=${i} aria-label="Remove ${esc(TNAME[y.t]||'No topic')}, ${pl(y.n,'question')}">×</button></li>`).join('')}</ul>`:''}
+  <p class=muted>${x.a} from the Questions tab, counted for you. ${pl(x.n,'question')} in all.${x.m>typed?` ${x.m} mock questions, from what you attempted in the Mocks tab.`:''}</p>`}
 function render(){if(!T())return;drawLog();drawDay()}
 const pick=d=>{if(!T()||!d||d>today())return;cur=d;render()};
 $('#map').onmouseover=e=>{if(e.target.dataset.t)$('#mapt').textContent=e.target.dataset.t};$('#map').onmouseleave=()=>$('#mapt').textContent=HINT;
 $('#map').onclick=e=>pick(e.target.dataset.d);
 $('#dayd').onchange=e=>{if(e.target.checkValidity())pick(e.target.value)};
-$('#dayb').addEventListener('input',e=>{const x=e.target,k=x.dataset.l;if(!k)return;
- if(!x.checkValidity())return x.setAttribute('aria-invalid',true);x.removeAttribute('aria-invalid'); // out-of-range numbers are not kept
- const l=T().log[cur]||={};if(x.value==='')delete l[k];else l[k]=+x.value;
- saveSoon();drawLog();dayNote()});
+$('#dayb').addEventListener('input',e=>{const f=$('#addq').elements;if(e.target.name in ADD)ADD[e.target.name]=e.target.value;
+ f.r.setCustomValidity(f.r.value!==''&&f.n.value!==''&&+f.r.value>+f.n.value?'More right than questions done':'')});
+$('#dayb').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements,l=T().log[cur]||={};
+ if(l.e?.length>=60)return tst('A day holds 60 entries. Remove one first','err');
+ (l.e||=[]).push({t:f.t.value,w:f.w.value,n:+f.n.value,r:f.r.value===''?null:+f.r.value});
+ saveSoon();render();$('#addq [name=n]').focus()});
+$('#dayb').addEventListener('click',e=>{const i=e.target.closest('[data-del]')?.dataset.del;if(i==null)return;
+ T().log[cur].e.splice(i,1);saveSoon();render();$('#addq [name=n]').focus()});
 /* Topic tracker and mock log: S.track, saved whole (PUT /api/me/cat {track}) shortly after each change.
    Typing only updates the figures around it; adding or deleting redraws the list */
 const SEC3=['VARC','DILR','QA'],T=()=>S.track,OPEN=new Set();
@@ -202,21 +215,27 @@ $('#res').addEventListener('change',e=>{if(!T())return;const x=e.target,R=T().re
  else return;
  saveSoon();drawRes();$(x.dataset.rs?`[data-rs="${x.dataset.rs}"]`:`[data-main][value="${x.value}"]`).focus()}); // the list was redrawn
 
+const BANK=new Set(Cat.QGROUPS.flatMap(g=>g.topics.map(t=>t.id))); // topics with questions in the bank
 function drawTopics(){
  const weak=$('#weak').checked;let h='';
  for(const sec of SEC3){
   const rows=Cat.TOPICS.filter(t=>t.sec==sec&&(!weak||weakTopic(T().topics[t.id])));let area='';
   h+=`<h3>${esc(name(sec))}</h3><p class=tsum id=ts-${sec}></p>`+(rows.length?`<div class=tw2><table class=tt><thead><tr><th>Topic</th>${Cat.STAGES.map(s=>`<th>${s}</th>`).join('')}<th>Confidence</th><th>Notes</th></tr></thead><tbody>`+rows.map(t=>{const v=topicOf(t);
-   return (t.area!=area?`<tr class=grp><th colspan=8>${esc(area=t.area)}</th></tr>`:'')+`<tr data-t=${t.id}${weakTopic(v)?' class=weak':''}><th scope=row>${esc(t.name)}<small>${esc(t.sub)}</small></th>`
+   return (t.area!=area?`<tr class=grp><th colspan=8>${esc(area=t.area)}</th></tr>`:'')+`<tr data-t=${t.id}${weakTopic(v)?' class=weak':''}><th scope=row>${esc(t.name)}<small>${esc(t.sub)}</small><div class=pb data-pb=${t.id}></div><div class=pa>${BANK.has(t.id)?`<button type=button class="b s" data-q=${t.id} aria-label="Practise: ${esc(t.name)}">Practise</button>`:''}<button type=button class="b s g" data-log=${t.id} aria-label="Add questions: ${esc(t.name)}">Add questions</button></div></th>`
     +Cat.STAGES.map((s,i)=>`<td><input type=checkbox data-b=${i} aria-label="${s}: ${esc(t.name)}"${v.s>>i&1?' checked':''}></td>`).join('')
     +`<td><select data-c aria-label="Confidence: ${esc(t.name)}">${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></td><td><input data-n maxlength=500 aria-label="Notes: ${esc(t.name)}" value="${esc(v.n)}"></td></tr>`}).join('')+'</tbody></table></div>'
    :`<p class=muted>${weak?'No weak topics here. Rate your confidence after each topic and the 1s and 2s show up here':''}</p>`)}
  $('#topics').innerHTML=h;topicSums()}
 function topicSums(){
- for(const sec of SEC3){const a=Cat.TOPICS.filter(t=>t.sec==sec).map(topicOf),n=a.length,c=a.filter(v=>v.s&1).length,p=a.filter(v=>v.s&4).length,r=a.filter(v=>v.c),w=a.filter(weakTopic).length;
-  $('#ts-'+sec).innerHTML=`<span class=meter title="Concepts done"><i style="width:${c/n*100}%"></i></span><span>${c} of ${n} concepts</span><span>${p} with PYQs done</span><span>${r.length?'Average confidence '+(r.reduce((s,v)=>s+v.c,0)/r.length).toFixed(1):'No confidence rated yet'}</span>${w?`<span class=err>${pl(w,'weak topic')}: revise first</span>`:''}`}
+ const P=Cat.progress(T()),half=x=>Math.round(x*10)/10;
+ $$('[data-pb]').forEach(e=>{const x=P[e.dataset.pb];e.innerHTML=`<span class=meter><i style="width:${x.p}%"></i></span><span>${x.p}%</span><span>${[x.right&&half(x.right)+' right',x.mock&&half(x.mock)+' in mocks',x.open&&pl(x.open,'mistake')+' to re-solve'].filter(Boolean).join(', ')}</span>`});
+ for(const sec of SEC3){const a=Cat.TOPICS.filter(t=>t.sec==sec).map(topicOf),n=a.length,avg=Math.round(Cat.TOPICS.filter(t=>t.sec==sec).reduce((s,t)=>s+P[t.id].p,0)/n),c=a.filter(v=>v.s&1).length,p=a.filter(v=>v.s&4).length,r=a.filter(v=>v.c),w=a.filter(weakTopic).length;
+  $('#ts-'+sec).innerHTML=`<span class=meter><i style="width:${avg}%"></i></span><span>${avg}% overall</span><span>${c} of ${n} concepts</span><span>${p} with PYQs done</span><span>${r.length?'Average confidence '+(r.reduce((s,v)=>s+v.c,0)/r.length).toFixed(1):'No confidence rated yet'}</span>${w?`<span class=err>${pl(w,'weak topic')}: revise first</span>`:''}`}
  const all=Cat.TOPICS.map(topicOf);$('#n-topics').textContent=all.filter(v=>v.s&1).length+'/'+all.length}
 $('#weak').onchange=drawTopics;
+$('#topics').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),l=e.target.closest('[data-log]');
+ if(q)openQ(q.dataset.q);
+ else if(l){ADD.t=l.dataset.log;cur=today();$('#t-plan').click();$('#addq').scrollIntoView({block:'center'});$('#addq [name=n]').focus()}});
 $('#topics').addEventListener('input',e=>{const x=e.target,tr=x.closest('[data-t]');if(!tr)return;const v=T().topics[tr.dataset.t]||={s:0,c:0,n:''};
  if('b' in x.dataset)v.s=x.checked?v.s|1<<x.dataset.b:v.s&~(1<<x.dataset.b);
  else if('c' in x.dataset){v.c=+x.value;tr.classList.toggle('weak',weakTopic(v))}else v.n=x.value;
@@ -366,11 +385,11 @@ $('#qz').addEventListener('click',async e=>{const go=e.target.closest('[data-go]
 $('#qz').addEventListener('change',e=>{if(e.target.name=='qo'){Q.picks[Q.cur]=+e.target.value;if(!one(Q.g))qpal();qkeep()}
  if(e.target.id=='qflag'){const v=topicRow(Q.t),n=Q.quiz.n,b=(v.b||[]).filter(x=>x!=n);v.b=e.target.checked?[...b,n]:b;saveSoon();drawQs();if(Q.result)document.querySelector('[data-qa=another],[data-qa=close]').outerHTML=nextBtn()}
  if(e.target.id=='qconf'){T().topics[Q.t.id].c=+e.target.value;saveSoon();drawTopics();drawQs()}});
-$('#qz').addEventListener('close',()=>{if($('#qz').open)return;sessionStorage.removeItem(QKEY);if(Q?.quiz)qkeep();drawQs();if(Q)(document.querySelector(`[data-q="${Q.k}"]`)||document.querySelector(`[data-q="${Q.t.id}"]`))?.focus()});
+$('#qz').addEventListener('close',()=>{if($('#qz').open)return;sessionStorage.removeItem(QKEY);if(Q?.quiz)qkeep();drawQs();if(Q)[...$$(`[data-q="${Q.k}"]`),...$$(`[data-q="${Q.t.id}"]`)].find(b=>b.checkVisibility())?.focus()});
 
 // the open tab is kept in the address, so a reload or a shared link opens it again
 document.getElementById('t-'+location.hash.slice(1))?.setAttribute('aria-selected','true');
-$('#tabs').addEventListener('tabchange',e=>{if(e.detail.id=='t-plan'){render();toNow()}}); // questions and mocks added elsewhere show up
+$('#tabs').addEventListener('tabchange',e=>{if(e.detail.id=='t-plan'){render();toNow()}if(e.detail.id=='t-topics'&&T())topicSums()}); // questions and mocks added elsewhere show up
 $('#tabs').addEventListener('tabchange',e=>history.replaceState(null,'',e.detail.id=='t-plan'?location.pathname+location.search:'#'+e.detail.id.slice(2)));
 const toNow=()=>{$('#mapw').scrollLeft=($('#map .now')?.offsetLeft||0)-$('#mapw').offsetLeft-200};
 Shell.tabs($('#tabs'));

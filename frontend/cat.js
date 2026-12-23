@@ -7,11 +7,15 @@ const Cat = (() => {
   // the log of someone who used the question bank before there was one: their scores, by day
   const seed = topics => { const log = {}; for (const v of Object.values(topics)) for (const x of v.q || []) { const l = log[ist(x.at)] ||= { a: 0 }; l.a += x.n } return log };
   /* questions a day: {date: {a: in the question bank, o: elsewhere, m: in mocks, n: all}}, only days with some.
-     A day's mock questions are the number typed in, else what the mock log says was attempted */
+     A day's log is {a, e: [{t: topic id or '', w: 'o' or 'm', n: questions, r: right or null}]}; o and m on it are totals from before entries had topics.
+     A day's mock questions are its entries, or what the mock log says was attempted if that is more */
   function counts({ log, topics, mocks }) {
     const out = {}, day = d => out[d] ||= { a: 0, o: 0, m: 0 };
     for (const m of mocks) if (m.date) day(m.date).m += ['VARC', 'DILR', 'QA'].reduce((s, k) => s + (m[k].a || 0), 0);
-    for (const [d, l] of Object.entries(log || seed(topics))) Object.assign(day(d), l);
+    for (const [d, l] of Object.entries(log || seed(topics))) {
+      const x = day(d), sum = k => (l[k] || 0) + (l.e || []).reduce((s, e) => s + (e.w == k ? e.n : 0), 0);
+      x.a = l.a || 0; x.o = sum('o'); x.m = Math.max(x.m, sum('m'));
+    }
     for (const [d, x] of Object.entries(out)) if (!(x.n = x.a + x.o + x.m)) delete out[d];
     return out;
   }
@@ -110,6 +114,16 @@ const Cat = (() => {
   // mistakes still to re-solve whose revisit day (a week after the mock) has come: [{m, x, i, on}], oldest first
   const due = (mocks, today) => mocks.flatMap(m => m.date ? m.mistakes.map((x, i) => ({ m, x, i, on: add(m.date, 7) })) : [])
     .filter(d => !d.x.ok && d.on <= today).sort((a, b) => a.on.localeCompare(b.on));
+  /* How far along each topic is: {topic id: {p: percent, right, mock, open}}. Right answers fill 50% (25 of them, here or elsewhere),
+     right answers in mocks 20% (5 of them) and confidence 30%; each mock mistake not re-solved takes 5% off. An entry without its right answers counts as half right */
+  function progress({ topics, mocks, log }) {
+    const P = {}, byName = {};
+    for (const t of TOPICS) byName[t.name.toLowerCase()] = P[t.id] = { right: (topics[t.id]?.q || []).reduce((s, x) => s + x.r, 0), mock: 0, open: 0 };
+    for (const l of Object.values(log || {})) for (const e of l.e || []) if (P[e.t]) P[e.t][e.w == 'm' ? 'mock' : 'right'] += e.r ?? e.n / 2;
+    for (const m of mocks) for (const x of m.mistakes) { const y = !x.ok && byName[x.topic.trim().toLowerCase()]; if (y) y.open++ }
+    for (const [id, x] of Object.entries(P)) x.p = Math.max(0, Math.round(Math.min(1, x.right / 25) * 50 + Math.min(1, x.mock / 5) * 20 + (topics[id]?.c || 0) * 6 - x.open * 5));
+    return P;
+  }
   const resId = r => r[1].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   /* Questions tab: five groups of topics. Reading habit has nothing to quiz */
   const QGROUPS = [['Quant', t => t.sec == 'QA'], ['LR', t => t.sec == 'DILR' && t.area != 'DI'], ['DI', t => t.area == 'DI'], ['VA', t => t.area == 'VA'], ['RC', t => t.area == 'RC']]
@@ -122,6 +136,6 @@ const Cat = (() => {
   const suggest = q => { const { r, n } = recent(q); return n < 3 ? 0 : conf(r, n) };
   // palette state of question i: a answered, m marked, am both, n seen but not answered, '' not seen yet. picks went through JSON, so a gap is null
   const qstat = ({ picks, marks, seen }, i) => (picks[i] != null ? 'a' : '') + (marks[i] ? 'm' : '') || (seen[i] ? 'n' : '');
-  return { START, EXAM, ist, add, seed, counts, streak, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, resId, QGROUPS, conf, recent, suggest, qstat };
+  return { START, EXAM, ist, add, seed, counts, progress, streak, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, resId, QGROUPS, conf, recent, suggest, qstat };
 })();
 if (typeof module != 'undefined') module.exports = Cat;
