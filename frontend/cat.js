@@ -179,8 +179,12 @@ const Cat = (() => {
     .map(([name, f]) => ({ name, topics: TOPICS.filter(f) }));
   // suggested confidence from a quiz: 85%+ 5, 70%+ 4, 50%+ 3, 30%+ 2, else 1
   const conf = (right, total) => { const p = right / total; return p >= .85 ? 5 : p >= .7 ? 4 : p >= .5 ? 3 : p >= .3 ? 2 : 1 };
+  // the latest scores, back to at least 10 answers: {r: right, n: answers}
+  const recent = q => { const x = { r: 0, n: 0 }; for (let i = (q || []).length; i-- && x.n < 10;) { x.r += q[i].r; x.n += q[i].n } return x };
+  // confidence those suggest; 0 until there are 3 answers
+  const suggest = q => { const { r, n } = recent(q); return n < 3 ? 0 : conf(r, n) };
   // palette state of question i: a answered, m marked, am both, n seen but not answered, '' not seen yet. picks went through JSON, so a gap is null
   const qstat = ({ picks, marks, seen }, i) => (picks[i] != null ? 'a' : '') + (marks[i] ? 'm' : '') || (seen[i] ? 'n' : '');
-  return { merge, parse, key, ist, add, place, streak, ics, study, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf, qstat };
+  return { merge, parse, key, ist, add, place, streak, ics, study, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf, recent, suggest, qstat };
 })();
 if (typeof module != 'undefined') module.exports = Cat;

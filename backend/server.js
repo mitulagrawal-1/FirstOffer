@@ -178,7 +178,8 @@ app.put('/api/cat/:id', requireAuth, ah(async (req, res) => {
 app.get('/api/cat-questions/:topic', requireAuth, ah(async (req, res) => {
   const k = Math.min(5, Math.max(1, parseInt(req.query.k, 10) || 1));
   const skip = String(req.query.skip || '').split(',').filter((x) => /^\d{1,4}$/.test(x)).slice(0, 200).map(Number);
-  const { rows } = await pool.query(`SELECT n, json FROM cat_bank WHERE topic=$1 ORDER BY (n = ANY($2::int[])), random() LIMIT $3`, [req.params.topic, skip, k]);
+  const { rows } = /^\d{1,4}$/.test(req.query.n) ? await pool.query('SELECT n, json FROM cat_bank WHERE topic=$1 AND n=$2', [req.params.topic, +req.query.n]) // one to come back to
+    : await pool.query(`SELECT n, json FROM cat_bank WHERE topic=$1 ORDER BY (n = ANY($2::int[])), random() LIMIT $3`, [req.params.topic, skip, k]);
   if (!rows.length) return res.status(404).json({ error: 'No ready questions for this topic yet' });
   res.json(rows.map((r) => ({ n: r.n, ...r.json })));
 }));

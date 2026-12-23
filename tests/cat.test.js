@@ -126,6 +126,14 @@ test('questions: five groups cover every topic but the reading habit once; confi
   assert.deepEqual([[8, 8], [7, 8], [6, 8], [4, 8], [3, 8], [2, 8], [0, 5]].map(([r, n]) => Cat.conf(r, n)), [5, 5, 4, 3, 2, 1, 1]);
 });
 
+test('recent scores and the confidence they suggest', () => {
+  const a = (...rs) => rs.map(r => ({ r, n: 1 }));
+  assert.deepEqual(Cat.recent(undefined), { r: 0, n: 0 });
+  assert.deepEqual(Cat.recent([{ r: 0, n: 5 }, ...a(1, 1, 1, 1, 1, 1, 1, 1, 1, 0)]), { r: 9, n: 10 }); // the old 5 no longer count
+  assert.deepEqual(Cat.recent([{ r: 2, n: 4 }, { r: 4, n: 4 }]), { r: 6, n: 8 });
+  assert.deepEqual([a(1, 1), a(1, 1, 1), a(0, 0, 1), undefined].map(Cat.suggest), [0, 5, 2, 0]);
+});
+
 test('palette state of a question, also after the quiz was saved and read back', () => {
   const q = { picks: [0, , 2], marks: [0, 1, 1], seen: [1, 1, 1, 1] };
   for (const r of [q, JSON.parse(JSON.stringify(q))]) assert.deepEqual([0, 1, 2, 3, 4].map(i => Cat.qstat(r, i)), ['a', 'm', 'am', 'n', '']);

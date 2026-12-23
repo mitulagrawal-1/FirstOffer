@@ -31,6 +31,8 @@ test('CAT tracker: known fields kept, extras dropped, bad values rejected', () =
     mocks: [{ id: 'm1', date: '2027-09-05', name: 'Mock 1', pct: 82.5, an: true, lesson: '', mistakes: [mi], VARC: { a: 16, s: 30 }, DILR: { a: 10, s: -2 }, QA: { a: null, s: null } }], res: {}, main: {}
   });
   assert.deepStrictEqual(catTrack({ topics: { a: { s: 2, c: 4, q: [{ at: 1, r: 3, n: 8, x: 1 }] } } }).topics.a, { s: 2, c: 4, n: '', q: [{ at: 1, r: 3, n: 8 }] });
+  assert.deepStrictEqual(catTrack({ topics: { a: { s: 0, c: 0, d: [3, 1], b: [3] }, z: { s: 0, c: 0, d: [], b: [] } } }).topics, { a: { s: 0, c: 0, n: '', d: [3, 1], b: [3] }, z: { s: 0, c: 0, n: '' } });
+  for (const x of [{ d: 'x' }, { d: [0] }, { b: ['1'] }, { b: Array(201).fill(1) }]) assert.strictEqual(catTrack({ topics: { a: { s: 0, c: 0, ...x } } }), null);
   assert.deepStrictEqual(catTrack({}), { topics: {}, mocks: [], res: {}, main: {} });
   assert.deepStrictEqual(catTrack({ res: { 'rodha-quant': 2 }, main: { Quant: 'rodha-quant' } }), { topics: {}, mocks: [], res: { 'rodha-quant': 2 }, main: { Quant: 'rodha-quant' } });
   for (const bad of [null, [], { topics: [] }, { topics: { 'Bad Id': { s: 0, c: 0 } } }, { topics: { a: { s: 32, c: 0 } } }, { topics: { a: { s: 0, c: 6 } } }, { topics: { a: { s: 0, c: 0, q: [{ at: 1, r: 9, n: 8 }] } } }, { topics: { a: { s: 0, c: 0, q: {} } } },
