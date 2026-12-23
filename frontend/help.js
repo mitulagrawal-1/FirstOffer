@@ -18,7 +18,7 @@ const HELP = {
     name: 'CAT 2027 plan', href: 'cat.html',
     about: 'A day-by-day study plan for CAT 2027, with AI resources and quizzes for each task',
     how: ['Each day lists its tasks. Tick a task when you finish it', 'Unfinished tasks carry over to the next study day', 'Make a day a rest day and its tasks move to the following days', 'Open AI resources for notes and links on a task, or AI quiz to test yourself', 'Plan days follow India time, the same as the exam'],
-    terms: ['cat', 'qa', 'varc', 'rc', 'va', 'dilr', 'mock', 'checkpoint', 'phase', 'rest', 'carry', 'score']
+    terms: ['cat', 'qa', 'varc', 'rc', 'va', 'dilr', 'mock', 'checkpoint', 'phase', 'rest', 'carry']
   },
   study: {
     name: 'Study folders', href: 'study.html',
@@ -76,7 +76,6 @@ const GLOSSARY = {
   phase: { term: 'Phase', def: 'A stretch of the plan with one focus: Setup, Foundations, Application, Mocks and the Final stretch' },
   rest: { term: 'Rest day', def: 'A day without tasks. Making a day a rest day moves its tasks to the following days' },
   carry: { term: 'Carried over', def: 'A task not ticked on its day moves to the next study day' },
-  score: { term: 'Learning score', def: 'For each task of a day: half for ticking it and half for your best quiz result on it, out of 100' },
   pomodoro: { term: 'Focus timer', def: 'Also called Pomodoro: focus for a set time, then take a short break. Four sessions earn a longer break' },
   lobby: { term: 'Lobby', def: 'A shared focus timer. Everyone in it starts, pauses and takes breaks together' },
   ats: { term: 'ATS check', def: 'Applicant tracking systems scan resumes for a job’s keywords. This check scores yours against a job description' },
@@ -92,7 +91,7 @@ const GLOSSARY = {
 /* Getting started on Today. goals: who sees it; desktop: needs Chrome or Edge on a computer (on phones it shows but does not count).
    do: a link, or 'ai' to open the AI settings dialog in place */
 const CHECKLIST = [
-  { id: 'ai', name: 'Turn on AI', why: 'Hints, resume fixes, CAT notes and quizzes use your own free Gemini key. It is saved in this browser only', do: 'ai', goals: ['jobs', 'cat', 'both'] },
+  { id: 'ai', name: 'Turn on AI', why: 'Hints, resume fixes, CAT notes and study folders use your own free Gemini key. It is saved in this browser only', do: 'ai', goals: ['jobs', 'cat', 'both'] },
   { id: 'follow', name: 'Follow a LeetCode sheet', why: 'Today then shows its next problem each day', do: 'sheet.html', goals: ['jobs', 'both'] },
   { id: 'link', name: 'Link your LeetCode account', why: 'So problems you solve on LeetCode count here by themselves', do: 'sheet.html#link', goals: ['jobs', 'both'] },
   { id: 'ext', name: 'Add the browser extension', why: 'It marks problems complete and gives AI hints on the LeetCode page', do: 'welcome.html#set', goals: ['jobs', 'both'], desktop: true },

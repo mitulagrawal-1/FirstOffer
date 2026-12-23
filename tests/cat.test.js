@@ -71,21 +71,6 @@ test('streak: rest days and an unfinished today do not break it, a missed study 
   assert.equal(n([18, 19], 22), 0);
 });
 
-test('learning score: half for ticking, half for the best quiz, averaged over the day; reminders do not count', () => {
-  const a = { date: 'd', title: 'a', type: 'study' }, b = { ...a, title: 'b' }, admin = { ...a, title: 'c', type: 'admin' };
-  assert.equal(Cat.score([admin], {}, {}), null);
-  assert.equal(Cat.score([a, b, admin], {}, {}), 0);
-  assert.equal(Cat.score([a, b, admin], { 'd a': 1 }, { 'd a': [{ right: 1, total: 4 }, { right: 2, total: 4 }] }), 38);
-  assert.equal(Cat.score([a], { 'd a': 1 }, { 'd a': [{ right: 4, total: 4 }] }), 100);
-});
-
-test('quiz from the model: unusable questions are dropped, too few is an error', () => {
-  const q = { q: 'x', options: [1, 2, 3, 4], answer: 3 };
-  assert.equal(Cat.quiz({ questions: [q, q, q, null, { ...q, answer: 4 }, { ...q, answer: '1' }, { ...q, options: [1] }] }).questions.length, 3);
-  assert.throws(() => Cat.quiz({ questions: [q] }));
-  assert.throws(() => Cat.quiz(null));
-});
-
 test('YouTube links: only real video addresses give an id, and titles must match', () => {
   for (const u of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3', 'https://youtu.be/dQw4w9WgXcQ', 'https://m.youtube.com/watch?a=1&v=dQw4w9WgXcQ']) assert.equal(Cat.ytid(u), 'dQw4w9WgXcQ', u);
   for (const u of ['https://www.youtube.com/@x', 'https://evil.com/watch?v=dQw4w9WgXcQ', 'javascript:1', undefined]) assert.equal(Cat.ytid(u), '', u);

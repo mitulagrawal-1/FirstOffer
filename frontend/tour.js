@@ -45,7 +45,7 @@ const Tour = (() => {
     },
     ai: {
       len: 11500, art: G('g', WIN('aistudio.google.com'), T(40, 82, 'API keys', 'h'), B(480, 64, 120, 'Create API key', 'pri'), G('key', R(40, 110, 560, 56, 'q'), T(58, 144, 'AIza••••••••••••••••', 'c'), B(520, 124, 64, 'Copy'))) +
-        G('rf', WIN('ResumeForge: AI settings'), T(160, 86, 'Your Gemini API key', 'm1'), R(160, 98, 320, 34, 'q'), G('paste', T(174, 120, '••••••••••••••••••••', 'c')), G('works', T(160, 158, 'Key works', 'm1 ac')), ...['LeetCode hints', 'Resume fixes and job match', 'CAT resources and quiz'].map((n, i) => T(190, 196 + i * 28, n, 'm1') + G('f' + i, TICK(162, 192 + i * 28))), B(400, 286, 80, 'Save', 'pri')),
+        G('rf', WIN('ResumeForge: AI settings'), T(160, 86, 'Your Gemini API key', 'm1'), R(160, 98, 320, 34, 'q'), G('paste', T(174, 120, '••••••••••••••••••••', 'c')), G('works', T(160, 158, 'Key works', 'm1 ac')), ...['LeetCode hints', 'Resume fixes and job match', 'CAT resources'].map((n, i) => T(190, 196 + i * 28, n, 'm1') + G('f' + i, TICK(162, 192 + i * 28))), B(400, 286, 80, 'Save', 'pri')),
       mouse: [[0, 320, 330], [1300, 540, 78, 1], [3200, 552, 138, 1], [5400, 320, 115, 1], [8600, 440, 300, 1], [11500, 470, 325]],
       go: [['key', 'in', 1700], ['g', 'out', 4000], ['rf', 'in', 4200], ['paste', 'in', 5800], ['works', 'in', 6800], ['f0', 'pop', 9100], ['f1', 'pop', 9400], ['f2', 'pop', 9700]],
       say: [[0, 'Create a key in Google AI Studio'], [2900, 'Copy it'], [4100, 'Paste it under AI settings'], [8300, 'Save. Every AI feature is now on']]

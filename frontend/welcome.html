@@ -66,14 +66,14 @@ const ZIP='https://github.com/mitulagrawal-1/FirstOffer/archive/refs/heads/main.
 let me=null,acc=null,cur='',row='',film=null;
 /* things to set up, in the last step. film: the demo that shows how; jobs: only for people who prepare for jobs */
 const TODO=[
- {id:'ai',name:'Turn on AI',film:'ai',done:()=>!!Shell.ai(),body:d=>`<p>Hints, resume fixes and quizzes use your own free Gemini key. It stays in this browser.</p><div class=acts><a class="b s" href="https://aistudio.google.com/apikey" target=_blank rel=noopener>Get a key</a><button class="b s" data-ai>${d?'Change settings':'Paste it'}</button></div>`},
+ {id:'ai',name:'Turn on AI',film:'ai',done:()=>!!Shell.ai(),body:d=>`<p>Hints, resume fixes and CAT notes use your own free Gemini key. It stays in this browser.</p><div class=acts><a class="b s" href="https://aistudio.google.com/apikey" target=_blank rel=noopener>Get a key</a><button class="b s" data-ai>${d?'Change settings':'Paste it'}</button></div>`},
  {id:'ext',name:'Add the extension',film:'ext',jobs:1,done:()=>!!document.documentElement.dataset.rfExt,body:d=>d?'<p>Installed in this browser. Its panel is on every LeetCode problem.</p>':`<p>Extract the ZIP, open <b>chrome://extensions</b>, then follow the demo. Chrome or Edge on a computer. Reload this page after.</p><div class=acts><a class="b s" href="${ZIP}">Download ZIP</a><button class="b s" data-copy>Copy address</button></div>`},
  {id:'lc',name:'Link LeetCode',film:'solve',jobs:1,done:()=>!!acc?.verified,body:d=>d?`<p>Linked as ${esc(acc.username)}.</p>`:'<p>So solved problems count by themselves. You add a short code to your LeetCode profile once.</p><div class=acts><a class="b s" href="sheet.html" target=_blank>Link it</a></div>'}];
 const todo=()=>TODO.filter(t=>!t.jobs||me?.goal!='cat');
 const pts=(...l)=>`<ul>${l.map(([b,t])=>`<li><b>${b}</b>${t}</li>`).join('')}</ul>`;
 const STEPS={
  solve:['Practise',()=>pts(['LeetCode sheets','A to Z, Blind 75, topic by topic or by number. Follow the one that suits you'],['Solve on LeetCode','Accepted solutions are marked done for you, with AI hints when you are stuck'],['Progress','One streak, and a tracker for every sheet'])],
- plan:['Plan and focus',()=>pts(['CAT 2027','A day by day plan, with AI notes and a short quiz for each task'],['Pomodoro','The timer stays with you on every page'],['Friends','See what each of you finished today, or share a timer'])],
+ plan:['Plan and focus',()=>pts(['CAT 2027','A day by day plan, with AI notes for each task and a question bank'],['Pomodoro','The timer stays with you on every page'],['Friends','See what each of you finished today, or share a timer'])],
  cv:['Resume',()=>pts(['Build or import','Start fresh or bring in a PDF'],['Match a job','Find weak lines and fix them with AI'],['Your solved problems','Add them as a ready-made line, then export a PDF'])],
  pages:['Each page',()=>Object.entries(HELP).filter(([id])=>id!='welcome').map(([id,h])=>`<section id=h-${id}><h3>${esc(h.name)}</h3><p>${esc(h.about)}</p>${h.how.length?`<ol>${h.how.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}<a class="b s" href="${h.href}">Open ${esc(h.name)}</a></section>`).join('')],
  words:['Glossary',()=>`<dl>${Object.entries(GLOSSARY).sort((a,b)=>a[1].term.localeCompare(b[1].term)).map(([id,g])=>`<dt id=g-${id}>${esc(g.term)}</dt><dd>${esc(g.def)}</dd>`).join('')}</dl>`],

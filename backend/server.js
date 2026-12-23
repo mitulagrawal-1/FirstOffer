@@ -158,13 +158,7 @@ app.get('/api/solved', requireAuth, ah(async (req, res) => {
   res.json(rows);
 }));
 
-/* CAT tracker AI content: one row per task (id: date and title) with its resources, chat, last quiz and quiz scores.
-   The list has only the scores; a task's full row is read when it is opened */
-app.get('/api/cat', requireAuth, ah(async (req, res) => {
-  const { rows } = await pool.query("SELECT id, json->'tries' AS tries FROM cat_ai WHERE user_id=$1", [req.uid]);
-  res.json(rows);
-}));
-
+/* CAT tracker AI content: one row per task (id: date and title) with its resources and chat, read when the task is opened. Older rows also hold a quiz and its scores */
 app.get('/api/cat/:id', requireAuth, ah(async (req, res) => {
   const { rows } = await pool.query('SELECT json FROM cat_ai WHERE user_id=$1 AND id=$2', [req.uid, req.params.id]);
   res.json(rows[0]?.json || {});

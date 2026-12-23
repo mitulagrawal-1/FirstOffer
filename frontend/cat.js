@@ -45,22 +45,8 @@ const Cat = (() => {
     return n;
   }
 
-  /* AI quiz and resources */
+  /* AI resources */
   const study = e => e.type != 'admin' && e.type != 'exam'; // reminders and the exam itself have nothing to learn
-  // a quiz from the model: only questions that can be shown and marked, or an error
-  function quiz(j) {
-    const questions = (Array.isArray(j?.questions) ? j.questions : []).filter(q => q && typeof q.q == 'string' && Array.isArray(q.options) && q.options.length == 4 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4)
-      .map(q => ({ q: q.q, options: q.options.map(String), answer: q.answer, why: String(q.why || '') }));
-    if (questions.length < 3) throw new Error('The model did not write a usable quiz; try again');
-    const table = Array.isArray(j.table) ? j.table.filter(Array.isArray).map(r => r.map(String)) : [];
-    return { passage: typeof j.passage == 'string' ? j.passage : '', table, questions };
-  }
-  const best = tries => Math.max(0, ...(tries || []).map(t => t.right / t.total * 100));
-  // learning score of a day, 0-100: for each of its items, half for ticking it and half for its best quiz; null with nothing to score
-  function score(items, done, tries) {
-    const a = items.filter(study);
-    return a.length ? Math.round(a.reduce((s, e) => s + (done[key(e)] ? 50 : 0) + best(tries[key(e)]) / 2, 0) / a.length) : null;
-  }
   const ytid = u => (String(u).match(/^https?:\/\/(?:(?:www|m)\.)?(?:youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/) || [])[1] || '';
   // models recall wrong video ids, so the real title has to share a word with the one asked for
   const words = s => new Set(String(s).toLowerCase().match(/[\p{L}\p{N}]{4,}/gu));
@@ -193,6 +179,6 @@ const Cat = (() => {
     .map(([name, f]) => ({ name, topics: TOPICS.filter(f) }));
   // suggested confidence from a quiz: 85%+ 5, 70%+ 4, 50%+ 3, 30%+ 2, else 1
   const conf = (right, total) => { const p = right / total; return p >= .85 ? 5 : p >= .7 ? 4 : p >= .5 ? 3 : p >= .3 ? 2 : 1 };
-  return { merge, parse, key, ist, add, place, streak, ics, study, quiz, best, score, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf };
+  return { merge, parse, key, ist, add, place, streak, ics, study, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf };
 })();
 if (typeof module != 'undefined') module.exports = Cat;
