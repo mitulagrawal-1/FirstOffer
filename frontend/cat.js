@@ -136,6 +136,8 @@ const Cat = (() => {
   const suggest = q => { const { r, n } = recent(q); return n < 3 ? 0 : conf(r, n) };
   // palette state of question i: a answered, m marked, am both, n seen but not answered, '' not seen yet. picks went through JSON, so a gap is null
   const qstat = ({ picks, marks, seen }, i) => (picks[i] != null ? 'a' : '') + (marks[i] ? 'm' : '') || (seen[i] ? 'n' : '');
-  return { START, EXAM, ist, add, seed, counts, progress, streak, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, resId, QGROUPS, conf, recent, suggest, qstat };
+  // the next number not done after n, going round to 1; undefined when all are done
+  const nextN = (total, done, n) => Array.from({ length: total }, (_, i) => (n + i) % total + 1).find(x => !done.includes(x));
+  return { START, EXAM, ist, add, seed, counts, progress, streak, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, resId, QGROUPS, conf, recent, suggest, qstat, nextN };
 })();
 if (typeof module != 'undefined') module.exports = Cat;

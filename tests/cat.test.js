@@ -75,6 +75,10 @@ test('palette state of a question, also after the quiz was saved and read back',
   for (const r of [q, JSON.parse(JSON.stringify(q))]) assert.deepEqual([0, 1, 2, 3, 4].map(i => Cat.qstat(r, i)), ['a', 'm', 'am', 'n', '']);
 });
 
+test('next set: the first not done after this one, then from the start; none when all are done', () => {
+  assert.deepEqual([Cat.nextN(4, [2], 1), Cat.nextN(4, [3, 4], 3), Cat.nextN(4, [1, 2, 4], 4), Cat.nextN(3, [1, 2, 3], 2), Cat.nextN(0, [], 1)], [3, 1, 3, undefined, undefined]);
+});
+
 test('question bank: every topic in the Questions tab has entries that can be shown, timed and marked', () => {
   const dir = path.join(__dirname, '../backend/cat-questions'), one = g => ['Quant', 'VA'].includes(g.name);
   assert.deepEqual(fs.readdirSync(dir).sort(), Cat.QGROUPS.flatMap(g => g.topics.map(t => t.id + '.json')).sort());
