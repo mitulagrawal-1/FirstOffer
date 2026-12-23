@@ -74,6 +74,8 @@ Tables: `leetcode_accounts`, `practice_sessions` (with the hints), `completions`
 
 **Rest and missed days:** rows of type `rest` are the planned rest days, 10 weekdays in a full month. Switching one on a day view slides that month's pairs along, so days keep two things (an extra rest day doubles up at the end of the month). Work left undone on a past day moves to the next study day until it is ticked, never onto exam day.
 
+**Ready questions:** every subtopic in the Questions tab opens with a CAT-level question that needs no AI key. They live in `backend/cat-questions.json` and are copied into the `cat_questions` table each time the server starts, so add or correct questions in that file.
+
 **AI resources and quiz:** every task except reminders and the exam has both buttons (they need the user's Gemini key).
 - **AI resources** writes a summary, key points, steps, videos and links, with a chat for more. A YouTube link is kept only when YouTube confirms the video; a web link only when Gemini really searched Google, which free keys cannot do. The rest open a YouTube or Google search.
 - **AI quiz** is 5 to 10 timed multiple-choice questions by section, handed in when the time runs out. Reloading the page during a quiz drops that attempt.

@@ -178,6 +178,13 @@ app.put('/api/cat/:id', requireAuth, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/* ready-made questions for the Questions tab, the same for everyone; no AI key needed */
+app.get('/api/cat-questions/:topic', requireAuth, ah(async (req, res) => {
+  const { rows } = await pool.query('SELECT json FROM cat_questions WHERE topic=$1', [req.params.topic]);
+  if (!rows.length) return res.status(404).json({ error: 'No ready questions for this topic yet' });
+  res.json(rows[0].json);
+}));
+
 /* Study folders: documents (as text chunks with embeddings) and the notes and question sets made from them */
 const folderOf = async (id, uid) => /^\d{1,9}$/.test(id) ? (await pool.query('SELECT id, name FROM study_folders WHERE id=$1 AND user_id=$2', [id, uid])).rows[0] : undefined;
 const noFolder = (res) => res.status(404).json({ error: 'Folder not found' });
@@ -648,6 +655,7 @@ app.use((err, req, res, next) => {
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,
       json JSONB NOT NULL, updated BIGINT, PRIMARY KEY(user_id, id));
+    CREATE TABLE IF NOT EXISTS cat_questions(topic TEXT PRIMARY KEY, json JSONB NOT NULL);
     CREATE TABLE IF NOT EXISTS friends(a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       ok BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY(a, b));
     CREATE UNIQUE INDEX IF NOT EXISTS friends_pair ON friends(LEAST(a,b), GREATEST(a,b));
@@ -686,5 +694,8 @@ app.use((err, req, res, next) => {
     SELECT slug,num,title,difficulty,topic FROM jsonb_to_recordset($1::jsonb)
       AS x(slug TEXT, num INTEGER, title TEXT, difficulty TEXT, topic TEXT)
     ON CONFLICT(slug) DO UPDATE SET num=EXCLUDED.num WHERE problems.num IS NULL`, [JSON.stringify(require('./problems.json'))]);
+  // CAT questions: cat-questions.json is the source, so a corrected question there replaces the stored one
+  await pool.query(`INSERT INTO cat_questions(topic,json) SELECT key,value FROM jsonb_each($1::jsonb)
+    ON CONFLICT(topic) DO UPDATE SET json=EXCLUDED.json`, [JSON.stringify(require('./cat-questions.json'))]);
   app.listen(PORT, () => console.log(`API listening on ${PORT}`));
 })().catch((e) => { console.error('Startup failed:', e.message); process.exit(1); });
