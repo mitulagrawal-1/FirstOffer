@@ -80,7 +80,7 @@ test('question bank: every topic in the Questions tab has entries that can be sh
   assert.deepEqual(fs.readdirSync(dir).sort(), Cat.QGROUPS.flatMap(g => g.topics.map(t => t.id + '.json')).sort());
   for (const g of Cat.QGROUPS) for (const { id } of g.topics) {
     const a = JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
-    assert.ok(a.length >= (one(g) ? 30 : 10), id + ' has ' + a.length);
+    assert.ok(a.length >= (one(g) ? 50 : 30), id + ' has ' + a.length);
     a.forEach((z, i) => {
       const at = `${id} #${i + 1}`;
       assert.ok(z.min > 0 && typeof z.passage == 'string' && z.table.every(r => r.length == z.table[0].length), at);
