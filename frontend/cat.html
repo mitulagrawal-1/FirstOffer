@@ -52,7 +52,7 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 @media(max-width:900px){.ex .qb,.ex .qb.two{display:block;overflow:auto}.exp,.exq,.exa{overflow:visible}.exp{border-right:0;border-bottom:1px solid var(--line)}.exa{border-left:0;border-top:1px solid var(--line)}.exf{position:sticky;bottom:0;background:var(--s1)}.ex .qb>*{padding:16px}.qd header{padding:12px 16px}}
 /* single questions have no palette */
 .ex .qb.solo{grid-template-columns:minmax(0,1fr)}.ex .qb.solo.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.solo .exf{grid-column:1/-1}.solo .exq>*{max-width:72ch}.exf .chk{min-height:36px}.exa .chk{margin-bottom:16px}
-/* the list of sets to pick from */
+/* the list of questions or sets to pick from */
 .sl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sl .done{border-color:var(--ac)}.qt .meter{margin:4px 0 2px}
 /* tabs: daily log, topic tracker, mock log, free resources */
 .wrap>.tabs{margin:0}.tp{display:grid;gap:16px}.tp[hidden]{display:none}.tp>*{min-width:0}
@@ -114,7 +114,7 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
    <p class=rsi>The bar fills with right answers (half of it, full at 25), right answers in mocks (a fifth, full at 5) and your confidence (the rest). A mock mistake you have not re-solved takes 5% off.</p>
    <div id=topics><p class=muted role=status>Loading your tracker</p></div></section></div>
   <div role=tabpanel id=p-q aria-labelledby=t-q class=tp hidden><section class=panel>
-   <div class=tools><h2>Questions</h2><span class=muted>Quant and VA give you a question you have not done. LR, DI and RC let you pick a set</span></div>
+   <div class=tools><h2>Questions</h2><span class=muted>Open a subtopic and pick a question, or a set in LR, DI and RC</span></div>
    <div id=qs></div></section></div>
   <div role=tabpanel id=p-mocks aria-labelledby=t-mocks class=tp hidden><div id=mockov></div><section class=panel>
    <div class=tools><h2>Mock log</h2><span class=muted>Log every full mock, then its mistakes. Analysis should take longer than the mock</span><span class=sp></span><button class="b p" id=addm disabled>Add mock</button></div>
@@ -294,18 +294,17 @@ $('#mocks').addEventListener('click',async e=>{const act=e.target.closest('[data
 $('#mockov').addEventListener('change',e=>{const k=e.target.dataset.due;if(!k)return;const[id,i]=k.split(':'),m=T().mocks.find(x=>x.id==id);m.mistakes[i].ok=true;drawMocks();saveSoon()});
 
 drawRes();
-/* Questions: a subtopic opens one question not done yet (Quant, VA) or its list of sets to pick from (LR, DI, RC), untimed; the clock only counts up.
-   Kept on the topic in the account: scores (q), bank numbers done (d) and to come back to (b). A key 'averages' is new questions, 'averages+' the ones to come back to; 'caselets' is the list of sets, 'caselets#7' its set 7.
+/* Questions: a subtopic opens its list of questions (Quant, VA) or sets (LR, DI, RC) to pick from, untimed; the clock only counts up.
+   Kept on the topic in the account: scores (q), bank numbers done (d) and to come back to (b). A key 'averages' is the list, 'averages#7' its question 7, 'averages+' the ones to come back to.
    shortcut: the question being answered is kept in this browser, one per key, so it survives a reload but not a change of device; keep it in cat_ai if people ask */
-let Q=null; // {k: key, t, g, back, n: the set picked, list: picking one, quiz, picks, marks, seen, cur, ms: time spent, result, busy, err, all: none left}
+let Q=null; // {k: key, t, g, back, n: the one picked, list: picking one, quiz, picks, marks, seen, cur, ms: time spent, result, busy, err, all: none left}
 const QKEY='rf_catquiz_'+localStorage.getItem('rf_email');
-const qruns=()=>{try{return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(QKEY))).filter(([,r])=>r.quiz.n).map(([k,r])=>[SETS.has(k)?k+'#'+r.quiz.n:k,r]))}catch{return{}}}; // no n: a quiz of 5 from before Dec 2026; a set under its topic alone: from before they were picked
+const qruns=()=>{try{return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(QKEY))).filter(([,r])=>r.quiz.n).map(([k,r])=>[BANK.has(k)?k+'#'+r.quiz.n:k,r]))}catch{return{}}}; // no n: a quiz of 5 from before Dec 2026; one under its topic alone: from before they were picked
 function qkeep(q=Q){const all=qruns(),{quiz,picks,marks,seen,cur,ms,result}=q;
  if(quiz)all[q.k]={quiz,picks,marks,seen,cur,ms,result};else delete all[q.k];
  try{localStorage.setItem(QKEY,JSON.stringify(all))}catch{q.err='This browser is out of space, so a reload will lose this question'}}
 const one=g=>g.name=='Quant'||g.name=='VA'; // topics of single questions; the others are sets
 const unit=g=>one(g)?'question':'set';
-const SETS=new Set(Cat.QGROUPS.filter(g=>!one(g)).flatMap(g=>g.topics.map(t=>t.id)));
 const total=t=>S.bank?.[t.id]||0,doneN=t=>(T()?.topics[t.id]?.d||[]).filter(n=>!total(t)||n<=total(t)).length; // total 0: a server from before it sent them
 const ofAll=(d,n,g)=>n?`${d} of ${pl(n,unit(g))} done`:`${pl(d,unit(g))} done`;
 const bar=(d,n)=>n?`<span class=meter><i style="width:${d/n*100}%"></i></span>`:'';
@@ -323,15 +322,16 @@ const confHtml=()=>{const v=topicOf(Q.t),x=Cat.recent(v.q),s=Cat.suggest(v.q);re
 const solved=(q,i)=>q.options.map((o,j)=>{const ok=j==q.answer,my=j==Q.picks[i];return `<div class="op${ok?' ok':my?' no':''}"><span>${esc(o)}</span>${ok||my?`<em>${[my&&'Your answer',ok&&'Correct'].filter(Boolean).join(', ')}</em>`:''}</div>`}).join('')+(Q.picks[i]==null?'<p class=muted>Not answered</p>':'')+`<p>${esc(q.why)}</p>`;
 const AI_NOTE='<p class=muted>Written by AI. If an answer looks wrong, check it.</p>';
 // another one after this? new ones: always asked for; to come back to: any besides this one
-const nextBtn=()=>Q.n?`${nextSet()?`<button type=button class="b p" data-qa=nextset>Next set</button>`:''}<button type=button class=b data-qa=sets>All sets</button>`:Q.back&&!topicOf(Q.t).b?.some(n=>n!=Q.quiz.n)?'<button type=button class="b p" data-qa=close>Done</button>':`<button type=button class="b p" data-qa=another>Next ${unit(Q.g)}</button>`;
+const nextBtn=()=>Q.n?`${nextSet()?`<button type=button class="b p" data-qa=nextset>Next ${unit(Q.g)}</button>`:''}${allBtn()}`:Q.back&&!topicOf(Q.t).b?.some(n=>n!=Q.quiz.n)?'<button type=button class="b p" data-qa=close>Done</button>':`<button type=button class="b p" data-qa=another>Next ${unit(Q.g)}</button>`;
+const allBtn=()=>Q.n?`<button type=button class=b data-qa=sets>All ${unit(Q.g)}s</button>`:'';
 const nextSet=()=>Cat.nextN(total(Q.t),topicOf(Q.t).d||[],Q.n);
-// the sets of a topic, to pick one from
+// a topic's questions or sets, to pick one from
 function setList(){const{t,g}=Q,v=topicOf(t),runs=qruns(),n=total(t),d=doneN(t);
- return `<p>${ofAll(d,n,g)}. Pick any set; one you have done can be done again, and does not change your score.</p>${bar(d,n)}
+ return `<p>${ofAll(d,n,g)}. Pick any ${unit(g)}; one you have done can be done again, and does not change your score.</p>${bar(d,n)}
   <ul class=sl>${Array.from({length:n},(_,i)=>{const k=`${t.id}#${++i}`,ok=v.d?.includes(i),x=[runs[k]&&!runs[k].result?'In progress':ok?'Done':'Not done',v.b?.includes(i)&&'come back to it'].filter(Boolean).join(', ');
-   return `<li><button type=button class="qt${ok?' done':''}" data-set="${k}"><b>Set ${i}</b><span>${x}</span></button></li>`}).join('')}</ul>${n&&d==n?'<p><button type=button class=b data-qa=over>Start over</button></p>':''}`}
+   return `<li><button type=button class="qt${ok?' done':''}" data-set="${k}"><b>${one(g)?'Question':'Set'} ${i}</b><span>${x}</span></button></li>`}).join('')}</ul>${n&&d==n?'<p><button type=button class=b data-qa=over>Start over</button></p>':''}`}
 function qdraw(){if(!Q)return;const{t,g}=Q,z=Q.quiz;
- $('#qh').innerHTML=`${esc(t.name)}<small>${g.name}${Q.n?', set '+Q.n:''}${Q.back?', need to get better at':''}</small>`;
+ $('#qh').innerHTML=`${esc(t.name)}<small>${g.name}${Q.n?`, ${unit(g)} ${Q.n}`:''}${Q.back?', need to get better at':''}</small>`;
  const on=!!z&&(!Q.result||one(g));$('#qz').classList.toggle('ex',on||!!Q.busy);$('#qzb').classList.remove('two','solo');$('#qclk').textContent=on?mmss(Q.ms):'';if(on)return qexam();
  if(Q.list)return $('#qzb').innerHTML=setList();
  const note=(Q.busy?`<p class=muted role=status>Getting your ${unit(g)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');
@@ -346,10 +346,10 @@ function qdraw(){if(!Q)return;const{t,g}=Q,z=Q.quiz;
 // one question at a time: its passage or data, the question, and for a set the palette. A single question shows its answer in place
 function qexam(){const{quiz:z,cur:i,result:res}=Q,q=z.questions[i],n=z.questions.length,set=setHtml(z),solo=one(Q.g),d=topicOf(Q.t).d||[];
  Q.seen[i]=1;$('#qzb').classList.toggle('two',!!set);$('#qzb').classList.toggle('solo',solo);
- const head=!solo?`Question ${i+1} of ${n}`:Q.back?'Try it again':`Question ${d.length+!d.includes(z.n)}${total(Q.t)?' of '+total(Q.t):''}`;
+ const head=!solo?`Question ${i+1} of ${n}`:Q.back?'Try it again':`Question ${Q.n||d.length+!d.includes(z.n)}${total(Q.t)?' of '+total(Q.t):''}`;
  $('#qzb').innerHTML=`${set?`<section class=exp tabindex=0 aria-label="Passage or data">${set}</section>`:''}
   <form id=qrun class=exq><h3 id=exn tabindex=-1>${head}${res?res.r?': right':': wrong':''}</h3><p class=exs id=exs>${esc(q.q)}</p>${res?solved(q,i)+AI_NOTE+confHtml():`<div role=radiogroup aria-labelledby=exs>${q.options.map((o,j)=>`<label class=op><input type=radio name=qo value=${j}${Q.picks[i]===j?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`}</form>
-  <div class=exf>${solo?flag()+'<span class=sp></span>'+(res?nextBtn():'<button type=button class=b data-qa=clear>Clear response</button><button type=button class="b p" data-qa=submit>Check answer</button>'):(Q.n?'<button type=button class=b data-qa=sets>All sets</button>':'')+'<button type=button class=b data-qa=mark>Mark for review and next</button><button type=button class=b data-qa=clear>Clear response</button><span class=sp></span><button type=button class="b p" data-qa=next>Save and next</button>'}</div>
+  <div class=exf>${solo?flag()+'<span class=sp></span>'+(res?nextBtn():allBtn()+'<button type=button class=b data-qa=clear>Clear response</button><button type=button class="b p" data-qa=submit>Check answer</button>'):allBtn()+'<button type=button class=b data-qa=mark>Mark for review and next</button><button type=button class=b data-qa=clear>Clear response</button><span class=sp></span><button type=button class="b p" data-qa=next>Save and next</button>'}</div>
   ${solo?'':'<aside class=exa aria-label="Question palette"></aside>'}`;if(!solo)qpal();qkeep();
  if(Q.err)$('#exn').insertAdjacentHTML('afterend',`<p class=err role=alert>${esc(Q.err)}</p>`)}
 const QST={a:'Answered',n:'Not answered','':'Not visited',m:'Marked for review',am:'Answered and marked for review'};
@@ -360,7 +360,7 @@ function qgo(i){Q.cur=i;qexam();$('#qzb').scrollTop=0;$('#exn').focus()}
 // a click takes up the question left unfinished, or gets another; a reload (keep) also brings back an answered one
 function openQ(k,keep){const back=k.endsWith('+'),id=k.replace(/[+#].*/,''),n=+k.split('#')[1]||0;
  if(!Q||Q.k!=k){const g=Cat.QGROUPS.find(g=>g.topics.some(t=>t.id==id));if(!g)return;Q={k,t:g.topics.find(t=>t.id==id),g,back,n,...qruns()[k]}}
- Q.list=SETS.has(k)&&!!total(Q.t);
+ Q.list=BANK.has(k)&&!!total(Q.t);
  // questions shown before "done" was kept in the account count as done
  const v=topicRow(Q.t);if(!v.d&&v.q)try{v.d=arr(JSON.parse(localStorage.rf_catseen)[id])}catch{}
 
@@ -388,7 +388,7 @@ setInterval(()=>{if(Q?.quiz&&!Q.result&&!Q.busy&&$('#qz').open&&!document.hidden
 addEventListener('pagehide',()=>{if(Q?.quiz)qkeep()}); // the clock; answers are kept as they are given
 $('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)});
 $('#qz').addEventListener('submit',e=>{e.preventDefault();});
-// from one set to another, or to the list: one being answered is kept, an answered one is let go
+// from one question or set to another, or to the list: one being answered is kept, an answered one is let go
 function leave(k){if(Q.result)Q.quiz=Q.result=null;qkeep();openQ(k);($('#exn')||$('#qzb [data-set]'))?.focus()}
 $('#qz').addEventListener('click',async e=>{const set=e.target.closest('[data-set]')?.dataset.set;if(set)return leave(set);
  const go=e.target.closest('[data-go]')?.dataset.go;if(go)return qgo(+go);const a=e.target.closest('[data-qa]')?.dataset.qa;
