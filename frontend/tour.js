@@ -24,14 +24,13 @@ const Tour = (() => {
       say: [[0, 'Pick a sheet and follow it'], [2200, 'Solve on LeetCode, with hints from your own code'], [7000, 'It is marked done for you, and your streak grows']]
     },
     plan: {
-      len: 10500, art: WIN('Plan, focus and friends') + '<path class="hr" d="M330 48V344"/>' + T(40, 76, 'CAT 2027', 'h') + ['Mon', 'Tue'].map((d, i) => R(40 + i * 138, 90, 130, 168, 'q') + T(54 + i * 138, 113, d, 'h')).join('') +
-        [['RC passage', 'med', 0], ['Verbal', 'rose', 1]].map(([n, c, x]) => R(48 + x * 138, 126, 114, 30, 's2f', 6) + `<circle class="${c}" cx="${60 + x * 138}" cy="141" r="4"/>` + T(70 + x * 138, 146, n, 'm1')).join('') + G('t0', TICK(145, 140)) +
-        G('late', R(48, 166, 114, 30, 's2f', 6), '<circle class="blue" cx="60" cy="181" r="4"/>', T(70, 186, 'Ratios', 'm1')) + T(40, 292, 'Learning score', 'm1') + G('num', T(308, 292, '86/100', 'm1 end ac')) + BAR('score', 40, 304, 268) +
+      len: 10500, art: WIN('CAT, focus and friends') + '<path class="hr" d="M330 48V344"/>' + T(40, 76, 'CAT 2027', 'h') + Array.from({ length: 84 }, (_, i) => { const x = 40 + (i / 7 | 0) * 22, y = 92 + i % 7 * 22; return R(x, y, 18, 18, 'f3', 4) + (i < 72 && i % 3 != 1 ? R(x, y, 18, 18, 'fa', 4) : i == 72 ? G('t0', R(x, y, 18, 18, 'fa', 4)) : '') }).join('') +
+        T(40, 292, 'Questions today', 'm1') + G('n0', T(304, 292, '12', 'm1 end')) + G('num', T(304, 292, '20', 'm1 end ac')) +
         G('c0', T(475, 100, '25:00', 'big mid')) + G('c1', T(475, 100, '12:30', 'big mid')) + Array.from({ length: 10 }, (_, i) => R(367 + i % 5 * 44, 118 + (i / 5 | 0) * 40, 34, 30, 'cell', 7) + (i < 5 ? G('s' + i, R(370 + i * 44, 121, 28, 24, 'fa', 5)) : '')).join('') +
         G('cmp', T(356, 228, 'Today, with friends', 'h'), T(356, 258, 'You', 'm1'), BAR('me', 400, 251, 190), T(356, 284, 'Ravi', 'm1'), BAR('him', 400, 277, 190, 'f2'), T(356, 318, 'Ravi solved Coin Change', 'm')),
-      mouse: [[0, 250, 330], [1000, 151, 140, 1], [2600, 120, 230], [10500, 320, 330]],
-      go: [['t0', 'pop', 1200], ['late', 'move', 2400, [138, 0], 800], ['score', 'grow', 3200, [0, .86], 600], ['num', 'in', 3700], ...Array.from({ length: 5 }, (_, i) => ['s' + i, 'pop', 4600 + i * 300]), ['c0', 'out', 5300], ['c1', 'in', 5500], ['cmp', 'in', 7300], ['me', 'grow', 7600, [0, .8], 800], ['him', 'grow', 7800, [0, .6], 800]],
-      say: [[0, 'Two CAT tasks a day. Missed ones move on'], [4200, 'A focus timer that follows you to every page'], [7000, 'Compare your day, or share one timer']]
+      mouse: [[0, 250, 330], [1000, 270, 140], [2600, 280, 240], [10500, 320, 330]],
+      go: [['t0', 'pop', 1200], ['n0', 'out', 2400], ['num', 'in', 2600], ...Array.from({ length: 5 }, (_, i) => ['s' + i, 'pop', 4600 + i * 300]), ['c0', 'out', 5300], ['c1', 'in', 5500], ['cmp', 'in', 7300], ['me', 'grow', 7600, [0, .8], 800], ['him', 'grow', 7800, [0, .6], 800]],
+      say: [[0, 'Every CAT question you do fills in the map'], [4200, 'A focus timer that follows you to every page'], [7000, 'Compare your day, or share one timer']]
     },
     ext: {
       len: 13000, art: WIN('chrome://extensions') +
@@ -45,7 +44,7 @@ const Tour = (() => {
     },
     ai: {
       len: 11500, art: G('g', WIN('aistudio.google.com'), T(40, 82, 'API keys', 'h'), B(480, 64, 120, 'Create API key', 'pri'), G('key', R(40, 110, 560, 56, 'q'), T(58, 144, 'AIza••••••••••••••••', 'c'), B(520, 124, 64, 'Copy'))) +
-        G('rf', WIN('ResumeForge: AI settings'), T(160, 86, 'Your Gemini API key', 'm1'), R(160, 98, 320, 34, 'q'), G('paste', T(174, 120, '••••••••••••••••••••', 'c')), G('works', T(160, 158, 'Key works', 'm1 ac')), ...['LeetCode hints', 'Resume fixes and job match', 'CAT resources'].map((n, i) => T(190, 196 + i * 28, n, 'm1') + G('f' + i, TICK(162, 192 + i * 28))), B(400, 286, 80, 'Save', 'pri')),
+        G('rf', WIN('ResumeForge: AI settings'), T(160, 86, 'Your Gemini API key', 'm1'), R(160, 98, 320, 34, 'q'), G('paste', T(174, 120, '••••••••••••••••••••', 'c')), G('works', T(160, 158, 'Key works', 'm1 ac')), ...['LeetCode hints', 'Resume fixes and job match', 'Study folder notes'].map((n, i) => T(190, 196 + i * 28, n, 'm1') + G('f' + i, TICK(162, 192 + i * 28))), B(400, 286, 80, 'Save', 'pri')),
       mouse: [[0, 320, 330], [1300, 540, 78, 1], [3200, 552, 138, 1], [5400, 320, 115, 1], [8600, 440, 300, 1], [11500, 470, 325]],
       go: [['key', 'in', 1700], ['g', 'out', 4000], ['rf', 'in', 4200], ['paste', 'in', 5800], ['works', 'in', 6800], ['f0', 'pop', 9100], ['f1', 'pop', 9400], ['f2', 'pop', 9700]],
       say: [[0, 'Create a key in Google AI Studio'], [2900, 'Copy it'], [4100, 'Paste it under AI settings'], [8300, 'Save. Every AI feature is now on']]

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>CAT 2027 plan – ResumeForge</title>
+<html lang="en"><head><meta charset="utf-8"><title>CAT 2027 – ResumeForge</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap">
@@ -8,74 +8,29 @@
 <script>{const t=localStorage.getItem('rf_theme');if(t)document.documentElement.dataset.theme=t}</script>
 <script src="config.js"></script><script src="pomo.js"></script><script src="shell.js"></script><script src="cat.js"></script>
 <style>
-:root{--qa:#7DB3D8;--va:#D99BB5}:root[data-theme=light]{--qa:#2F78A8;--va:#A8507A}
-.QA{--c:var(--qa)}.RC{--c:var(--med)}.VA{--c:var(--va)}.DILR{--c:var(--easy)}.Full{--c:var(--hard)}.General{--c:var(--tx3)}
+.Full{--c:var(--hard)}.General{--c:var(--tx3)}
 .wrap{max-width:1400px;padding:24px 32px 48px;display:grid;gap:16px}.wrap>*{min-width:0}
-/* figures, then the activity map: one column a week from the start of the plan to the exam */
+/* figures, then the activity map: one column a week up to the exam */
 .figs{display:flex;flex-wrap:wrap;gap:16px 48px;margin-bottom:24px}.fig b{display:block}.fig span{font-size:13px;line-height:20px;color:var(--tx2)}.fig.hot b{color:var(--ac)}
 .mapw{overflow-x:auto;padding:2px}
 .map{display:grid;grid-template-rows:20px repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(12px,1fr);gap:3px;max-width:1000px}
 .map span{grid-row:1;font-size:12px;line-height:16px;color:var(--tx3);white-space:nowrap;width:0}
 .map i{aspect-ratio:1;border:1px solid transparent;border-radius:3px;background:var(--s3);cursor:pointer}.map i:hover{border-color:var(--tx2)}
-.map .r{background:none;border-color:var(--line2)}
 .l1{background:color-mix(in srgb,var(--ac) 40%,var(--s1))!important}.l2{background:color-mix(in srgb,var(--ac) 70%,var(--s1))!important}.l3{background:var(--ac)!important}
-.map .x{background:var(--hard)}.map .now{outline:2px solid var(--tx);outline-offset:0}
-.mapf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 16px;font-size:12px;line-height:20px;color:var(--tx3)}
-.key{display:inline-flex;align-items:center;gap:4px}.key i{width:12px;height:12px;border:1px solid transparent;border-radius:3px;background:var(--s3)}.key .r{background:none;border-color:var(--line2)}.key .x{background:var(--hard)}
-/* sections: filter and colour key */
-.secs{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px}
-.secs button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border:0;border-radius:8px;background:none;cursor:pointer;color:var(--tx2);font-size:13px;line-height:20px}
-.secs button:hover,.secs button[aria-pressed=true]{background:var(--s2);color:var(--tx)}.secs button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--line2)}
-.secs em{font:12px/20px var(--mono);color:var(--tx3)}
-.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.map .x{background:var(--hard)}.map .now{outline:2px solid var(--tx);outline-offset:0}.map .sel{border-color:var(--tx)}
+.mapf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 0;font-size:12px;line-height:20px;color:var(--tx3)}
+.key{display:inline-flex;align-items:center;gap:4px}.key i{width:12px;height:12px;border:1px solid transparent;border-radius:3px;background:var(--s3)}.key .x{background:var(--hard)}
 /* toolbar */
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}.tools h2{font-size:17px;line-height:24px;font-weight:600;margin:0 8px}
 .tools [aria-pressed=true]{background:var(--s3);border-color:var(--tx3)}
-/* week and month grid */
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-width:1px 0 0 1px}
-.cal>*{border:1px solid var(--line);border-width:0 1px 1px 0}
-.wd{padding:4px 8px;font-size:12px;line-height:16px;color:var(--tx3)}
-.cell{min-height:104px;padding:4px;display:flex;flex-direction:column;gap:2px;min-width:0}.week .cell{min-height:280px}
-.cell.out{background:var(--bg)}.cell.out .dn{color:var(--tx3)}
-.dn{align-self:flex-start;min-width:24px;height:24px;padding:0 4px;border:0;border-radius:6px;background:none;font:12px/24px var(--mono);cursor:pointer;color:var(--tx2)}.dn:hover{background:var(--s2)}
-.dn .wl{display:none}
-.cell.off{background:var(--bg)}.rl{padding:0 6px;font-size:12px;line-height:20px;color:var(--tx3)}
-.cell.now .dn{background:var(--ac);color:var(--ac-tx)}
-.ev{display:flex;align-items:center;gap:6px;width:100%;min-height:24px;padding:2px 6px;border:1px solid transparent;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);text-align:left;font-size:12px;line-height:16px;cursor:pointer}
-.ev:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}
-.ev span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.week .ev{align-items:flex-start;padding:6px}.week .ev .dot{margin-top:4px}.week .ev span:last-child{white-space:normal}
-.ev.mark{border-color:var(--c);font-weight:600}
-.ev.done{color:var(--tx3);text-decoration:line-through}
-/* one day */
-.rb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;line-height:20px;color:var(--tx2)}
-.day{list-style:none;margin:0;padding:0}
-.day li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
-.day input,#done{width:18px;height:18px;min-height:0;margin:1px 0 0;accent-color:var(--ac);cursor:pointer}
-.day .t{display:block;padding:0;border:0;background:none;text-align:left;font-size:15px;line-height:20px;font-weight:500;cursor:pointer}.day .t:hover{text-decoration:underline;text-underline-offset:3px}
-.day .dot{display:inline-block;margin-right:8px}.day .tag{display:inline-block;margin-left:8px}
-.day p{margin:4px 0 0;max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
-.day .done .t{color:var(--tx3);text-decoration:line-through}
 .tag{flex:none;padding:0 6px;border:1px solid var(--c);border-radius:4px;font-size:12px;line-height:18px;font-weight:500;color:var(--tx)}
 .empty{padding:32px 12px;text-align:center;color:var(--tx3)}.empty .b{margin-left:8px}
-/* details */
-#ed{width:min(480px,calc(100vw - 32px));padding:24px}#ed h2{font-size:20px;line-height:28px;font-weight:600;margin:8px 0}
-#ed p{margin:0 0 12px;font-size:14px;line-height:20px;color:var(--tx2)}#ed .m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;line-height:20px;color:var(--tx2)}
-#ed .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:var(--tx2)}
-#ed label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);cursor:pointer}
-/* AI resources and the Questions tab */
-.ais{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ch{display:flex;align-items:center}
+/* Questions tab */
 .qd{width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 48px);font-size:15px;line-height:24px}
 .qd header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:16px 24px;background:var(--s1);border-bottom:1px solid var(--line)}
 .qd header h2{font-size:17px;line-height:24px;font-weight:600;min-width:0}.qd header small{display:block;font-size:13px;line-height:20px;font-weight:400;color:var(--tx2)}
 .clk{font:500 20px/28px var(--mono)}
 .qb{padding:8px 24px 24px}.qb h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 8px}.qb p{margin:8px 0;max-width:72ch;overflow-wrap:anywhere}
-.qb ul,.qb ol{margin:0;padding-left:24px;max-width:72ch}.qb li{margin:4px 0}
-.qb .lk{list-style:none;padding:0;max-width:none}.lk li{border-top:1px solid var(--line)}
-.lk a{display:flex;gap:16px;padding:12px 0;text-decoration:none}.lk a:hover b{text-decoration:underline;text-underline-offset:3px}
-.lk img{flex:none;align-self:flex-start;width:144px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--s3)}.lk b{display:block;font-weight:500}.lk span{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
-.msg{white-space:pre-wrap}.msg.me{margin-left:auto!important;width:fit-content;max-width:80%!important;padding:8px 12px;border-radius:8px;background:var(--s2)}
-#chat{display:flex;gap:8px;margin-top:16px}#chat input{flex:1;min-width:0;font-size:15px}
 .err{color:var(--bad)}
 .psg{white-space:pre-wrap;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}fieldset .psg,fieldset .tw{clear:both;margin:0 0 12px}
 .tw{overflow-x:auto}.tw table{border-collapse:collapse;font-size:14px;line-height:20px}.tw th,.tw td{padding:6px 12px;border:1px solid var(--line2);text-align:left}.tw th{background:var(--s2);font-weight:500}
@@ -97,10 +52,10 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 @media(max-width:900px){.ex .qb,.ex .qb.two{display:block;overflow:auto}.exp,.exq,.exa{overflow:visible}.exp{border-right:0;border-bottom:1px solid var(--line)}.exa{border-left:0;border-top:1px solid var(--line)}.exf{position:sticky;bottom:0;background:var(--s1)}.ex .qb>*{padding:16px}.qd header{padding:12px 16px}}
 /* single questions have no palette */
 .ex .qb.solo{grid-template-columns:minmax(0,1fr)}.ex .qb.solo.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.solo .exf{grid-column:1/-1}.solo .exq>*{max-width:72ch}.exf .chk{min-height:36px}.exa .chk{margin-bottom:16px}
-/* tabs: daily plan, topic tracker, mock log, free resources */
+/* tabs: daily log, topic tracker, mock log, free resources */
 .wrap>.tabs{margin:0}.tp{display:grid;gap:16px}.tp[hidden]{display:none}.tp>*{min-width:0}
 .tp h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 4px}.tp h4{font-size:14px;line-height:20px;font-weight:600;margin:0}.tp h4+p{margin:4px 0 0;font-size:13px;line-height:20px}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;cursor:pointer}.chk input{width:18px;height:18px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;cursor:pointer}.chk input:not([type=date]){width:18px;height:18px}
 .tsum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0 0 8px;font-size:13px;line-height:20px;color:var(--tx2)}.tsum .meter{width:160px}
 .tw2{overflow-x:auto}input[aria-invalid=true]{border-color:var(--bad)}
 .tt,.ml{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
@@ -125,8 +80,6 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 .ovg label{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;cursor:pointer}.ovg label input{width:18px;height:18px;margin:1px 0 0}
 .bars{display:flex;align-items:flex-end;gap:6px;height:120px;max-width:720px;margin:0 0 8px;border-bottom:1px solid var(--line2)}
 .bars div{flex:1;max-width:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:12px/16px var(--mono);color:var(--tx2)}.bars i{width:100%;margin-top:4px;border-radius:3px 3px 0 0;background:var(--ac)}
-.tu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:72ch;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:20px;color:var(--tx2)}.tu b{font-weight:500;color:var(--tx)}.tu select{min-height:32px;max-width:100%}.tu .chk{font-size:13px}.tu .chk input{width:16px;height:16px}
-.day p.src,.src{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--tx2)}#ed .src{margin:0 0 12px}
 .rc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:6px}.rc select{min-height:32px}.rc .chk{font-size:13px}
 .ql{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .qt{display:grid;gap:2px;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
@@ -136,16 +89,16 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 .rsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
 .rsl li{padding:8px 0;border-top:1px solid var(--line)}.rsl a{font-weight:500}.rsl span{display:block;font-size:13px;line-height:20px;color:var(--tx2)}
 @media(max-width:899px){
- .qd header{padding:12px 16px}.qb{padding:8px 16px 16px}.lk img{width:96px}
+ .qd header{padding:12px 16px}.qb{padding:8px 16px 16px}
  .wrap{padding:16px}.panel{padding:16px}
- .cal{grid-template-columns:1fr}.wd,.cell.none{display:none}.cell,.week .cell{min-height:0;padding:8px}.ev{min-height:40px}.dn{height:32px;line-height:32px}.dn .wl{display:inline}}
+}
 </style></head><body class=shell>
 <script>Shell.init('cat')</script>
 <main id=main>
- <div class=bar><h1>CAT 2027 plan</h1><span class=sp></span><button type=button class=status id=tst aria-live=polite></button><button class=b id=exp disabled>Export to calendar (.ics)</button></div><script>Pomo.place()</script>
+ <div class=bar><h1>CAT 2027</h1><span class=sp></span><button type=button class=status id=tst aria-live=polite></button></div><script>Pomo.place()</script>
  <div class=wrap>
   <div class=tabs role=tablist aria-label="CAT 2027" id=tabs>
-   <button type=button class=tab role=tab id=t-plan aria-controls=p-plan>Daily plan</button>
+   <button type=button class=tab role=tab id=t-plan aria-controls=p-plan>Daily log</button>
    <button type=button class=tab role=tab id=t-topics aria-controls=p-topics>Topics <span class=n id=n-topics></span></button>
    <button type=button class=tab role=tab id=t-q aria-controls=p-q>Questions <span class=n id=n-q></span></button>
    <button type=button class=tab role=tab id=t-mocks aria-controls=p-mocks>Mocks <span class=n id=n-mocks></span></button>
@@ -164,220 +117,65 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
    <p class=rsi>Picked by Riyalizations in the video <a href="https://www.youtube.com/watch?v=PwRfsf0m0NM" target=_blank rel="noopener noreferrer">How to Crack CAT Without Coaching Using Only Free Resources</a>. All free. Pick one main source per section and finish it before you look at another.</p>
    <div id=res></div></section></div>
   <div role=tabpanel id=p-plan aria-labelledby=t-plan class=tp>
-  <section class=panel aria-label=Progress><p id=sum2 role=status>Loading the plan</p><div id=prog hidden><div class=figs id=figs></div>
+  <section class=panel aria-label="Questions done"><div class=figs id=figs><p class=muted role=status>Loading your questions</p></div>
    <div class=mapw id=mapw><div class=map id=map role=img></div></div>
-   <div class=mapf><span id=mapt></span><span class=sp></span><span class=key><i class=r></i>Rest</span><span class=key><i class=x></i>Exam</span><span class=key>Less<i></i><i class=l1></i><i class=l2></i><i class=l3></i>More</span></div></div><ul class=secs id=secs aria-label="Filter by section"></ul></section>
-  <section class=panel aria-labelledby=ttl>
-   <div class=tools>
-    <button class="b i" id=prev aria-label=Previous>‹</button><button class="b i" id=next aria-label=Next>›</button>
-    <h2 id=ttl aria-live=polite></h2><span class=muted id=rc></span><span class=sp></span>
-    <select id=ph aria-label=Phase><option value="">All phases</option></select>
-    <button class=b data-v=day>Today</button><button class=b data-v=week>Week</button><button class=b data-v=month>Month</button>
-   </div>
-   <p id=caterr class=err role=alert hidden></p>
-   <div id=view></div>
-  </section>
+   <div class=mapf><span id=mapt></span><span class=sp></span><span class=key>Questions a day</span><span class=key><i></i>0</span><span class=key><i class=l1></i>1+</span><span class=key><i class=l2></i>10+</span><span class=key><i class=l3></i>25+</span><span class=key><i class=x></i>Exam</span></div></section>
+  <section class=panel aria-labelledby=dayh>
+   <div class=tools><h2 id=dayh aria-live=polite></h2><span class=sp></span><label class=chk>Day <input type=date id=dayd min=2026-01-01></label></div>
+   <div id=dayb></div></section>
   </div>
  </div>
 </main>
-<dialog id=ed aria-labelledby=eh></dialog>
-<dialog id=ai class=qd aria-labelledby=ah><header><h2 id=ah></h2><span class=sp></span><button class=b id=aix>Close</button></header><div id=aib2 class=qb></div></dialog>
 <dialog id=qz class=qd aria-labelledby=qh><header><h2 id=qh></h2><span class=sp></span><span id=qclk class=clk role=timer></span><button class=b id=qzx>Close</button></header><div id=qzb class=qb></div></dialog>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(!localStorage.getItem('rf_token'))location.replace('./');
 
-/* {done:{"date title":time}, rest:{date:true|false}}, kept on the server (GET/PUT /api/me/cat); rest overrides the planned rest days.
-   Older versions kept it in this browser under rf_cat:<email>; that copy is moved up once */
-const ME=localStorage.getItem('rf_email'),OLD='rf_cat:'+ME,MOVED='rf_cat_synced:'+ME;
-let S={done:{},rest:{}},got=false,catErr='';
-async function pull(){let s;try{s=await api('GET','me/cat')}catch(e){if(!got){catErr='Could not load your ticks: '+e.message;$('#topics').innerHTML=$('#mocks').innerHTML=`<p class=err role=alert>Could not load your tracker: ${esc(e.message)}. Reload to try again</p>`}return render()}
- if(!localStorage.getItem(MOVED)){let l;try{l=JSON.parse(localStorage.getItem(OLD))}catch(_){}const m=Cat.merge(l,s);
-  try{if(Object.keys(m.done).length||m.rest){await api('PUT','me/cat',m);Object.assign(s.done,m.done);if(m.rest)s.rest=m.rest}localStorage.setItem(MOVED,'1')}catch(_){} // tried again on the next load
- }
+let S={},got=false; // GET /api/me/cat; the page uses its track
+async function pull(){let s;try{s=await api('GET','me/cat')}catch(e){if(!got)$('#topics').innerHTML=$('#mocks').innerHTML=$('#figs').innerHTML=`<p class=err role=alert>Could not load your tracker: ${esc(e.message)}. Reload to try again</p>`;return}
  if(dirty&&S.track)s.track=S.track; // edits not saved yet win over the server's copy
- s.track.res||={};s.track.main||={}; // trackers saved before resources had progress
- S=s;got=true;catErr='';render();drawTrack()}
-const failed=e=>{catErr='Not saved, try again: '+e.message;render()};
-
-const HINT='Every day of the plan. Pick a day to open it';
-let E=[],P=[],REST=new Set(),view='day',open=-1;const F={sec:'',ph:''};
-const today=()=>Cat.ist(Date.now());
-let cur=today(),was=cur;
-// left open past midnight: move to the new day, which is when missed work carries over
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(cur==was)cur=t;was=t;pull()}); // also picks up ticks from other browsers
-const fmt=(d,o)=>new Intl.DateTimeFormat(undefined,{timeZone:'UTC',...o}).format(new Date(d));
-const monday=d=>Cat.add(d,-((new Date(d).getUTCDay()+6)%7));
-const isDone=e=>!!S.done[Cat.key(e)],shown=e=>(!F.sec||e.section==F.sec)&&(!F.ph||e.phase==F.ph);
-const inPlan=d=>d>=E[0].date&&d<E.at(-1).date,resting=d=>inPlan(d)&&(S.rest[d]??REST.has(d));
-const NAME={QA:'Quant'},name=s=>NAME[s]||s;
-const origin=e=>e.from?'From '+fmt(e.from,{weekday:'short',day:'numeric',month:'short'}):'';
-const marked=e=>e.type=='checkpoint'||e.type=='exam';
-const cls=e=>`${e.section.split(' ')[0]}${marked(e)?' mark':''}${isDone(e)?' done':''}`;
-const tag=e=>marked(e)?`<span class=tag>${e.type=='exam'?'Exam':'Checkpoint'}</span>`:'',moved=e=>origin(e)?`<span class=tag>${origin(e)}</span>`:'';
-
-const aiBtns=(e,p)=>Cat.study(e)?`<div class=ais><button class="b s" id=${p}r${e.i} data-ai data-n=${e.i}>AI resources</button></div>`:'';
-
-function progress(){
- const t=today(),first=E[0].date,exam=E.at(-1).date,left=Math.max(0,(Date.parse(exam)-Date.parse(t))/864e5),done=E.filter(isDone),late=P.filter(e=>e.late).length,days={};
- for(const e of done){const d=Cat.ist(S.done[Cat.key(e)]);days[d]=(days[d]||0)+1}
- let due=0;for(let d=first;d<=t&&d<exam;d=Cat.add(d,1))due+=!resting(d);
- const active=Object.keys(days).length,run=Cat.streak(days,resting,t),fig=(n,l,c)=>`<div class="fig${c?' hot':''}"><b class=big>${n}</b><span>${l}</span></div>`;
- $('#figs').innerHTML=fig(left,`day${left==1?'':'s'} to CAT`)+fig(active,`day${active==1?'':'s'} active${due?`, ${due} study day${due==1?'':'s'} so far`:''}`,active)+fig(run,'day streak',run)+fig(done.length,`of ${E.length} done${late?`, ${late} carried over`:''}`);
- let h='',m='',c=1;
- for(let d=monday(first),i=0;d<=exam;d=Cat.add(d,1),i++){
-  if(i%7==0){c=i/7+1;const x=Cat.add(d,6).slice(0,7);if(x!=m){m=x;h+=`<span style="grid-column:${c}">${fmt(m+'-01',{month:'short'})}</span>`}}
-  if(d<first)continue;
-  const n=days[d]||0,r=resting(d);
-  h+=`<i style="grid-area:${i%7+2}/${c}" class="${n?'l'+Math.min(n,3):d==exam?'x':r?'r':''}${d==t?' now':''}" data-d=${d} data-t="${fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: ${d==exam?'CAT 2027':n?n+' done':r?'rest day':d>t?'planned':d==t?'nothing done yet':'nothing done'}"></i>`}
- $('#map').innerHTML=h;$('#map').setAttribute('aria-label',`Activity map: something done on ${active} days`);$('#mapt').textContent=HINT;
- $('#secs').innerHTML=[...new Set(E.map(e=>e.section))].map(s=>{const a=E.filter(e=>e.section==s&&(!F.ph||e.phase==F.ph)),n=a.filter(isDone).length;
-  return `<li><button id="s-${esc(s)}" class="${esc(s)}" data-s="${esc(s)}" aria-pressed=${F.sec==s}><i class=dot></i>${esc(name(s))}<em>${n}/${a.length}</em></button></li>`}).join('')}
-
-function grid(from,weeks){
- let h=[...Array(7)].map((_,i)=>`<div class=wd>${fmt(Cat.add(from,i),{weekday:'short'})}</div>`).join('');
- for(let i=0;i<weeks*7;i++){const d=Cat.add(from,i),a=P.filter(e=>e.on==d&&shown(e)),off=resting(d),out=view=='month'&&d.slice(0,7)!=cur.slice(0,7);
-  h+=`<div class="cell${out?' out':''}${off?' off':''}${d==today()?' now':''}${a.length||off?'':' none'}"><div class=ch><button class=dn id="d${d}" data-d=${d} aria-label="Open ${fmt(d,{dateStyle:'full'})}">${+d.slice(8)}<span class=wl> ${fmt(d,{month:'short',weekday:'short'})}</span></button></div>${off?'<span class=rl>Rest day</span>':''}`
-   +a.map(e=>`<button class="ev ${cls(e)}" id=v${e.i} data-i=${e.i} title="${esc(e.title)}" aria-label="${esc([e.title,name(e.section),origin(e),marked(e)?e.type:'',isDone(e)?'done':''].filter(Boolean).join(', '))}"><i class=dot></i><span>${esc(e.title)}</span></button>`).join('')+'</div>'}
- return `<div class="cal ${view}">${h}</div>`}
-
-function day(){
- const all=P.filter(e=>e.on==cur),a=all.filter(shown),off=resting(cur);
- const bar=(inPlan(cur)&&(off||cur>=today())?`<p class=rb>${off?'<span>Rest day</span>':''}${cur>=today()?`<button class="b s" id=rest>${off?'Study on this day':'Make this a rest day'}</button>`:''}</p>`:'');
- if(a.length)return bar+`<ul class=day>${a.map(e=>`<li class="${cls(e)}"><input type=checkbox id=t${e.i} data-t=${e.i} aria-label="Done: ${esc(e.title)}"${isDone(e)?' checked':''}><div><button class=t id=v${e.i} data-i=${e.i}><i class=dot></i>${esc(e.title)}${tag(e)}${moved(e)}</button><p>${esc(e.details)}</p>${srcHtml(e)}${aiBtns(e,'l')}${progHtml(e,'l')}</div></li>`).join('')}</ul>`;
- const n=P.find(e=>e.on>cur&&shown(e));
- return bar+`<p class=empty>${all.length?'Nothing on this day matches the filters':off?'Nothing to do':'Nothing planned'}${n?`<button class="b s" data-d=${n.on}>Next: ${fmt(n.on,{weekday:'short',day:'numeric',month:'short'})}</button>`:''}</p>`}
-
-function render(){
- $('#caterr').hidden=!catErr;$('#caterr').textContent=catErr;
- if(!E.length)return;
- const f=document.activeElement?.id; // the lists are rebuilt, so put keyboard focus back after
- P=Cat.place(E,S,today(),REST);progress();
- const m=monday(cur),first=monday(cur.slice(0,8)+'01'),y={day:'numeric',month:'short',year:'numeric'};
- const last=Cat.add(stepMonth(1),-1);
- $('#ttl').textContent=view=='day'?(cur==today()?'Today, ':'')+fmt(cur,{weekday:'short',...y}):view=='week'?`${fmt(m,{day:'numeric',month:'short'})} – ${fmt(Cat.add(m,6),y)}`:fmt(cur,{month:'long',year:'numeric'});
- {let n=0;for(let d=cur.slice(0,8)+'01',z=stepMonth(1);d<z;d=Cat.add(d,1))n+=resting(d);$('#rc').textContent=n?`${n} rest day${n>1?'s':''} in ${fmt(cur,{month:'long'})}`:''}
- $('#view').innerHTML=view=='day'?day():view=='week'?grid(m,1):grid(first,(Date.parse(monday(last))-Date.parse(first))/6048e5+1);
- $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==view&&(view!='day'||cur==today())));
- if($('#ed').open)details();
- if(f&&document.activeElement?.id!=f)document.getElementById(f)?.focus()}
-
-function details(){
- const e=P.find(x=>x.i==open);
- $('#ed').innerHTML=`<div class="m ${cls(e)}"><i class=dot></i><span>${esc(name(e.section))}</span><span>${esc(e.phase)}</span>${tag(e)||`<span>${esc(e.type[0].toUpperCase()+e.type.slice(1))}</span>`}</div>
-  <h2 id=eh>${esc(e.title)}</h2><p>${fmt(e.on,{dateStyle:'full'})}</p>${origin(e)?`<p>Carried over from ${fmt(e.from,{dateStyle:'full'})}</p>`:''}<p>${esc(e.details)}</p>${srcHtml(e)}${aiBtns(e,'d')}
-  <label><input type=checkbox id=done${isDone(e)?' checked':''}>Done</label>${progHtml(e,'d')}
-  <div class=row><span class=sp></span><button class="b" id=close>Close</button></div>`}
-
-function stepMonth(n){return new Date(Date.UTC(+cur.slice(0,4),cur.slice(5,7)-1+n,1)).toISOString().slice(0,10)}
-const step=n=>{cur=view=='month'?stepMonth(n):Cat.add(cur,view=='week'?n*7:n);render()};
-async function tick(i,on){const item=Cat.key(E.find(e=>e.i==i)),at=Date.now(),was=S.done[item];if(on)S.done[item]=at;else delete S.done[item];catErr='';render();
- try{await api(on?'POST':'DELETE','activity',{kind:'cat',item,at})}catch(e){if(was==null)delete S.done[item];else S.done[item]=was;failed(e)}}
-$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
-$('#ph').onchange=e=>{F.ph=e.target.value;render()};
-$$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view=='day')cur=today();render()});
-$('#secs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){F.sec=F.sec==b.dataset.s?'':b.dataset.s;render()}};
-$('#map').onmouseover=e=>{if(e.target.dataset.t)$('#mapt').textContent=e.target.dataset.t};$('#map').onmouseleave=()=>$('#mapt').textContent=HINT;
-$('#map').onclick=e=>{if(e.target.dataset.d){cur=e.target.dataset.d;view='day';render()}};
-async function setRest(){if(!got)return pull();const d=cur,on=!resting(d),old={...S.rest};if(on==REST.has(d))delete S.rest[d];else S.rest[d]=on;catErr='';render();
- try{await api('PUT','me/cat',{rest:S.rest})}catch(e){S.rest=old;failed(e)}}
-$('#view').onclick=e=>{if(e.target.id=='rest')return setRest();
- const d=e.target.closest('[data-d]'),v=e.target.closest('[data-i]');
- if(d){cur=d.dataset.d;view='day';render()}else if(v){open=+v.dataset.i;details();$('#ed').showModal()}};
-$('#view').onchange=e=>{if(e.target.dataset.t)tick(+e.target.dataset.t,e.target.checked)};
-$('#ed').onchange=e=>{if(e.target.id=='done')tick(open,e.target.checked)};
-$('#ed').onclick=e=>{if(e.target.id=='close'||e.target==$('#ed'))$('#ed').close()};
-$('#ed').onclose=()=>document.getElementById('v'+open)?.focus();
-$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Cat.ics(P)],{type:'text/calendar'}));a.download='cat-2027.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-
-/* AI resources. A row is what the server keeps for a task: {res, chat}, and {quiz, tries} from when tasks had an AI quiz, which saving must not lose;
-   busy and err live only in this page */
-const ROWS={};let A=null; // A: what the dialog shows {e,k,btn}
+ const t=s.track;t.res||={};t.main||={};t.log||=Cat.seed(t.topics); // trackers saved before these were kept
+ S=s;got=true;render();drawTrack()}
 async function api(method,path,body){
- const r=await fetch((window.API_URL||'')+'/api/'+path,{method,keepalive:path=='activity',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong ('+r.status+')'),{log:j.log});return j}
-/* The server moves to the person's hints model when the first is overloaded, and one busy a moment ago is tried last for 5 minutes */
-const busyTill={};
-const ask=async(use,prompt,search,json=true)=>{const c=Shell.ai();if(!c)throw new Error('Add your Gemini API key in AI settings');
- const all=[...new Set([c[use],c.hint])].filter(Boolean),now=Date.now();
- const[first,...rest]=[...all.filter(m=>!(busyTill[m]>now)),...all.filter(m=>busyTill[m]>now)];
- const j=await api('POST','ai',{key:c.key,model:first,prompt,json,search,fallback:rest.slice(0,3)});
- if(j.model!=first)busyTill[first]=Date.now()+3e5;
- return j};
+ const r=await fetch((window.API_URL||'')+'/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong ('+r.status+')');return j}
 const arr=x=>Array.isArray(x)?x.filter(Boolean):[];
-async function save(k){const{res,chat,quiz,tries}=ROWS[k];ROWS[k].unsaved='';
- try{await api('PUT','cat/'+encodeURIComponent(k),{data:{res,chat:chat.slice(-40),quiz,tries}})}catch(e){ROWS[k].unsaved='Not saved: '+e.message}if(A?.k==k)draw()}
-// one AI request at a time per task; the answer is kept even if the dialog was closed meanwhile
-async function work(k,label,f){const r=ROWS[k];if(r.busy)return;r.busy=label;r.err='';if(A?.k==k)draw();
- try{await f(r);r.busy='';await save(k)}catch(e){r.err=e.message}r.busy='';if(A?.k==k)draw()}
-
-const about=e=>`CAT 2027 (Indian MBA entrance exam) study task.\nSection: ${name(e.section)}\nPhase: ${e.phase}\nTask: ${e.title}\nDetails: ${e.details}`;
-const PLAIN='Write plain text with Unicode maths (x², √, ≤, ×). No LaTeX, markdown or HTML.';
-const VIDEOS='"videos":[{"title":"exact video title","channel":"channel name","url":"https://www.youtube.com/watch?v=...","why":"one line"}]',LINKS='"links":[{"title":"page title","site":"site name","url":"https://...","why":"one line"}]';
-/* Links are never taken on trust: a video is kept only if YouTube confirms it, with its real title, and a page only if it came from a Google search. Anything else becomes a search link */
-async function linkup(j,grounded){
- const videos=await Promise.all(arr(j.videos).slice(0,8).map(async v=>{const id=Cat.ytid(v.url),t={title:String(v.title||''),by:String(v.channel||''),why:String(v.why||'')};
-  if(id)try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(r.ok){const o=await r.json();if(Cat.alike(t.title,o.title))return{...t,id,title:o.title,by:o.author_name}}}catch(_){}
-  return t}));
- return{videos,links:arr(j.links).slice(0,8).map(l=>({title:String(l.title||''),by:String(l.site||''),why:String(l.why||''),url:grounded&&/^https:\/\/(?!vertexaisearch\.)/.test(l.url)?l.url:''}))}}
-const linkList=(a,yt)=>a.length?`<ul class=lk>${a.map(l=>{const q=encodeURIComponent(l.title+' '+l.by),found=l.id||l.url;
- return `<li><a target=_blank rel="noopener noreferrer" href="${esc(l.id?'https://www.youtube.com/watch?v='+l.id:l.url||(yt?'https://www.youtube.com/results?search_query=':'https://www.google.com/search?q=')+q)}">${l.id?`<img loading=lazy alt="" src="https://i.ytimg.com/vi/${l.id}/mqdefault.jpg">`:''}<div><b>${esc(l.title)}</b><span>${esc(l.by)}${found?'':` (opens a ${yt?'YouTube':'Google'} search)`}</span><span>${esc(l.why)}</span></div></a></li>`}).join('')}</ul>`:'';
-
-/* Every job is several small requests, each read on its own, so one that fails costs only its part */
-const PARTS=[
- ['Writing the key points',['summary','points','steps'],'Return JSON: {"summary":"2-3 sentences on what to get out of this task","points":["5-8 key ideas, formulas or methods, each one complete line"],"steps":["3-6 steps to do the task, with rough minutes"]}'],
- ['Finding videos',['videos'],`Search the web for 4-6 YouTube videos that fit exactly this task, preferring well-known CAT teachers.\nReturn JSON: {${VIDEOS}}`],
- ['Finding pages to read and practise',['links'],`Search the web for 3-5 free pages that fit exactly this task, at least two of them with practice questions.\nReturn JSON: {${LINKS}}`]];
-const missing=s=>PARTS.filter(p=>!s?.[p[1][0]]);
-// only the missing parts, or all of them again when nothing is missing
-const makeRes=k=>work(k,'Finding resources',async r=>{
- const e=A.e,todo=missing(r.res);let err,got;
- for(const[label,keys,want]of todo.length?todo:PARTS){
-  r.busy=label;if(A?.k==k)draw();
-  try{const{result:j,grounded}=await ask('res',`${about(e)}\n\n${want}\n${PLAIN}`,keys[0]!='summary');
-   r.res={...r.res,...(keys[0]=='summary'?{summary:String(j.summary||''),points:arr(j.points),steps:arr(j.steps)}:{[keys[0]]:(await linkup(j,grounded))[keys[0]]}),at:Date.now()};got=1
-  }catch(x){err=x}}
- if(err){if(got)await save(k);throw err}});
-const sendChat=(k,q)=>work(k,'Thinking',async r=>{
- const e=A.e,past=r.chat.slice(-4).map(m=>(m.me?'Student: ':'Tutor: ')+m.text.slice(0,500)).join('\n');
- r.chat.push({me:1,text:q});draw();let j;
- try{j=(await ask('res',`${about(e)}\n\n${past}\nStudent: ${q}\n\nYou are the tutor. Answer the last message. Do not name videos or pages yourself: when more material would help, say in "find" what to look for.\nReturn JSON: {"reply":"your answer, short paragraphs","find":"what to look for, or empty"}\n${PLAIN}`)).result}catch(x){r.chat.pop();r.draft=q;throw x}
- const m={text:String(j.reply||'Here is what I found'),videos:[],links:[]};r.chat.push(m);
- if(!j.find)return;
- r.busy='Finding resources';if(A?.k==k)draw();
- try{const{result,grounded}=await ask('res',`A CAT 2027 student needs: ${String(j.find).slice(0,300)}\nSearch the web for 2-4 YouTube videos and 1-3 free pages that fit. Not these: ${arr(r.res?.videos).concat(arr(r.res?.links)).map(l=>l.title.slice(0,60)).join('; ')}\nReturn JSON: {${VIDEOS},${LINKS}}\n${PLAIN}`,true);Object.assign(m,await linkup(result,grounded))}
- catch(x){r.err='The answer is saved, but no links were found. '+x.message}});
-
 const setHtml=z=>(z.passage?`<p class=psg>${esc(z.passage)}</p>`:'')+(z.table.length?`<div class=tw><table>${z.table.map((row,i)=>`<tr>${row.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`:'');
-function resHtml(r){
- const s=r.res,list=(h,a,t)=>a.length?`<h3>${h}</h3><${t}>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</${t}>`:'';
- const v=arr(s?.videos),l=arr(s?.links);
- return (s?`${s.summary?`<p>${esc(s.summary)}</p>`:''}${list('Key points',arr(s.points),'ul')}${list('How to do it',arr(s.steps),'ol')}${v.length?'<h3>Videos</h3>':''}${linkList(v,1)}${l.length?'<h3>Read and practise</h3>':''}${linkList(l)}<p class=muted>Saved ${new Date(s.at).toLocaleDateString(undefined,{dateStyle:'medium'})} <button class="b g s" data-do=res>${missing(s).length?'Get the missing parts':'Replace with new ones'}</button></p>`:r.busy?'':'<button class="b p" data-do=res>Find resources</button>')
- +`<h3>Ask for more</h3>${r.chat.map(m=>`<p class="msg${m.me?' me':''}">${esc(m.text)}</p>${m.me?'':linkList(m.videos,1)+linkList(m.links)}`).join('')}`}
-function draw(){
- const typing=document.activeElement?.name=='q';
- const r=ROWS[A.k];
- $('#ah').innerHTML=`${esc(A.e.title)}<small>AI resources</small>`;
- const note=r?(r.busy?`<p class=muted role=status>${r.busy}…</p>`:'')+(r.err?`<p class=err role=alert>${esc(r.err)}</p>`:'')+(r.unsaved?`<p class=err role=alert>${esc(r.unsaved)} <button class="b s" data-do=save>Save again</button></p>`:''):'';
- $('#aib2').innerHTML=!r?(A.err?`<p class=err role=alert>${esc(A.err)} <button class="b s" data-do=load>Try again</button></p>`:'<p class=muted role=status>Loading…</p>')
-  :resHtml(r)+note+`<form id=chat><input name=q maxlength=1000 autocomplete=off aria-label="Ask for more resources" placeholder="Harder questions, a video in Hindi, a formula explained" value="${esc(r.draft||'')}"><button class="b p"${r.busy?' disabled':''}>Send</button></form>`;
- if(typing){const i=$('#chat input');i?.focus();i?.setSelectionRange(999,999)}}
-async function loadRow(){
- const a=A,k=a.k;a.err='';draw();
- // saving replaces the whole row, so nothing is generated until the saved copy has been read
- if(!ROWS[k])try{const j=await api('GET','cat/'+encodeURIComponent(k));ROWS[k]||={res:j.res,chat:arr(j.chat),quiz:j.quiz,tries:arr(j.tries)};}catch(e){a.err=e.message}
- if(A!=a)return;draw();
- if(ROWS[k]&&!ROWS[k].res)makeRes(k)}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ai]');if(!b)return;
- if(!Shell.ai())return Shell.aiSettings('AI resources need your own Gemini API key. Add it here first.','err');
- const e=E.find(x=>x.i==b.dataset.n);A={e,k:Cat.key(e),btn:b.id};$('#ai').showModal();$('#ai').scrollTop=0;loadRow()});
-$('#ai').onclick=e=>{const d=e.target.closest('[data-do]')?.dataset.do;
- if(e.target.id=='aix'||e.target==$('#ai'))$('#ai').close();
- else if(d)({res:makeRes,save,load:loadRow})[d](A.k)};
-$('#ai').oninput=e=>{if(e.target.name=='q')ROWS[A.k].draft=e.target.value}; // kept across redraws
-$('#ai').onsubmit=async e=>{e.preventDefault();
- const q=e.target.elements.q.value.trim(),r=ROWS[A.k];if(!q||r.busy)return;r.draft='';await sendChat(A.k,q);$('#chat input')?.focus()};
-$('#ai').onclose=()=>{if($('#ai').open)return;const b=A.btn;A=null;document.getElementById(b)?.focus()};
+const fmt=(d,o)=>new Intl.DateTimeFormat(undefined,{timeZone:'UTC',...o}).format(new Date(d));
+const name=s=>s=='QA'?'Quant':s;
+
+/* Daily log: questions done each day. T().log is {date: {a: here, o: elsewhere, m: in mocks}}; a comes from the Questions tab, the others are typed in */
+const today=()=>Cat.ist(Date.now()),HINT='Pick a day to add questions to it';
+let cur=today(),was=cur;
+// left open past midnight: move to the new day
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(cur==was)cur=t;was=t;pull()}); // also picks up changes from other browsers
+const parts=x=>[[x.a,'here'],[x.o,'elsewhere'],[x.m,'in mocks']].filter(y=>y[0]).map(y=>y.join(' ')).join(', ');
+function drawLog(){
+ const t=today(),D=Cat.counts(T()),days=Object.keys(D).sort(),n=d=>D[d]?.n||0,sum=k=>days.reduce((s,d)=>s+D[d][k],0),left=Math.max(0,(Date.parse(Cat.EXAM)-Date.parse(t))/864e5),run=Cat.streak(D,t);
+ const fig=(n,l,c)=>`<div class="fig${c?' hot':''}"><b class=big>${n}</b><span>${l}</span></div>`,all={a:sum('a'),o:sum('o'),m:sum('m')};
+ $('#figs').innerHTML=fig(n(t),'today',n(t))+fig(sum('n'),`question${sum('n')==1?'':'s'} in all${parts(all)?': '+parts(all):''}`)+fig(run,'day streak',run)+fig(left,`day${left==1?'':'s'} to CAT`);
+ const first=days[0]<Cat.START?days[0]:Cat.START,end=t>Cat.EXAM?t:Cat.EXAM;let h='',m='',c=1;
+ for(let d=Cat.add(first,-((new Date(first).getUTCDay()+6)%7)),i=0;d<=end;d=Cat.add(d,1),i++){
+  if(i%7==0){c=i/7+1;const x=Cat.add(d,6).slice(0,7);if(x!=m&&Cat.add(d,20).slice(0,7)==x){m=x;h+=`<span style="grid-column:${c}">${fmt(m+'-01',{month:'short'})}</span>`}}
+  if(d<first)continue;
+  const k=n(d);
+  h+=`<i style="grid-area:${i%7+2}/${c}" class="${k?'l'+(k<10?1:k<25?2:3):d==Cat.EXAM?'x':''}${d==t?' now':''}${d==cur?' sel':''}" data-d=${d} data-t="${fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: ${k?`${pl(k,'question')} (${parts(D[d])})`:d==Cat.EXAM?'CAT 2027':d>t?'to come':'no questions'}"></i>`}
+ $('#map').innerHTML=h;$('#map').setAttribute('aria-label',`Activity map: questions done on ${days.length} days`);$('#mapt').textContent=HINT}
+function drawDay(){
+ const x=Cat.counts(T())[cur]||{a:0,o:0,m:0,n:0},l=T().log[cur]||{};
+ $('#dayh').textContent=(cur==today()?'Today, ':'')+fmt(cur,{weekday:'short',day:'numeric',month:'short',year:'numeric'});$('#dayd').max=today();$('#dayd').value=cur;
+ $('#dayb').innerHTML=`<div class=mf><label>Other questions<input type=number inputmode=numeric data-l=o min=0 max=999 step=1 placeholder=0 value="${l.o||''}"></label><label>Mock questions<input type=number inputmode=numeric data-l=m min=0 max=999 step=1 placeholder=0 value="${l.m??(x.m||'')}"></label></div>
+  <p class=muted id=daym></p>`;dayNote()}
+const dayNote=()=>{const x=Cat.counts(T())[cur],l=T().log[cur];$('#daym').textContent=`${x?.a||0} from the Questions tab, counted for you. ${pl(x?.n||0,'question')} in all.${x?.m&&l?.m==null?' Mock questions are what you attempted in the Mocks tab; type a number to change it.':''}`};
+function render(){if(!T())return;drawLog();drawDay()}
+const pick=d=>{if(!T()||!d||d>today())return;cur=d;render()};
+$('#map').onmouseover=e=>{if(e.target.dataset.t)$('#mapt').textContent=e.target.dataset.t};$('#map').onmouseleave=()=>$('#mapt').textContent=HINT;
+$('#map').onclick=e=>pick(e.target.dataset.d);
+$('#dayd').onchange=e=>{if(e.target.checkValidity())pick(e.target.value)};
+$('#dayb').addEventListener('input',e=>{const x=e.target,k=x.dataset.l;if(!k)return;
+ if(!x.checkValidity())return x.setAttribute('aria-invalid',true);x.removeAttribute('aria-invalid'); // out-of-range numbers are not kept
+ const l=T().log[cur]||={};if(x.value==='')delete l[k];else l[k]=+x.value;
+ saveSoon();drawLog();dayNote()});
 /* Topic tracker and mock log: S.track, saved whole (PUT /api/me/cat {track}) shortly after each change.
    Typing only updates the figures around it; adding or deleting redraws the list */
 const SEC3=['VARC','DILR','QA'],T=()=>S.track,OPEN=new Set();
@@ -392,26 +190,7 @@ const weakTopic=v=>v&&v.c>0&&v.c<3,topicOf=t=>T().topics[t.id]||{s:0,c:0,n:''};
 const pl=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 function drawTrack(){if(!T())return;drawTopics();drawMocks();drawRes();drawQs();$('#addm').disabled=false}
 
-/* In the daily plan: your main source for the task's section, and once a task is ticked, its topic's stages and confidence,
-   so progress is updated the moment the work is done */
-const PICK={}; // task key -> topic picked by hand. shortcut: forgotten on reload, keep it in the tracker if people ask
-function srcHtml(e){const secs=Cat.RES_SEC[e.section];if(!T()||!secs||!Cat.study(e))return'';
- const r=secs.map(s=>Cat.RESOURCES.find(x=>Cat.resId(x)==T().main[s])).find(Boolean);
- return `<p class=src>${r?`Your source: <a href="${esc(r[3])}" target=_blank rel="noopener noreferrer">${esc(r[1])}</a>`:`<a href="#res" data-go=res>Pick your main ${secs.at(-1)=='Mocks'?'mock series':esc(secs.at(-1))+' source'}</a>`}</p>`}
-function progHtml(e,p){if(!T()||!isDone(e))return'';const a=Cat.topicsFor(e);if(!a.length)return'';
- const id=PICK[Cat.key(e)]||(a[0].hit?a[0].id:''),t=a.find(x=>x.id==id),v=t&&topicOf(t),q=p+'u'+e.i;
- return `<div class=tu data-tu=${e.i}><b>Update your progress</b><select id=${q}t data-tf=topic aria-label="Topic for ${esc(e.title)}">${t?'':'<option value="">Pick the topic</option>'}${a.map(x=>`<option value=${x.id}${x.id==id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`
-  +(t?Cat.STAGES.map((s,i)=>`<label class=chk><input type=checkbox id=${q}b${i} data-tf=b${i}${v.s>>i&1?' checked':''}>${s}</label>`).join('')
-   +`<label class=chk>Confidence<select id=${q}c data-tf=c>${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></label>`:'')+'</div>'}
-function progInput(ev){const x=ev.target,w=x.closest('[data-tu]'),f=x.dataset.tf;if(!w||!f)return;
- const id=w.querySelector('[data-tf=topic]').value;
- if(f=='topic')PICK[Cat.key(E.find(y=>y.i==w.dataset.tu))]=id;
- else if(id){const v=T().topics[id]||={s:0,c:0,n:''};if(f=='c')v.c=+x.value;else{const b=1<<f.slice(1);v.s=x.checked?v.s|b:v.s&~b}saveSoon();drawTopics()}
- render()}
-$('#view').addEventListener('change',progInput);$('#ed').addEventListener('change',progInput);
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;e.preventDefault();$('#ed').close();document.getElementById('t-'+g.dataset.go).click();$('#p-'+g.dataset.go).scrollIntoView()});
-
-/* Free resources: progress on each, and one main source a section, which the plan links to */
+/* Free resources: progress on each, and one main source a section */
 const RST=['Not started','Using','Finished'];
 function drawRes(){const g=[...new Set(Cat.RESOURCES.map(r=>r[0]))],R=T()?.res||{},M=T()?.main||{},off=T()?'':' disabled';
  $('#res').innerHTML=g.map(s=>`<h3>${esc(s)}</h3><ul class=rsl>${Cat.RESOURCES.filter(r=>r[0]==s).map(r=>{const id=Cat.resId(r);
@@ -421,7 +200,7 @@ $('#res').addEventListener('change',e=>{if(!T())return;const x=e.target,R=T().re
  if(x.dataset.rs){if(+x.value)R[x.dataset.rs]=+x.value;else delete R[x.dataset.rs]}
  else if(x.dataset.main){T().main[x.dataset.main]=x.value;R[x.value]||=1} // your main source is one you are using
  else return;
- saveSoon();drawRes();render();$(x.dataset.rs?`[data-rs="${x.dataset.rs}"]`:`[data-main][value="${x.value}"]`).focus()}); // the list was redrawn
+ saveSoon();drawRes();$(x.dataset.rs?`[data-rs="${x.dataset.rs}"]`:`[data-main][value="${x.value}"]`).focus()}); // the list was redrawn
 
 function drawTopics(){
  const weak=$('#weak').checked;let h='';
@@ -567,6 +346,8 @@ function qsubmit(){const q=Q;if(!q?.quiz||q.result)return;const z=q.quiz,n=z.que
  else{const was=Cat.suggest(v.q);v.q=[...(v.q||[]),{at:Date.now(),r,n}].slice(-50);v.d=[...new Set([...(v.d||[]),z.n])];
   const now=Cat.suggest(v.q);if(!was&&now)v.s|=2; // Practice is bit 1
   if(v.c==was)v.c=now} // a confidence the student chose stays
+ const a=z.questions.filter((_,i)=>q.picks[i]!=null).length; // repeats count too: they are questions done
+ if(a){const l=T().log[today()]||={};l.a=(l.a||0)+a;Shell.done('POST',{kind:'cat',item:`${today()} ${q.t.name} ${unit(q.g)} ${z.n}`,at:Date.now()})}
  q.result={r,n};qkeep();saveSoon();drawTopics();drawQs();render();qdraw();$('#qz').scrollTop=0;$('#exn')?.focus()}
 setInterval(()=>{if(Q?.quiz&&!Q.result&&!Q.busy&&$('#qz').open&&!document.hidden){Q.ms+=1000;$('#qclk').textContent=mmss(Q.ms)}},1000);
 addEventListener('pagehide',()=>{if(Q?.quiz)qkeep()}); // the clock; answers are kept as they are given
@@ -584,19 +365,16 @@ $('#qz').addEventListener('click',async e=>{const go=e.target.closest('[data-go]
 });
 $('#qz').addEventListener('change',e=>{if(e.target.name=='qo'){Q.picks[Q.cur]=+e.target.value;if(!one(Q.g))qpal();qkeep()}
  if(e.target.id=='qflag'){const v=topicRow(Q.t),n=Q.quiz.n,b=(v.b||[]).filter(x=>x!=n);v.b=e.target.checked?[...b,n]:b;saveSoon();drawQs();if(Q.result)document.querySelector('[data-qa=another],[data-qa=close]').outerHTML=nextBtn()}
- if(e.target.id=='qconf'){T().topics[Q.t.id].c=+e.target.value;saveSoon();drawTopics();drawQs();render()}});
+ if(e.target.id=='qconf'){T().topics[Q.t.id].c=+e.target.value;saveSoon();drawTopics();drawQs()}});
 $('#qz').addEventListener('close',()=>{if($('#qz').open)return;sessionStorage.removeItem(QKEY);if(Q?.quiz)qkeep();drawQs();if(Q)(document.querySelector(`[data-q="${Q.k}"]`)||document.querySelector(`[data-q="${Q.t.id}"]`))?.focus()});
 
 // the open tab is kept in the address, so a reload or a shared link opens it again
 document.getElementById('t-'+location.hash.slice(1))?.setAttribute('aria-selected','true');
-$('#tabs').addEventListener('tabchange',e=>{if(e.detail.id=='t-plan'&&E.length)render()}); // topic edits elsewhere show up in the plan
+$('#tabs').addEventListener('tabchange',e=>{if(e.detail.id=='t-plan'){render();toNow()}}); // questions and mocks added elsewhere show up
 $('#tabs').addEventListener('tabchange',e=>history.replaceState(null,'',e.detail.id=='t-plan'?location.pathname+location.search:'#'+e.detail.id.slice(2)));
+const toNow=()=>{$('#mapw').scrollLeft=($('#map .now')?.offsetLeft||0)-$('#mapw').offsetLeft-200};
 Shell.tabs($('#tabs'));
 // a reload with a quiz open opens it again
-pull().then(()=>{const id=sessionStorage.getItem(QKEY);if(id&&T()&&!$('#qz').open)openQ(id,true)});
+pull().then(()=>{toNow();const id=sessionStorage.getItem(QKEY);if(id&&T()&&!$('#qz').open)openQ(id,true)});
 
-
-fetch('cat-2027.md').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
- const all=Cat.parse(t),rest=e=>e.type=='rest';REST=new Set(all.filter(rest).map(e=>e.date));E=all.filter(e=>!rest(e));$('#ph').insertAdjacentHTML('beforeend',[...new Set(E.map(e=>e.phase))].map(p=>`<option>${esc(p)}</option>`).join(''));$('#exp').disabled=false;$('#sum2').hidden=true;$('#prog').hidden=false;render();$('#mapw').scrollLeft=($('#map .now')?.offsetLeft||0)-$('#mapw').offsetLeft-200;
-}).catch(()=>{$('#sum2').textContent='Could not load the calendar. Check your connection and reload'});
 </script></body></html>

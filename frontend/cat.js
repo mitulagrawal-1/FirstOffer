@@ -1,74 +1,22 @@
-/* CAT plan logic without the page: parse cat-2027.md, lay the work out around rest and missed days, write the .ics file. Also loaded by tests/cat.test.js */
+/* CAT logic without the page: the daily log, topics, mocks and the question bank's groups. Also loaded by index.html and tests/cat.test.js */
 const Cat = (() => {
-  const COLS = ['date', 'day', 'section', 'phase', 'type', 'title', 'details'];
-  // every table row that starts with a date is one item; rows of type rest mark the planned rest days
-  const parse = md => md.split(/\r?\n/).filter(l => /^\| *\d{4}-\d\d-\d\d *\|/.test(l)).map((l, i) => {
-    const c = l.split('|').slice(1, -1).map(x => x.trim());
-    return { i, ...Object.fromEntries(COLS.map((k, n) => [k, c[n] || ''])) };
-  });
-  const key = e => `${e.date} ${e.title}`; // the planned date, so ticks survive a move
+  const START = '2026-12-21', EXAM = '2027-11-28'; // the activity map's first day, and CAT 2027
   const ist = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const add = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 
-  // full papers, mocks, the exam and admin reminders belong to their date; everything else is a day's pair that can slide
-  const pinned = e => e.section == 'Full test' || e.type == 'admin';
-  /* Where each month's pairs fall: one pair per study day, in order. Adding a rest day slides the later pairs along and
-     doubles up at the end of the month; taking one away frees the end of the month */
-  function slots(E, off, end) {
-    const months = {}, busy = new Set(E.filter(e => e.section == 'Full test').map(e => e.date)), to = {};
-    for (const e of E) if (!pinned(e)) (months[e.date.slice(0, 7)] ||= new Set()).add(e.date);
-    for (const [m, set] of Object.entries(months)) {
-      const free = []; for (let d = m + '-01'; d.slice(0, 7) == m && d <= end; d = add(d, 1)) if (d >= E[0].date && !busy.has(d) && !off(d)) free.push(d);
-      const extra = Math.max(0, set.size - free.length), single = free.length - extra;
-      [...set].sort().forEach((d, k) => { to[d] = free[k < single ? k : Math.max(0, single) + Math.floor((k - single) / 2)] || free.at(-1) || d });
-    }
-    return to;
+  // the log of someone who used the question bank before there was one: their scores, by day
+  const seed = topics => { const log = {}; for (const v of Object.values(topics)) for (const x of v.q || []) { const l = log[ist(x.at)] ||= { a: 0 }; l.a += x.n } return log };
+  /* questions a day: {date: {a: in the question bank, o: elsewhere, m: in mocks, n: all}}, only days with some.
+     A day's mock questions are the number typed in, else what the mock log says was attempted */
+  function counts({ log, topics, mocks }) {
+    const out = {}, day = d => out[d] ||= { a: 0, o: 0, m: 0 };
+    for (const m of mocks) if (m.date) day(m.date).m += ['VARC', 'DILR', 'QA'].reduce((s, k) => s + (m[k].a || 0), 0);
+    for (const [d, l] of Object.entries(log || seed(topics))) Object.assign(day(d), l);
+    for (const [d, x] of Object.entries(out)) if (!(x.n = x.a + x.o + x.m)) delete out[d];
+    return out;
   }
-  /* E: items without the rest rows. Unfinished work from past days goes to the next study day.
-     Adds on (date), late (missed) and from (the day it was carried from, '' otherwise) */
-  function place(E, S, today, planned) {
-    const exam = E.find(e => e.type == 'exam'), end = exam ? add(exam.date, -1) : E.at(-1).date, now = today < end ? today : end; // nothing is carried onto exam day
-    const off = d => S.rest[d] ?? planned.has(d), next = d => { while (d < end && off(d)) d = add(d, 1); return d }, to = slots(E, off, end);
-    return E.map(e => {
-      if (e.type == 'exam') return { ...e, on: e.date, late: false, from: '' };
-      const due = e.type == 'admin' ? e.date : pinned(e) ? next(e.date) : to[e.date], t = S.done[key(e)];
-      if (t) { const on = ist(t) < end ? ist(t) : end; return { ...e, on, late: false, from: due < on ? due : '' } } // done: keep it on the day it was done
-      const late = due < now;
-      return { ...e, on: late ? next(now) : due, late, from: late ? due : pinned(e) && due != e.date ? e.date : '' };
-    }).sort((a, b) => a.on.localeCompare(b.on) || !!a.from - !!b.from || a.i - b.i);
-  }
-
-  // days: {date: items done}. Days in a row with something done; a rest day, or today before anything is done, does not break it
-  function streak(days, off, today) {
-    const first = Object.keys(days).sort()[0]; let n = 0;
-    for (let d = today; first && d >= first; d = add(d, -1)) if (days[d]) n++; else if (d != today && !off(d)) break;
-    return n;
-  }
-
-  /* AI resources */
-  const study = e => e.type != 'admin' && e.type != 'exam'; // reminders and the exam itself have nothing to learn
-  const ytid = u => (String(u).match(/^https?:\/\/(?:(?:www|m)\.)?(?:youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/) || [])[1] || '';
-  // models recall wrong video ids, so the real title has to share a word with the one asked for
-  const words = s => new Set(String(s).toLowerCase().match(/[\p{L}\p{N}]{4,}/gu));
-  const alike = (a, b) => { const w = words(b); return [...words(a)].some(x => w.has(x)) };
-
-  const txt = s => s.replace(/[\;,]/g, '\\$&').replace(/\n/g, '\\n');
-  const fold = l => l.match(/.{1,70}/gu).join('\r\n ');
-  // items as returned by place, each an all-day entry
-  function ics(items, now = new Date()) {
-    const d = s => s.replace(/-/g, ''), stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ResumeForge//CAT 2027//EN', 'CALSCALE:GREGORIAN',
-      ...items.flatMap(e => ['BEGIN:VEVENT', `UID:${key(e).replace(/[^a-z0-9]+/gi, '-')}@resumeforge`, 'DTSTAMP:' + stamp,
-        'DTSTART;VALUE=DATE:' + d(e.on), 'DTEND;VALUE=DATE:' + d(add(e.on, 1)),
-        'SUMMARY:' + txt(e.title), 'DESCRIPTION:' + txt(e.details), 'CATEGORIES:' + txt(e.section), 'END:VEVENT']),
-      'END:VCALENDAR', ''].map(l => l && fold(l)).join('\r\n');
-  }
-  /* what an old browser-only copy adds to the server's state: ticks the server lacks, and its rest days only if the server has none */
-  const merge = (local, server) => {
-    const done = {}; for (const [k, at] of Object.entries(local?.done || {})) if (!(k in server.done) && Number.isSafeInteger(at)) done[k] = at;
-    const r = local?.rest, rest = r && Object.keys(r).length && !Object.keys(server.rest).length ? r : undefined;
-    return rest ? { done, rest } : { done };
-  };
+  // days: {date: anything}. Days in a row up to today; today before anything is done does not break it
+  function streak(days, today) { let n = 0; for (let d = days[today] ? today : add(today, -1); days[d]; d = add(d, -1)) n++; return n }
 
   /* Topic tracker and mock log. The syllabus: [section, area, topic, subtopics]; a topic's id is its slug, so renaming one drops its ticks */
   const TOPICS = [
@@ -162,17 +110,6 @@ const Cat = (() => {
   // mistakes still to re-solve whose revisit day (a week after the mock) has come: [{m, x, i, on}], oldest first
   const due = (mocks, today) => mocks.flatMap(m => m.date ? m.mistakes.map((x, i) => ({ m, x, i, on: add(m.date, 7) })) : [])
     .filter(d => !d.x.ok && d.on <= today).sort((a, b) => a.on.localeCompare(b.on));
-  /* From a plan task to the tracker: its section's topics (best match first), and the resource sections it draws on */
-  const TOPIC_SEC = { QA: 'QA', DILR: 'DILR', RC: 'VARC', VA: 'VARC' };
-  const STOP = new Set('set question learn method timed untimed past cat level practice the and for with each one min easy what not from then your write check after wrong answer'.split(' '));
-  const stem = s => new Set((String(s).toLowerCase().match(/[a-z]{3,}/g) || []).map(w => w.replace(/(es|s)$/, '')).filter(w => !STOP.has(w)));
-  // topics of the task's section, sorted by words shared between the task and the topic; [] for tests, reminders and the exam
-  function topicsFor(e) {
-    const sec = TOPIC_SEC[e.section]; if (!sec || !study(e)) return [];
-    const w = stem(e.title + ' ' + e.details), hits = t => [...stem(t.name + ' ' + t.sub)].filter(x => w.has(x)).length * 2 + [...stem(t.name)].filter(x => w.has(x)).length;
-    return TOPICS.filter(t => t.sec == sec).map(t => [t, hits(t)]).sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ ...t, hit: n > 0 }));
-  }
-  const RES_SEC = { QA: ['Quant'], DILR: ['DILR'], VA: ['VARC'], RC: ['Reading', 'VARC'], 'Full test': ['Mocks'] };
   const resId = r => r[1].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   /* Questions tab: five groups of topics. Reading habit has nothing to quiz */
   const QGROUPS = [['Quant', t => t.sec == 'QA'], ['LR', t => t.sec == 'DILR' && t.area != 'DI'], ['DI', t => t.area == 'DI'], ['VA', t => t.area == 'VA'], ['RC', t => t.area == 'RC']]
@@ -185,6 +122,6 @@ const Cat = (() => {
   const suggest = q => { const { r, n } = recent(q); return n < 3 ? 0 : conf(r, n) };
   // palette state of question i: a answered, m marked, am both, n seen but not answered, '' not seen yet. picks went through JSON, so a gap is null
   const qstat = ({ picks, marks, seen }, i) => (picks[i] != null ? 'a' : '') + (marks[i] ? 'm' : '') || (seen[i] ? 'n' : '');
-  return { merge, parse, key, ist, add, place, streak, ics, study, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf, recent, suggest, qstat };
+  return { START, EXAM, ist, add, seed, counts, streak, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, resId, QGROUPS, conf, recent, suggest, qstat };
 })();
 if (typeof module != 'undefined') module.exports = Cat;

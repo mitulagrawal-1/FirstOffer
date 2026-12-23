@@ -90,7 +90,7 @@
  </div>
 </main>
 <div id=auth hidden>
- <form id=af novalidate><div class=wm>ResumeForge</div><p class=about>A study desk for placements and the CAT. Practise LeetCode by sheet, follow a day-by-day CAT plan, turn your notes into questions and build your resume.</p><h2 id=at>Log in</h2>
+ <form id=af novalidate><div class=wm>ResumeForge</div><p class=about>A study desk for placements and the CAT. Practise LeetCode by sheet, practise CAT questions, turn your notes into questions and build your resume.</p><h2 id=at>Log in</h2>
   <label>Email<input id=em type=email required autocomplete=email placeholder="you@example.com"></label>
   <label>Password<input id=pw type=password required minlength=8 autocomplete=current-password placeholder="At least 8 characters"></label>
   <fieldset id=more hidden disabled>
@@ -116,24 +116,22 @@ function guide(){const g=checklistState(GOAL,{...F,ai:!!Shell.ai(),ext:!!documen
 $('#gsl').onclick=e=>{if(e.target.closest('[data-ai]'))Shell.aiSettings('Paste your Gemini key to turn on AI')};
 $('#gsx').onclick=()=>{localStorage.setItem(hid(),'1');$('#gs').hidden=true};
 addEventListener('aichange',guide);
-/* today in the CAT plan, placed the way cat.html places it */
-let PLAN=null;const plan=()=>PLAN||=fetch('cat-2027.md').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const a=Cat.parse(t);return{E:a.filter(e=>e.type!='rest'),REST:new Set(a.filter(e=>e.type=='rest').map(e=>e.date))}}).catch(e=>{PLAN=null;throw e});
 const card=(href,label,title,why)=>`<section class=panel><a href="${href}"><div class=ey>${esc(label)}</div><h3>${esc(title)}</h3><p>${esc(why)}</p></a></section>`;
-function catCard(cs,P){if(!cs||!P)return card('cat.html','CAT 2027 plan','Open the plan','Could not load today\'s tasks');
- const t=Cat.ist(Date.now()),day=Cat.place(P.E,cs,t,P.REST).filter(e=>e.on==t&&e.type!='exam'),left=day.filter(e=>!cs.done[Cat.key(e)]);
- return card('cat.html','Today in the CAT plan',left[0]?.title||(day.length?'All done for today':'Nothing planned today'),day.length?`${day.length-left.length} of ${day.length} tasks done`:'Take the day off or get ahead')}
+function catCard(cs){if(!cs)return card('cat.html','CAT 2027','Open your log','Could not load your questions');
+ const t=Cat.ist(Date.now()),D=Cat.counts(cs.track),n=D[t]?.n||0,s=Cat.streak(D,t);
+ return card('cat.html','CAT 2027',n?`${n} question${n==1?'':'s'} today`:'No questions yet today',s?`${s}-day streak`:'Do one to start a streak')}
 const DN={E:'Easy',M:'Medium',H:'Hard'};
 const bar=(label,n,of,href,d)=>{const inner=`<b${d?` class="dif ${d}"`:''}>${esc(label)}</b><s class="meter${d?' '+d:''}"><i style="width:${of?n/of*100:0}%"></i></s><em>${n}/${of}</em>`;return `<li>${href?`<a href="${href}">${inner}</a>`:`<div>${inner}</div>`}</li>`};
 const btn=(href,key,label,p)=>`<a class="b${p?' p':''}" href="${href}" data-k=${key}>${esc(label)}<kbd>${key.toUpperCase()}</kbd></a>`;
 
 async function render(){
  $('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(new Date());
- const[q,p,r,me,c,st,pl]=await Promise.allSettled([Shell.api('GET','sheet/mine'),Shell.api('GET','solved'),API('GET','/api/resumes'),Shell.api('GET','me'),Shell.api('GET','me/cat'),Shell.api('GET','study'),plan()]);
+ const[q,p,r,me,c,st]=await Promise.allSettled([Shell.api('GET','sheet/mine'),Shell.api('GET','solved'),API('GET','/api/resumes'),Shell.api('GET','me'),Shell.api('GET','me/cat'),Shell.api('GET','study')]);
  if(q.reason?.status==401)return logout();
  const v=x=>x.status=='fulfilled'?x.value:null;GOAL=v(me)?.goal;document.body.dataset.goal=GOAL||'';
- F={follow:!!v(q)?.sheet,link:!!v(q)?.account?.verified,cat:!!Object.keys(v(c)?.done||{}).length,study:!!v(st)?.some(f=>f.docs),resume:!!v(r)?.length};guide();
+ F={follow:!!v(q)?.sheet,link:!!v(q)?.account?.verified,cat:!!v(c)&&!!(Object.keys(v(c).done).length||Object.keys(Cat.counts(v(c).track)).length),study:!!v(st)?.some(f=>f.docs),resume:!!v(r)?.length};guide();
  const f0=v(st)?.[0];
- $('#next').innerHTML=(GOAL!='jobs'?catCard(v(c),v(pl)):'')+(f0?card('study.html#'+f0.id,'Study folder',f0.name,`${f0.docs} document${f0.docs==1?'':'s'}`):'');
+ $('#next').innerHTML=(GOAL!='jobs'?catCard(v(c)):'')+(f0?card('study.html#'+f0.id,'Study folder',f0.name,`${f0.docs} document${f0.docs==1?'':'s'}`):'');
  const L=r.status=='fulfilled'?r.value.slice().sort((a,b)=>b.updated-a.updated):[];
  $('#res').innerHTML=L.slice(0,3).map((x,i)=>`<li><a href="resume.html#${encodeURIComponent(x.id)}"${i?'':' data-k=e'}><span>${esc(x.title||'Untitled resume')}</span><small>Edited ${Shell.ago(x.updated)}</small>${i?'':'<kbd>E</kbd>'}</a></li>`).join('')||none(r.status=='fulfilled'?'No resumes yet':'Could not load your resumes');
  if(q.status!='fulfilled'||p.status!='fulfilled'){$('#th').textContent='Could not load your progress';$('#twhy').textContent='Check your connection and try again';$('#acts').innerHTML='<button class="b p" id=retry>Try again</button>';$('#retry').onclick=render;return}

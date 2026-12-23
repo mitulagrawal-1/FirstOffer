@@ -15,10 +15,10 @@ const HELP = {
     terms: ['sheet', 'follow', 'session', 'link', 'accepted', 'difficulty']
   },
   cat: {
-    name: 'CAT 2027 plan', href: 'cat.html',
-    about: 'A day-by-day study plan for CAT 2027, with AI resources and quizzes for each task',
-    how: ['Each day lists its tasks. Tick a task when you finish it', 'Unfinished tasks carry over to the next study day', 'Make a day a rest day and its tasks move to the following days', 'Open AI resources for notes and links on a task, or AI quiz to test yourself', 'Plan days follow India time, the same as the exam'],
-    terms: ['cat', 'qa', 'varc', 'rc', 'va', 'dilr', 'mock', 'checkpoint', 'phase', 'rest', 'carry']
+    name: 'CAT 2027', href: 'cat.html',
+    about: 'CAT practice questions, a daily count of what you did, and your topics and mocks',
+    how: ['Pick a subtopic in Questions to get a question you have not done', 'Daily log counts those for you. Add the questions you did elsewhere and in mocks', 'The darker a day on the map, the more questions you did', 'Tick Need to get better at this to come back to a question later', 'Days follow India time, the same as the exam'],
+    terms: ['cat', 'qa', 'varc', 'rc', 'va', 'dilr', 'mock']
   },
   study: {
     name: 'Study folders', href: 'study.html',
@@ -35,7 +35,7 @@ const HELP = {
   friends: {
     name: 'Friends', href: 'friends.html',
     about: 'See what your friends finished today and study together',
-    how: ['Add a friend by the email they signed up with', 'Friends see your name and what you finished today: problems, CAT tasks and focus sessions', 'Invite a friend to your focus lobby from their card'],
+    how: ['Add a friend by the email they signed up with', 'Friends see your name and what you finished today: problems, CAT questions and focus sessions', 'Invite a friend to your focus lobby from their card'],
     terms: ['lobby']
   },
   resume: {
@@ -72,10 +72,7 @@ const GLOSSARY = {
   va: { term: 'VA', def: 'Verbal Ability: summaries, sentence order and odd sentence out' },
   dilr: { term: 'DILR', def: 'Data Interpretation and Logical Reasoning: sets of puzzles and charts' },
   mock: { term: 'Mock', def: 'A full practice exam under exam timing, followed by analysis of what went wrong' },
-  checkpoint: { term: 'Checkpoint', def: 'A timed test with a target score. If you miss the target, it says what to revise before moving on' },
-  phase: { term: 'Phase', def: 'A stretch of the plan with one focus: Setup, Foundations, Application, Mocks and the Final stretch' },
-  rest: { term: 'Rest day', def: 'A day without tasks. Making a day a rest day moves its tasks to the following days' },
-  carry: { term: 'Carried over', def: 'A task not ticked on its day moves to the next study day' },
+
   pomodoro: { term: 'Focus timer', def: 'Also called Pomodoro: focus for a set time, then take a short break. Four sessions earn a longer break' },
   lobby: { term: 'Lobby', def: 'A shared focus timer. Everyone in it starts, pauses and takes breaks together' },
   ats: { term: 'ATS check', def: 'Applicant tracking systems scan resumes for a job’s keywords. This check scores yours against a job description' },
@@ -91,11 +88,11 @@ const GLOSSARY = {
 /* Getting started on Today. goals: who sees it; desktop: needs Chrome or Edge on a computer (on phones it shows but does not count).
    do: a link, or 'ai' to open the AI settings dialog in place */
 const CHECKLIST = [
-  { id: 'ai', name: 'Turn on AI', why: 'Hints, resume fixes, CAT notes and study folders use your own free Gemini key. It is saved in this browser only', do: 'ai', goals: ['jobs', 'cat', 'both'] },
+  { id: 'ai', name: 'Turn on AI', why: 'Hints, resume fixes and study folders use your own free Gemini key. It is saved in this browser only', do: 'ai', goals: ['jobs', 'cat', 'both'] },
   { id: 'follow', name: 'Follow a LeetCode sheet', why: 'Today then shows its next problem each day', do: 'sheet.html', goals: ['jobs', 'both'] },
   { id: 'link', name: 'Link your LeetCode account', why: 'So problems you solve on LeetCode count here by themselves', do: 'sheet.html#link', goals: ['jobs', 'both'] },
   { id: 'ext', name: 'Add the browser extension', why: 'It marks problems complete and gives AI hints on the LeetCode page', do: 'welcome.html#set', goals: ['jobs', 'both'], desktop: true },
-  { id: 'cat', name: 'Tick your first CAT task', why: 'The plan moves unfinished tasks on, so ticking them keeps it right', do: 'cat.html', goals: ['cat', 'both'] },
+  { id: 'cat', name: 'Do your first CAT question', why: 'Each one fills in your activity map', do: 'cat.html#q', goals: ['cat', 'both'] },
   { id: 'study', name: 'Add a document to a study folder', why: 'Turn your own notes or PDFs into study notes and questions', do: 'study.html#new', goals: ['jobs', 'cat', 'both'] },
   { id: 'resume', name: 'Start a resume', why: 'Build it once and keep it up to date as you go', do: 'resume.html#new', goals: ['jobs', 'cat', 'both'] }
 ];

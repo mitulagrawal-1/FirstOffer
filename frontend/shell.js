@@ -25,7 +25,7 @@ const Shell = (() => {
     document.body.insertAdjacentHTML('afterbegin', `<a class=skip href="#main">Skip to content</a><nav id=side aria-label=Main>
       <a class=wm href="./">ResumeForge</a>
       <button class="b g i" id=mnu aria-label=Menu aria-expanded=false aria-controls=side>${ic('menu')}</button>
-      ${nav('./', 'home', 'home', 'Today')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027 plan')}${nav('study.html', 'study', 'folder', 'Study folders')}${nav('pomodoro.html', 'pomo', 'clock', 'Focus timer')}${nav('resume.html', 'resume', 'file', 'Resume')}${nav('friends.html', 'friends', 'people', 'Friends')}
+      ${nav('./', 'home', 'home', 'Today')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('study.html', 'study', 'folder', 'Study folders')}${nav('pomodoro.html', 'pomo', 'clock', 'Focus timer')}${nav('resume.html', 'resume', 'file', 'Resume')}${nav('friends.html', 'friends', 'people', 'Friends')}
       <span class=side-sp></span>
       <button class=nv id=palb>${ic('find')}Search<kbd>${mod} K</kbd></button>
       ${nav('welcome.html', 'welcome', 'play', 'Help and guides')}
@@ -72,7 +72,7 @@ const Shell = (() => {
     e.innerHTML = n ? `${n}<span class=vh> waiting</span>` : '';
     return d;
   }
-  /* tell the server a CAT task or focus session was finished (POST) or unticked (DELETE), for friends to see.
+  /* tell the server a CAT question or focus session was finished (POST) or unticked (DELETE), for friends to see.
      shortcut: not sent again if it fails, so friends can miss one; add a queue if that matters */
   const done = (method, body) => { if (localStorage.getItem('rf_token')) api(method, 'activity', body).catch(() => { }) };
 
@@ -82,7 +82,7 @@ const Shell = (() => {
     const go = h => () => { location.href = h };
     const base = [
       { label: 'Today', hint: 'Page', run: go('./') }, { label: 'LeetCode sheets', hint: 'Page', run: go('sheet.html') },
-      { label: 'CAT 2027 plan', hint: 'Page', run: go('cat.html') }, { label: 'Study folders', hint: 'Page', run: go('study.html') }, { label: 'Focus timer', hint: 'Page', run: go('pomodoro.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Help and guides', hint: 'Page', run: go('welcome.html') }, { label: 'Settings', hint: 'Page', run: go('settings.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
+      { label: 'CAT 2027', hint: 'Page', run: go('cat.html') }, { label: 'Study folders', hint: 'Page', run: go('study.html') }, { label: 'Focus timer', hint: 'Page', run: go('pomodoro.html') }, { label: 'Resume', hint: 'Page', run: go('resume.html') }, { label: 'Friends', hint: 'Page', run: go('friends.html') }, { label: 'Help and guides', hint: 'Page', run: go('welcome.html') }, { label: 'Settings', hint: 'Page', run: go('settings.html') }, { label: 'AI settings', hint: 'Command', run: () => aiSettings() }, { label: 'Toggle light / dark theme', hint: 'Command', run: theme }
     ];
     return [...extra(), ...base, ...(loaded || []).map(s => ({ label: s.name, hint: s.kind == 'number' ? 'LeetCode numbers' : 'Sheet', run: go('sheet.html?s=' + s.id) }))];
   }
@@ -129,7 +129,7 @@ const Shell = (() => {
   }
   const ago = t => { const s = (Date.now() - t) / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); for (const [u, n] of [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return f.format(-Math.floor(s / n), u); return 'just now' };
   /* AI settings: one Gemini key and a model per feature, saved per account in this browser. Pages read Shell.ai() and listen for 'aichange' */
-  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'LeetCode hints', 'Help with AI in the LeetCode extension'], ['res', 'CAT resources', 'AI resources and their chat on a CAT task'], ['study', 'Study folders', 'Notes and questions from your documents']];
+  const USES = [['quick', 'Quick fixes', 'Rewriting one resume line'], ['deep', 'Analysis', 'ATS check, job match and resume import'], ['hint', 'LeetCode hints', 'Help with AI in the LeetCode extension'], ['study', 'Study folders', 'Notes and questions from your documents']];
   // picked when the key has it, and assumed for keys saved before the feature existed
   const PREFER = { hint: 'gemini-2.5-flash', res: 'gemini-3.5-flash-lite' };
   const aiStore = () => 'rf_ai_' + localStorage.getItem('rf_email');
@@ -143,7 +143,7 @@ const Shell = (() => {
   const mrank = (m, u) => {
     if (/tts|image|audio|live|embed|vision|robotics|computer|learnlm|gemma|aqa/i.test(m)) return -1;
     const v = parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
-    const f = /pro/.test(m) ? (u == 'deep' ? 3 : 0) : /lite/.test(m) ? (u == 'quick' || u == 'res' ? 3 : 0) : /flash/.test(m) ? (u == 'deep' ? 1 : u == 'hint' || u == 'study' ? 3 : 2) : 0;
+    const f = /pro/.test(m) ? (u == 'deep' ? 3 : 0) : /lite/.test(m) ? (u == 'quick' ? 3 : 0) : /flash/.test(m) ? (u == 'deep' ? 1 : u == 'hint' || u == 'study' ? 3 : 2) : 0;
     return f * 100 + v * 10 + (/preview|exp/.test(m) ? 0 : 1);
   };
   let MODELS = [], loadedFor = '';
