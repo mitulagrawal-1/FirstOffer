@@ -141,11 +141,17 @@ test('questions: five groups cover every topic but the reading habit once; confi
   assert.deepEqual([[8, 8], [7, 8], [6, 8], [4, 8], [3, 8], [2, 8], [0, 5]].map(([r, n]) => Cat.conf(r, n)), [5, 5, 4, 3, 2, 1, 1]);
 });
 
-test('ready questions: every topic in the Questions tab has a set that can be shown, timed and marked', () => {
-  const B = require('../backend/cat-questions.json');
-  assert.deepEqual(Object.keys(B).sort(), Cat.QGROUPS.flatMap(g => g.topics.map(t => t.id)).sort());
-  for (const [id, z] of Object.entries(B)) {
-    assert.ok(z.min > 0 && typeof z.passage == 'string' && z.table.every(r => r.length == z.table[0].length) && z.questions.length, id);
-    for (const q of z.questions) assert.ok(q.q && q.why && q.options.length == 4 && new Set(q.options).size == 4 && q.options[q.answer], id);
+test('question bank: every topic in the Questions tab has entries that can be shown, timed and marked', () => {
+  const dir = path.join(__dirname, '../backend/cat-questions'), one = g => ['Quant', 'VA'].includes(g.name);
+  assert.deepEqual(fs.readdirSync(dir).sort(), Cat.QGROUPS.flatMap(g => g.topics.map(t => t.id + '.json')).sort());
+  for (const g of Cat.QGROUPS) for (const { id } of g.topics) {
+    const a = JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
+    assert.ok(a.length >= (one(g) ? 30 : 10), id + ' has ' + a.length);
+    a.forEach((z, i) => {
+      const at = `${id} #${i + 1}`;
+      assert.ok(z.min > 0 && typeof z.passage == 'string' && z.table.every(r => r.length == z.table[0].length), at);
+      assert.ok(one(g) ? z.questions.length == 1 : z.passage && z.questions.length >= 3, at);
+      for (const q of z.questions) assert.ok(q.q && q.why && q.options.length == 4 && new Set(q.options).size == 4 && q.options[q.answer], at);
+    });
   }
 });

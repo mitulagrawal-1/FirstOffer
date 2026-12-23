@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { Pool, types } = require('pg');
 const { randomUUID } = require('crypto');
+const fs = require('fs'), path = require('path');
 const rooms = require('./rooms');
 const leetcode = require('./leetcode');
 const practice = require('./practice');
@@ -178,11 +179,14 @@ app.put('/api/cat/:id', requireAuth, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
-/* ready-made questions for the Questions tab, the same for everyone; no AI key needed */
+/* The question bank of the Questions tab, the same for everyone; no AI key needed. Read only when someone presses Start:
+   k random entries (a question, or a set with its questions), those in skip (seen before) only when nothing else is left */
 app.get('/api/cat-questions/:topic', requireAuth, ah(async (req, res) => {
-  const { rows } = await pool.query('SELECT json FROM cat_questions WHERE topic=$1', [req.params.topic]);
+  const k = Math.min(5, Math.max(1, parseInt(req.query.k, 10) || 1));
+  const skip = String(req.query.skip || '').split(',').filter((x) => /^\d{1,4}$/.test(x)).slice(0, 200).map(Number);
+  const { rows } = await pool.query(`SELECT n, json FROM cat_bank WHERE topic=$1 ORDER BY (n = ANY($2::int[])), random() LIMIT $3`, [req.params.topic, skip, k]);
   if (!rows.length) return res.status(404).json({ error: 'No ready questions for this topic yet' });
-  res.json(rows[0].json);
+  res.json(rows.map((r) => ({ n: r.n, ...r.json })));
 }));
 
 /* Study folders: documents (as text chunks with embeddings) and the notes and question sets made from them */
@@ -655,7 +659,8 @@ app.use((err, req, res, next) => {
       title TEXT, json TEXT NOT NULL, updated BIGINT, PRIMARY KEY(id, user_id));
     CREATE TABLE IF NOT EXISTS cat_ai(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL,
       json JSONB NOT NULL, updated BIGINT, PRIMARY KEY(user_id, id));
-    CREATE TABLE IF NOT EXISTS cat_questions(topic TEXT PRIMARY KEY, json JSONB NOT NULL);
+    DROP TABLE IF EXISTS cat_questions; -- replaced by cat_bank; held only a copy of the seed file
+    CREATE TABLE IF NOT EXISTS cat_bank(topic TEXT NOT NULL, n INTEGER NOT NULL, json JSONB NOT NULL, PRIMARY KEY(topic, n));
     CREATE TABLE IF NOT EXISTS friends(a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       ok BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY(a, b));
     CREATE UNIQUE INDEX IF NOT EXISTS friends_pair ON friends(LEAST(a,b), GREATEST(a,b));
@@ -694,8 +699,14 @@ app.use((err, req, res, next) => {
     SELECT slug,num,title,difficulty,topic FROM jsonb_to_recordset($1::jsonb)
       AS x(slug TEXT, num INTEGER, title TEXT, difficulty TEXT, topic TEXT)
     ON CONFLICT(slug) DO UPDATE SET num=EXCLUDED.num WHERE problems.num IS NULL`, [JSON.stringify(require('./problems.json'))]);
-  // CAT questions: cat-questions.json is the source, so a corrected question there replaces the stored one
-  await pool.query(`INSERT INTO cat_questions(topic,json) SELECT key,value FROM jsonb_each($1::jsonb)
-    ON CONFLICT(topic) DO UPDATE SET json=EXCLUDED.json`, [JSON.stringify(require('./cat-questions.json'))]);
+  // The CAT question bank: the files are the source (one per topic, an entry's place, from 1, is its n), so corrections there replace what is stored.
+  // One file at a time, and unchanged entries are not rewritten, to keep the start light
+  const bank = path.join(__dirname, 'cat-questions');
+  for (const f of fs.readdirSync(bank)) {
+    const json = fs.readFileSync(path.join(bank, f), 'utf8'), topic = f.replace(/\.json$/, '');
+    await pool.query(`INSERT INTO cat_bank(topic,n,json) SELECT $1,i,v FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS x(v,i)
+      ON CONFLICT(topic,n) DO UPDATE SET json=EXCLUDED.json WHERE cat_bank.json IS DISTINCT FROM EXCLUDED.json`, [topic, json]);
+    await pool.query('DELETE FROM cat_bank WHERE topic=$1 AND n > jsonb_array_length($2::jsonb)', [topic, json]);
+  }
   app.listen(PORT, () => console.log(`API listening on ${PORT}`));
 })().catch((e) => { console.error('Startup failed:', e.message); process.exit(1); });

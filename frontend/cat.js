@@ -188,9 +188,9 @@ const Cat = (() => {
   }
   const RES_SEC = { QA: ['Quant'], DILR: ['DILR'], VA: ['VARC'], RC: ['Reading', 'VARC'], 'Full test': ['Mocks'] };
   const resId = r => r[1].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  /* Questions tab: five groups of topics, each with the quiz size of its CAT section (a SIZE key in the page). Reading habit has nothing to quiz */
-  const QGROUPS = [['Quant', 'QA', t => t.sec == 'QA'], ['LR', 'DILR', t => t.sec == 'DILR' && t.area != 'DI'], ['DI', 'DILR', t => t.area == 'DI'], ['VA', 'VA', t => t.area == 'VA'], ['RC', 'RC', t => t.area == 'RC']]
-    .map(([name, size, f]) => ({ name, size, topics: TOPICS.filter(f) }));
+  /* Questions tab: five groups of topics. Reading habit has nothing to quiz */
+  const QGROUPS = [['Quant', t => t.sec == 'QA'], ['LR', t => t.sec == 'DILR' && t.area != 'DI'], ['DI', t => t.area == 'DI'], ['VA', t => t.area == 'VA'], ['RC', t => t.area == 'RC']]
+    .map(([name, f]) => ({ name, topics: TOPICS.filter(f) }));
   // suggested confidence from a quiz: 85%+ 5, 70%+ 4, 50%+ 3, 30%+ 2, else 1
   const conf = (right, total) => { const p = right / total; return p >= .85 ? 5 : p >= .7 ? 4 : p >= .5 ? 3 : p >= .3 ? 2 : 1 };
   return { merge, parse, key, ist, add, place, streak, ics, study, quiz, best, score, ytid, alike, TOPICS, STAGES, MISTAKES, RESOURCES, total, due, topicsFor, RES_SEC, resId, QGROUPS, conf };

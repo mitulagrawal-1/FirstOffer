@@ -78,7 +78,7 @@
 .msg{white-space:pre-wrap}.msg.me{margin-left:auto!important;width:fit-content;max-width:80%!important;padding:8px 12px;border-radius:8px;background:var(--s2)}
 #chat{display:flex;gap:8px;margin-top:16px}#chat input{flex:1;min-width:0;font-size:15px}
 .err{color:var(--bad)}
-.psg{white-space:pre-wrap;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.psg{white-space:pre-wrap;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}fieldset .psg,fieldset .tw{clear:both;margin:0 0 12px}
 .tw{overflow-x:auto}.tw table{border-collapse:collapse;font-size:14px;line-height:20px}.tw th,.tw td{padding:6px 12px;border:1px solid var(--line2);text-align:left}.tw th{background:var(--s2);font-weight:500}
 .qd fieldset{margin:0;padding:16px 0;border:0;border-top:1px solid var(--line);min-width:0}.qd legend{float:left;width:100%;max-width:72ch;margin-bottom:8px;padding:0;white-space:pre-wrap;font-weight:500}
 .qd .op{clear:both;display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid transparent;border-radius:8px;cursor:pointer}.qd .op:hover{background:var(--s2)}
@@ -115,7 +115,6 @@
 .tu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:72ch;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:20px;color:var(--tx2)}.tu b{font-weight:500;color:var(--tx)}.tu select{min-height:32px;max-width:100%}.tu .chk{font-size:13px}.tu .chk input{width:16px;height:16px}
 .day p.src,.src{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--tx2)}#ed .src{margin:0 0 12px}
 .rc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:6px}.rc select{min-height:32px}.rc .chk{font-size:13px}
-.glog{margin:12px 0;font:12px/18px var(--mono);color:var(--tx2)}.glog summary{cursor:pointer;font:500 13px/20px var(--sans,inherit);color:var(--tx)}.glog ol{margin:6px 0 0;padding-left:36px;max-height:240px;overflow:auto}.glog li{margin:2px 0;overflow-wrap:anywhere}
 .ql{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .qt{display:grid;gap:2px;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
 .qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font:12px/16px var(--mono);color:var(--tx2)}.qt.weak span{color:var(--bad)}
@@ -143,7 +142,7 @@
    <div class=tools><h2>Topic tracker</h2><span class=muted>Tick each stage as you finish it. Confidence: 1 = lost, 5 = can teach it</span><span class=sp></span><label class=chk><input type=checkbox id=weak>Only weak topics (confidence 1–2)</label></div>
    <div id=topics><p class=muted role=status>Loading your tracker</p></div></section></div>
   <div role=tabpanel id=p-q aria-labelledby=t-q class=tp hidden><section class=panel>
-   <div class=tools><h2>Questions</h2><span class=muted>Pick a subtopic and answer its ready question, or have AI write a longer timed quiz that also sets your confidence</span></div>
+   <div class=tools><h2>Questions</h2><span class=muted>Pick a subtopic and take a timed quiz. Your score sets its confidence</span></div>
    <div id=qs></div></section></div>
   <div role=tabpanel id=p-mocks aria-labelledby=t-mocks class=tp hidden><div id=mockov></div><section class=panel>
    <div class=tools><h2>Mock log</h2><span class=muted>Log every full mock, then its mistakes. Analysis should take longer than the mock</span><span class=sp></span><button class="b p" id=addm disabled>Add mock</button></div>
@@ -290,27 +289,17 @@ const ROWS={};let A=null; // A: what the dialog shows {e,k,kind,btn}
 async function api(method,path,body){
  const r=await fetch((window.API_URL||'')+'/api/'+path,{method,keepalive:path=='activity',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('rf_token')},body:body&&JSON.stringify(body)}).catch(()=>{throw new Error('Could not reach the server')});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong ('+r.status+')'),{log:j.log});return j}
-/* the server moves to the next model when one is overloaded: the person's own CAT quiz, CAT questions and hints models */
-/* Quiz requests take turns across the person's own models (CAT questions, CAT quiz, hints), so no one model gets several in a row.
+/* Quiz requests take turns across the person's own models (CAT quiz, hints), so no one model gets several in a row.
    The server also moves to the next model when one is overloaded, and one busy a moment ago is tried last for 5 minutes */
 const busyTill={},turn={};
-let LOG=null; // {a: lines, on: redraw} for the quiz being written; its dialog shows the lines as they come
-const log=l=>{if(LOG){LOG.a.push(l);LOG.on()}};
 const ask=async(use,prompt,search,json=true)=>{const c=Shell.ai();if(!c)throw new Error('Add your Gemini API key in AI settings');
- const all=[...new Set([c[use],...(use=='qparse'?[c.res]:[]),c.qwrite,c.quiz,c.hint])].filter(Boolean),k=use=='quiz'?(turn[use]=(turn[use]||0)+1)-1:0,now=Date.now();
+ const all=[...new Set([c[use],c.quiz,c.hint])].filter(Boolean),k=use=='quiz'?(turn[use]=(turn[use]||0)+1)-1:0,now=Date.now();
  let order=all.map((_,i)=>all[(i+k)%all.length]);order=[...order.filter(m=>!(busyTill[m]>now)),...order.filter(m=>busyTill[m]>now)];
- const[first,...rest]=order;log(`Asking ${first}${rest.length?` (backups: ${rest.slice(0,3).join(', ')})`:''}`);
- let j;try{j=await api('POST','ai',{key:c.key,model:first,prompt,json,search,fallback:rest.slice(0,3)})}catch(e){(e.log||[]).forEach(log);throw e}
- (j.log||[]).forEach(log);if(j.model!=first)busyTill[first]=Date.now()+3e5;
- const r=j.result||{},cut=(t,n=90)=>{t=String(t??'');return t.length>n?t.slice(0,n)+'…':t},did=use=='qparse'?'parsed':'wrote';
- log(typeof r=='string'?`${j.model} wrote ${r.length} characters of text: “${cut(r.replace(/\s+/g,' '),140)}”`:Array.isArray(r.questions)?`${j.model} ${did} ${r.questions.length} question${r.questions.length==1?'':'s'}, first: “${cut(r.questions[0]?.q)}”`:r.passage?`${j.model} ${did} the ${/data set/.test(prompt)?'data set':'passage'}: “${cut(r.passage)}”`:`${j.model} answered`);
+ const[first,...rest]=order;
+ const j=await api('POST','ai',{key:c.key,model:first,prompt,json,search,fallback:rest.slice(0,3)});
+ if(j.model!=first)busyTill[first]=Date.now()+3e5;
  return j};
-/* the Questions tab writes a quiz in two steps: one model writes plain text, a second (parse: its AI setting) turns it into JSON.
-   Without parse one model does both, as the plan tasks' quiz does */
-async function gen(use,task,shape,parse){
- if(!parse)return(await ask(use,`${task}\nReturn JSON: ${shape}\n${PLAIN}`)).result;
- const{result:text}=await ask(use,`${task}\nWrite it as plain text with clear labels: a passage or data set with its table rows and notes, or for each question the question, its four options, the correct option and the worked solution. ${PLAIN}`,false,false);
- return(await ask(parse,`Turn the text below into JSON in exactly this shape: ${shape}\nCopy the wording exactly. Do not solve, add or change anything. Leave out any question without four options or a clear correct option.\n\nText:\n${text}`)).result}
+const gen=async(use,task,shape)=>(await ask(use,`${task}\nReturn JSON: ${shape}\n${PLAIN}`)).result;
 const arr=x=>Array.isArray(x)?x.filter(Boolean):[];
 async function save(k){const{res,chat,quiz,tries}=ROWS[k];ROWS[k].unsaved='';
  try{await api('PUT','cat/'+encodeURIComponent(k),{data:{res,chat:chat.slice(-40),quiz,tries}})}catch(e){ROWS[k].unsaved='Not saved: '+e.message}if(A?.k==k)draw()}
@@ -362,13 +351,13 @@ const EXTRA={RC:['Write one original passage of 400-500 words on this topic, at 
 const QSHAPE='{"questions":[{"q":"question","why":"worked solution that reaches the answer","options":["four different options, without letters"],"answer":0}]}\n"answer" is the index (0-3) of the one correct option.';
 // the passage or data set first, then the questions in batches of up to 5
 // use: the AI setting; txt: what the quiz is about; sec: a SIZE key; old: questions not to repeat; say: progress text; level: what to test
-async function writeQuiz(use,txt,sec,old,say,level='what this task teaches, at the level its phase calls for, up to real CAT difficulty',parse){
+async function writeQuiz(use,txt,sec,old,say,level='what this task teaches, at the level its phase calls for, up to real CAT difficulty'){
  const[n]=SIZE[sec]||[10,18],qs=[];let set={};
- if(EXTRA[sec]){if(n>5||parse)say(sec=='RC'?'Writing the passage':'Writing the data set');set=await gen(use,`${txt}\n\n${EXTRA[sec][0]}`,EXTRA[sec][1],parse);if(!set?.passage)throw new Error('The model did not write a usable quiz; try again')}
+ if(EXTRA[sec]){if(n>5)say(sec=='RC'?'Writing the passage':'Writing the data set');set=await gen(use,`${txt}\n\n${EXTRA[sec][0]}`,EXTRA[sec][1]);if(!set?.passage)throw new Error('The model did not write a usable quiz; try again')}
  while(qs.length<n){
   const m=Math.min(5,n-qs.length),seen=old.concat(qs).map(q=>String(q?.q).slice(0,120)).join('\n');
-  if(n>5||parse)say(`Writing questions ${qs.length+1} to ${qs.length+m} of ${n}`);
-  try{const j=await gen(use,`${txt}\n\n${set.passage?`All questions are about this:\n${set.passage}\n${JSON.stringify(set.table||[])}\nNotes for you, not shown to the student: ${typeof set.notes=='string'?set.notes:JSON.stringify(set.notes||'')}\n\n`:''}Write ${m} multiple-choice questions that test ${level}. For each, work out the worked solution first and check that the correct option matches it. Spread the correct positions. Never refer to options by letter or number.${seen?`\nDo not repeat these:\n${seen}`:''}`,QSHAPE,parse);
+  if(n>5)say(`Writing questions ${qs.length+1} to ${qs.length+m} of ${n}`);
+  try{const j=await gen(use,`${txt}\n\n${set.passage?`All questions are about this:\n${set.passage}\n${JSON.stringify(set.table||[])}\nNotes for you, not shown to the student: ${typeof set.notes=='string'?set.notes:JSON.stringify(set.notes||'')}\n\n`:''}Write ${m} multiple-choice questions that test ${level}. For each, work out the worked solution first and check that the correct option matches it. Spread the correct positions. Never refer to options by letter or number.${seen?`\nDo not repeat these:\n${seen}`:''}`,QSHAPE);
    const a=arr(j?.questions).slice(0,m);if(!a.length)throw new Error('The model did not write a usable quiz; try again');qs.push(...a)
   }catch(x){if(qs.length<3)throw x;break}} // a shorter quiz is better than none
  return Cat.quiz({passage:set.passage,table:set.table,questions:qs})}
@@ -537,11 +526,10 @@ $('#mocks').addEventListener('click',async e=>{const act=e.target.closest('[data
 $('#mockov').addEventListener('change',e=>{const k=e.target.dataset.due;if(!k)return;const[id,i]=k.split(':'),m=T().mocks.find(x=>x.id==id);m.mistakes[i].ok=true;drawMocks();saveSoon()});
 
 drawRes();
-/* Questions: per subtopic, the ready question from the server (bank), or a timed AI quiz written by the "CAT questions" model from what the student asks for.
+/* Questions: per subtopic, a timed quiz from the server's question bank.
    The score is kept on the topic (q), ticks Practice and suggests its confidence, which the student can change.
    shortcut: the quiz itself lives only in this page, so a reload loses one in progress; keep it in cat_ai if people ask */
-let Q=null; // {t, g, prompt, bank, quiz, end, picks, result, busy, err, old}
-const QHINT={Quant:'Harder questions on successive discounts, or only TITA-style answers',LR:'A seating puzzle with 7 people and tricky conditions',DI:'A table with missing values to work out',VA:'Five-sentence para jumbles',RC:'A dense philosophy passage with inference questions'};
+let Q=null; // {t, g, quiz, end, picks, result, busy, err}
 const qPct=q=>Math.round(q.r/q.n*100);
 function drawQs(){const tq=t=>T()?.topics[t.id]?.q||[];let tried=0;
  $('#qs').innerHTML=Cat.QGROUPS.map(g=>{const done=g.topics.filter(t=>tq(t).length);tried+=done.length;
@@ -549,50 +537,48 @@ function drawQs(){const tq=t=>T()?.topics[t.id]?.q||[];let tried=0;
   return `<h3>${g.name}</h3><p class=tsum>${done.length} of ${g.topics.length} subtopics quizzed${best.length?`, average best ${Math.round(best.reduce((a,b)=>a+b,0)/best.length)}%`:''}</p><ul class=ql>${g.topics.map(t=>{const q=tq(t),v=T()?.topics[t.id];
    return `<li><button type=button class="qt${weakTopic(v)?' weak':''}" data-q=${t.id}><b>${esc(t.name)}</b>${t.sub?`<small>${esc(t.sub)}</small>`:''}<span>${q.length?`Best ${Math.max(...q.map(qPct))}% · last ${qPct(q.at(-1))}% · ${pl(q.length,'quiz')}`:'Not tried yet'}${v?.c?' · confidence '+v.c:''}</span></button></li>`}).join('')}</ul>`}).join('');
  $('#n-q').textContent=tried?tried+'/'+Cat.QGROUPS.reduce((a,g)=>a+g.topics.length,0):''}
-function qdraw(){if(!Q)return;const{t,g}=Q,[n,min]=SIZE[g.size],z=Q.quiz,past=T().topics[t.id]?.q||[];
+function qdraw(){if(!Q)return;const{t,g}=Q,z=Q.quiz,past=T().topics[t.id]?.q||[];
  $('#qh').innerHTML=`${esc(t.name)}<small>${g.name} quiz</small>`;
  $('#qclk').textContent='';
- const note=(Q.by&&!Q.busy?`<p class=muted>${esc(Q.by)}.</p>`:'')+(Q.log?.length?`<details class=glog${Q.busy||Q.err?' open':''}><summary>Generation log</summary><ol>${Q.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details>`:'')+(Q.busy?`<p class=muted role=status>${esc(Q.busy)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');
+ const note=(Q.busy?`<p class=muted role=status>${esc(Q.busy)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');
  let h;
  if(Q.busy)h='';
  else if(Q.result){const{r,n:tot}=Q.result,v=T().topics[t.id];
   h=`<p><b class=big>${Math.round(r/tot*100)}%</b></p><p>${r} of ${tot} right. Practice is ticked for this subtopic.</p>
-   <div class=qr><label class=chk>Confidence <select id=qconf>${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></label><span>${tot<3?'Too few questions to suggest one. Set it yourself.':'Suggested from your score. Change it if it feels wrong.'}</span></div>
+   <div class=qr><label class=chk>Confidence <select id=qconf>${['–',1,2,3,4,5].map((x,i)=>`<option value=${i}${v.c==i?' selected':''}>${x}</option>`).join('')}</select></label><span>Suggested from your score. Change it if it feels wrong.</span></div>
    <button type=button class=b data-qa=again>New quiz</button>${setHtml(z)}
-   ${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map((o,j)=>{const ok=j==q.answer,my=j==Q.picks[i];return `<div class="op${ok?' ok':my?' no':''}"><span>${esc(o)}</span>${ok||my?`<em>${[my&&'Your answer',ok&&'Correct'].filter(Boolean).join(', ')}</em>`:''}</div>`}).join('')}${Q.picks[i]==null?'<p class=muted>Not answered</p>':''}<p>${esc(q.why)}</p></fieldset>`).join('')}<p class=muted>Written by AI. If an answer looks wrong, check it.</p>`}
- else if(Q.end)h=`<form id=qrun>${setHtml(z)}${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.options.map((o,j)=>`<label class=op><input type=radio name=qq${i} value=${j}${Q.picks[i]===j?' checked':''}><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}<button class="b p">Submit quiz</button></form>`;
- else if(z)h=`<p>${pl(z.questions.length,'question')}, ${min} minutes. It is handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=start>Start</button>`;
+   ${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.table?setHtml(q):''}${q.options.map((o,j)=>{const ok=j==q.answer,my=j==Q.picks[i];return `<div class="op${ok?' ok':my?' no':''}"><span>${esc(o)}</span>${ok||my?`<em>${[my&&'Your answer',ok&&'Correct'].filter(Boolean).join(', ')}</em>`:''}</div>`}).join('')}${Q.picks[i]==null?'<p class=muted>Not answered</p>':''}<p>${esc(q.why)}</p></fieldset>`).join('')}<p class=muted>Written by AI. If an answer looks wrong, check it.</p>`}
+ else if(Q.end)h=`<form id=qrun>${setHtml(z)}${z.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.table?setHtml(q):''}${q.options.map((o,j)=>`<label class=op><input type=radio name=qq${i} value=${j}${Q.picks[i]===j?' checked':''}><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}<button class="b p">Submit quiz</button></form>`;
+ else if(z)h=`<p>${pl(z.questions.length,'question')}, ${z.min} minutes. It is handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=start>Start</button>`;
  else h=(past.length?`<p class=muted>Your scores so far: ${past.slice(-8).map(q=>qPct(q)+'%').join(', ')}</p>`:'')
-  +(Q.bank?`<h3>Ready question</h3><p>${pl(Q.bank.questions.length,'question')} in ${Q.bank.min} minutes. It is handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=bank>Start</button><h3>Longer quiz from AI</h3>`:Q.bankErr?`<p class=err role=alert>${esc(Q.bankErr)} <button type=button class="b s" data-qa=load>Try again</button></p>`:'<p class=muted role=status>Loading the ready question…</p>')
-  +`<form id=qask><label class=full>What do you want to practise? (optional)<textarea name=p rows=3 maxlength=500 placeholder="${QHINT[g.name]}">${esc(Q.prompt)}</textarea></label><p>${n} questions in ${min} minutes. The clock starts when you press Start, not now.</p><button class=b>Write my quiz</button></form>`;
- $('#qzb').innerHTML=note+h;const o=$('#qzb .glog ol');if(o)o.scrollTop=o.scrollHeight}
+  +`<p>${one(g)?'5 questions':'One set with its questions'}, picked at random from ones you have not seen. The clock starts when they load. They are handed in when the time runs out, also if you close this window.</p><button type=button class="b p" data-qa=bank>Start</button>`;
+ $('#qzb').innerHTML=note+h}
 function openQ(id){
- // a quiz running or being written on another subtopic is shown instead of starting a new one
- if(!Q||Q.t.id!=id&&!Q.end&&!Q.busy){const g=Cat.QGROUPS.find(g=>g.topics.some(t=>t.id==id));Q={t:g.topics.find(t=>t.id==id),g,prompt:'',picks:[]}}
- $('#qz').showModal();$('#qz').scrollTop=0;qdraw();if(!Q.bank)loadBank()}
-async function loadBank(){const q=Q;q.bankErr='';
- try{q.bank=await api('GET','cat-questions/'+q.t.id)}catch(e){q.bankErr=e.message}
- const p=$('#qask textarea');if(p&&Q==q)q.prompt=p.value; // keep what was typed while it loaded
- if(Q==q&&!q.quiz&&!q.busy)qdraw()}
-async function qwrite(prompt){if(!Shell.ai())return Shell.aiSettings('AI quizzes need your own Gemini API key. Add it here first.','err');
- const q=Q,{t,g}=q;q.prompt=prompt;q.err='';q.busy='Writing your quiz. This can take a minute';q.log=[];q.by='';const lg=LOG={a:q.log,on:()=>{if(Q==q)qdraw()}};qdraw();
- const txt=`CAT 2027 (Indian MBA entrance exam) topic quiz.\nSection: ${g.name}\nTopic: ${t.name}\nCovers: ${t.sub||t.name}\nWhat the student wants to practise: ${prompt||'a balanced mix of this topic'}`;
- try{q.quiz=await writeQuiz('qwrite',txt,g.size,q.old||[],x=>{q.busy=x;log(x)},'this topic at real CAT difficulty, shaped by what the student wants to practise','qparse');
-  const who=v=>[...new Set(q.log.map(l=>new RegExp('^(\\S+) '+v).exec(l)?.[1]).filter(Boolean))].join(' and ');q.by=`Written by ${who('wrote')}, parsed by ${who('parsed')}`}catch(e){q.err=e.message;log('Stopped: '+e.message)}
- if(LOG==lg)LOG=null;
- q.busy='';if(Q==q)qdraw()}
+ // a quiz running or loading on another subtopic is shown instead of starting a new one
+ if(!Q||Q.t.id!=id&&!Q.end&&!Q.busy){const g=Cat.QGROUPS.find(g=>g.topics.some(t=>t.id==id));Q={t:g.topics.find(t=>t.id==id),g,picks:[]}}
+ $('#qz').showModal();$('#qz').scrollTop=0;qdraw()}
+const one=g=>g.name=='Quant'||g.name=='VA'; // topics of single questions; the others are sets
+// Start reads the questions; opening a topic does not. Seen ones are remembered in this browser, per topic, and come back when all are used
+async function qbank(){const q=Q,id=q.t.id,k=one(q.g)?5:1;let all={};try{all=JSON.parse(localStorage.rf_catseen)||{}}catch{}
+ const seen=arr(all[id]);q.err='';q.busy='Getting your questions';qdraw();
+ try{const a=await api('GET',`cat-questions/${id}?k=${k}&skip=${seen.join()}`),ns=a.map(x=>x.n);
+  all[id]=ns.some(n=>seen.includes(n))?ns:[...seen,...ns];localStorage.rf_catseen=JSON.stringify(all);
+  q.quiz=k==1?a[0]:{passage:'',table:[],min:a.reduce((s,x)=>s+x.min,0),questions:a.flatMap(x=>x.questions.map(y=>({...y,passage:x.passage,table:x.table})))};
+  if($('#qz').open)qstart(q)}catch(e){q.err=e.message}
+ q.busy='';if(Q==q){qdraw();$('#qz').scrollTop=0}}
+const qstart=q=>{q.end=Date.now()+q.quiz.min*6e4;q.picks=[]};
 function qsubmit(){const q=Q;if(!q?.end)return;const z=q.quiz.questions,r=z.filter((x,i)=>x.answer==q.picks[i]).length,v=T().topics[q.t.id]||={s:0,c:0,n:''};
- v.q=[...(v.q||[]),{at:Date.now(),r,n:z.length}].slice(-50);v.s|=2;if(z.length>2)v.c=Cat.conf(r,z.length); // Practice is bit 1; one or two questions say too little for a confidence
- q.end=0;q.result={r,n:z.length};q.old=z;saveSoon();drawTopics();drawQs();render();qdraw();$('#qz').scrollTop=0}
+ v.q=[...(v.q||[]),{at:Date.now(),r,n:z.length}].slice(-50);v.s|=2;v.c=Cat.conf(r,z.length); // Practice is bit 1
+ q.end=0;q.result={r,n:z.length};saveSoon();drawTopics();drawQs();render();qdraw();$('#qz').scrollTop=0}
 setInterval(()=>{if(!Q?.end)return;const s=Math.ceil((Q.end-Date.now())/1000);if(s<=0)return qsubmit();if($('#qz').open){$('#qclk').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('#qclk').classList.toggle('low',s<60)}},500);
 addEventListener('beforeunload',e=>{if(Q?.end||Q?.busy)e.preventDefault()});
 $('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)});
-$('#qz').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='qask')qwrite(e.target.elements.p.value.trim());else if(e.target.id=='qrun')qsubmit()});
+$('#qz').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='qrun')qsubmit()});
 $('#qz').addEventListener('click',e=>{const a=e.target.closest('[data-qa]')?.dataset.qa;
  if(e.target.id=='qzx'||e.target==$('#qz'))return $('#qz').close();
- if(a=='load'){loadBank();qdraw()}
- else if(a=='bank'||a=='start'){if(a=='bank')Q.quiz=Q.bank;Q.end=Date.now()+(Q.quiz.min||SIZE[Q.g.size][1])*6e4;Q.picks=[];qdraw();$('#qz').scrollTop=0}
- else if(a=='again'){Q.quiz=null;Q.result=null;Q.by='';Q.log=[];qdraw()}});
+ if(a=='bank')qbank();
+ else if(a=='start'){qstart(Q);qdraw();$('#qz').scrollTop=0}
+ else if(a=='again'){Q.quiz=null;Q.result=null;qdraw()}});
 $('#qz').addEventListener('change',e=>{const m=/^qq(\d+)$/.exec(e.target.name);if(m&&Q?.end)Q.picks[m[1]]=+e.target.value;
  if(e.target.id=='qconf'){T().topics[Q.t.id].c=+e.target.value;saveSoon();drawTopics();drawQs();render()}});
 $('#qz').addEventListener('close',()=>{if(Q)document.querySelector(`[data-q="${Q.t.id}"]`)?.focus()});
