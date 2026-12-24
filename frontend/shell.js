@@ -1,11 +1,10 @@
-/* Shared app shell: sidebar, theme toggle, Ctrl/Cmd+K command palette.
+/* Shared app shell: sidebar, theme, Ctrl/Cmd+K command palette.
    Usage: Shell.init('home'|'sheet'|'cat'|'study'|'pomo'|'friends'|'resume'|'welcome'|'settings', () => [{label, hint, run}]) after <body class=shell> starts. */
 const Shell = (() => {
   const I = {
     home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', cal: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', sheet: 'M11 7h9M11 17h9M4 7l1.5 1.5L8 5.5M4 17l1.5 1.5L8 15.5', file: 'M14 3H6v18h12V7zM14 3v4h4',
-    find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
     people: 'M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 6M18 14.8c2 .8 3 2.6 3 5.2',
-    play: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l5.5-3.5z', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', key: 'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3', menu: 'M4 7h16M4 12h16M4 17h16', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', folder: 'M3 6h6l2 2h10v11H3z'
+    key: 'M14.5 9.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7zm0 0L21 3m-3 3 3 3', menu: 'M4 7h16M4 12h16M4 17h16', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', folder: 'M3 6h6l2 2h10v11H3z'
   };
   const ic = n => `<svg class=ic viewBox="0 0 24 24" aria-hidden=true><path d="${I[n]}"/></svg>`;
   const mac = /Mac|iPhone|iPad/.test(navigator.platform), mod = mac ? '⌘' : 'Ctrl';
@@ -27,17 +26,8 @@ const Shell = (() => {
       <button class="b g i" id=mnu aria-label=Menu aria-expanded=false aria-controls=side>${ic('menu')}</button>
       ${nav('./', 'home', 'home', 'Today')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('study.html', 'study', 'folder', 'Study folders')}${nav('pomodoro.html', 'pomo', 'clock', 'Focus timer')}${nav('resume.html', 'resume', 'file', 'Resume')}${nav('friends.html', 'friends', 'people', 'Friends')}
       <span class=side-sp></span>
-      <button class=nv id=palb>${ic('find')}Search<kbd>${mod} K</kbd></button>
-      ${nav('welcome.html', 'welcome', 'play', 'Help and guides')}
-      ${nav('settings.html', 'settings', 'gear', 'Settings')}
-      <button class=nv id=theme>${ic('moon')}Theme</button>
-      <button class=nv id=lo>${ic('out')}Log out</button>
-      <div class=side-who id=who></div></nav>
+      ${nav('settings.html', 'settings', 'gear', 'Settings')}</nav>
       <dialog id=pal aria-label=Search><input id=palq placeholder="Search pages and sheets, or run a command" aria-label=Search role=combobox aria-expanded=true aria-controls=pall aria-autocomplete=list autocomplete=off spellcheck=false><ul id=pall role=listbox aria-label=Results></ul></dialog>`);
-    document.getElementById('who').textContent = localStorage.getItem('rf_email') || '';
-    document.getElementById('theme').onclick = theme;
-    document.getElementById('palb').onclick = palette;
-    document.getElementById('lo').onclick = () => logout();
     const side = document.getElementById('side'), mnu = document.getElementById('mnu');
     const menu = on => mnu.setAttribute('aria-expanded', side.classList.toggle('open', on));
     mnu.onclick = () => menu(!side.classList.contains('open'));
@@ -256,5 +246,5 @@ const Shell = (() => {
     return pick;
   }
 
-  return { init, api, logout, confirm, status, term, tabs, friends, done, typing, solvedLine, ago, days, streak, tally, mod, theme, ai, aiSettings, aiForget };
+  return { init, api, logout, confirm, status, term, tabs, friends, done, typing, solvedLine, ago, days, streak, tally, mod, theme, ai, aiSettings, aiForget, palette };
 })();

@@ -412,7 +412,7 @@ async function route(){const h=decodeURIComponent(location.hash.slice(1));if(h?!
  if(h=='new'||h=='blank'){R=blank(h=='blank');show(false)}else if(hit){R=JSON.parse(hit.json);show(false)}else await dashboard()}
 addEventListener('popstate',route);
 /* persistence: REST API (Postgres on the server) */
-let TOKEN=localStorage.getItem('rf_token'),EMAIL=localStorage.getItem('rf_email');
+let TOKEN=localStorage.getItem('rf_token');
 async function API(m,u,b){const r=await fetch((window.API_URL||'')+u,{method:m,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined}).catch(()=>{throw new Error('Could not reach the server')});
  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status==401&&TOKEN)logout();throw new Error(j.error||'Request failed')}return j}
 async function loadAll(){try{list=await API('GET','/api/resumes')}catch(_){}} // offline: keep the list we have
@@ -429,11 +429,10 @@ async function dashboard(){if(dirty)await save();await loadAll();show(true);
  $('#dash').innerHTML=`<div class=dnew><button class="b p" data-a=new title="Starts with example content">${ic('plus')}New resume</button><button class=b data-a=new data-v=blank title="Starts from an empty page">Blank resume</button><button class=b data-a=imp0 title="From a PDF or LaTeX code, using your Gemini key">Import resume</button></div><p id=dmsg class=muted role=status></p><div class=grid>${cards}</div>`}
 /* login lives on the home page (index.html) */
 const logout=Shell.logout;
-async function boot(){if(!TOKEN)return location.replace('./');$('#who').textContent=EMAIL;AIC=Shell.ai();
+async function boot(){if(!TOKEN)return location.replace('./');AIC=Shell.ai();
  addEventListener('aichange',()=>{AIC=Shell.ai();form();toast(AIC?'AI is on, using your own Gemini key':'API key removed, AI is off')});
  form();await loadAll();
  routed=true;await route()}
-$('#lo').onclick=async()=>{if(dirty)await save();logout()};
 /* what was solved on LeetCode as a resume line, from the same data as Home */
 async function insertDSA(){let done;try{done=await Shell.api('GET','solved')}catch(e){toast(e.message,'err');return}
  const line=Shell.solvedLine(done);if(!line){toast('No solved problems yet','err');return}

@@ -32,9 +32,7 @@ body.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100
 .nv{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--tx2);text-decoration:none;cursor:pointer;width:100%;text-align:left;transition:background-color 120ms var(--ease),color 120ms var(--ease)}
 .nv:hover{background:var(--s2);color:var(--tx)}.nv.on{background:var(--s2);color:var(--tx);font-weight:500;box-shadow:inset 2px 0 var(--ac)}
 .nv .n{margin-left:auto;font:12px/16px var(--mono);color:var(--tx3)}
-.nv kbd{margin-left:auto}
 .side-sp{flex:1}
-.side-who{padding:8px;font-size:12px;line-height:16px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mnu{display:none}
 
 /* page bar */

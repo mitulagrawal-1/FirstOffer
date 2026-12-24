@@ -36,6 +36,7 @@
    <button class=nv role=tab id=t-ai aria-controls=ai>AI</button>
    <button class=nv role=tab id=t-appearance aria-controls=appearance>Appearance</button>
    <button class=nv role=tab id=t-data aria-controls=data>Your data</button>
+   <button class=nv role=tab id=t-help aria-controls=help>Help and search</button>
    <button class=nv role=tab id=t-account aria-controls=account>Account</button>
   </div>
 
@@ -87,8 +88,21 @@
    <p class=about style="margin-top:16px">Logging out keeps what is in this browser. On a shared computer, remove your key under AI first</p>
   </section>
 
+  <section class=panel role=tabpanel id=help aria-labelledby=t-help>
+   <h2>Help and search</h2>
+   <h3>Help and guides</h3>
+   <p class=about>How each page works, what the terms mean, and keyboard shortcuts</p>
+   <a class=b href="welcome.html">Open Help and guides</a>
+   <h3 style="margin-top:24px">Search</h3>
+   <p class=about>Find a page, a sheet or a command. <kbd id=sk></kbd> opens it on any page</p>
+   <button class=b id=so>Open search</button>
+  </section>
+
   <section class=panel role=tabpanel id=account aria-labelledby=t-account>
-   <h2>Delete account</h2>
+   <h2>Account</h2>
+   <p class=about>Logged in as <span id=who style="overflow-wrap:anywhere"></span></p>
+   <button class=b id=lo>Log out</button>
+   <h3 style="margin-top:24px">Delete account</h3>
    <p class=about>Deletes your account and everything saved to it: resumes, progress, study folders and friends. This cannot be undone</p>
    <form id=df novalidate>
     <label>Password<input name=password type=password autocomplete=current-password required></label>
@@ -133,6 +147,10 @@ addEventListener('themechange',thNow);thNow();
 // Getting started on Today, hidden from there (key as in index.html)
 const gsk='rf_guide_hidden:'+localStorage.getItem('rf_email');$('#gsb').checked=!localStorage.getItem(gsk);
 $('#gsb').onchange=e=>e.target.checked?localStorage.removeItem(gsk):localStorage.setItem(gsk,'1');
+
+// search, log out
+$('#sk').textContent=Shell.mod+' K';$('#so').onclick=()=>Shell.palette();
+$('#who').textContent=localStorage.getItem('rf_email')||'';$('#lo').onclick=()=>Shell.logout();
 
 // delete account
 $('#df').onsubmit=async e=>{e.preventDefault();const s=$('#dfs'),b=e.target.querySelector(".b"),{password}=form(e.target);

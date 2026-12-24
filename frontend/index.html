@@ -166,10 +166,10 @@ let mode='login';
 {const d=new Date();d.setFullYear(d.getFullYear()-13);$('#dob').max=d.toLocaleDateString('en-CA')} // 13 or older, as backend/profile.js checks
 $('#show').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
 const gate=on=>{$('#auth').hidden=!on;$('#side').inert=$('#main').inert=on};
-function logout(){TOKEN=null;localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');$('#who').textContent='';gate(true);$('#em').focus()}
+function logout(){TOKEN=null;localStorage.removeItem('rf_token');localStorage.removeItem('rf_email');gate(true);$('#em').focus()}
 function boot(){fetch((window.API_URL||'')+'/health').catch(()=>{});if(!TOKEN)return logout();
  const inv=sessionStorage.getItem('rf_join');if(inv){sessionStorage.removeItem('rf_join');return location.replace('pomodoro.html#'+inv)} // came from a lobby invite, see pomodoro.html
- gate(false);$('#who').textContent=localStorage.getItem('rf_email')||'';render()}
+ gate(false);render()}
 $('#swap').onclick=e=>{e.preventDefault();mode=mode=='login'?'register':'login';const L=mode=='login';$('#ae').textContent='';
  $('#at').textContent=L?'Log in':'Create an account';$('#ab').textContent=L?'Log in':'Create account';
  $('#swq').textContent=L?'No account yet?':'Already have an account?';$('#swap').textContent=L?'Create one':'Log in';$('#pw').autocomplete=L?'current-password':'new-password';$('#more').hidden=$('#more').disabled=L;$('#show').checked=false;$('#show').onchange({target:$('#show')})};

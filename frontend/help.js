@@ -52,7 +52,7 @@ const HELP = {
   },
   settings: {
     name: 'Settings', href: 'settings.html',
-    about: 'Your profile, password, AI key, theme, and what is saved where',
+    about: 'Your profile, password, AI key, theme, help, search and log out',
     how: [],
     terms: ['key']
   }
