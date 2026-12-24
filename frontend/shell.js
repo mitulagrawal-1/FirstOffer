@@ -24,9 +24,9 @@ const Shell = (() => {
     document.body.insertAdjacentHTML('afterbegin', `<a class=skip href="#main">Skip to content</a><nav id=side aria-label=Main>
       <a class=wm href="./">ResumeForge</a>
       <button class="b g i" id=mnu aria-label=Menu aria-expanded=false aria-controls=side>${ic('menu')}</button>
-      ${nav('./', 'home', 'home', 'Today')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('study.html', 'study', 'folder', 'Study folders')}${nav('pomodoro.html', 'pomo', 'clock', 'Focus timer')}${nav('resume.html', 'resume', 'file', 'Resume')}${nav('friends.html', 'friends', 'people', 'Friends')}
+      ${nav('./', 'home', 'home', 'Today')}${nav('sheet.html', 'sheet', 'sheet', 'LeetCode sheets')}${nav('cat.html', 'cat', 'cal', 'CAT 2027')}${nav('study.html', 'study', 'folder', 'Study folders')}${nav('pomodoro.html', 'pomo', 'clock', 'Focus timer')}${nav('resume.html', 'resume', 'file', 'Resume')}
       <span class=side-sp></span>
-      ${nav('settings.html', 'settings', 'gear', 'Settings')}</nav>
+      ${nav('friends.html', 'friends', 'people', 'Friends')}${nav('settings.html', 'settings', 'gear', 'Settings')}</nav>
       <dialog id=pal aria-label=Search><input id=palq placeholder="Search pages and sheets, or run a command" aria-label=Search role=combobox aria-expanded=true aria-controls=pall aria-autocomplete=list autocomplete=off spellcheck=false><ul id=pall role=listbox aria-label=Results></ul></dialog>`);
     const side = document.getElementById('side'), mnu = document.getElementById('mnu');
     const menu = on => mnu.setAttribute('aria-expanded', side.classList.toggle('open', on));
