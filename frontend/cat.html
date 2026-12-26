@@ -53,7 +53,7 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 /* single questions have no palette */
 .ex .qb.solo{grid-template-columns:minmax(0,1fr)}.ex .qb.solo.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.solo .exf{grid-column:1/-1}.solo .exq>*{max-width:72ch}.exf .chk{min-height:36px}.exa .chk{margin-bottom:16px}
 /* the list of questions or sets to pick from */
-.sl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sl .done{border-color:var(--ac)}.qt .meter{margin:4px 0 2px}
+.sl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sl .qt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 4px}.sl .done{border-color:var(--ac)}.qt .meter{margin:4px 0 2px}
 /* tabs: daily log, topic tracker, mock log, free resources */
 .wrap>.tabs{margin:0}.tp{display:grid;gap:16px}.tp[hidden]{display:none}.tp>*{min-width:0}
 .tp h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 4px}.tp h4{font-size:14px;line-height:20px;font-weight:600;margin:0}.tp h4+p{margin:4px 0 0;font-size:13px;line-height:20px}
@@ -89,10 +89,18 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 .ql{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .qt{display:grid;gap:2px;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
 .qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font-size:12px;line-height:16px;color:var(--tx2)}
-/* a topic: name and count on top, the bar on the bottom edge so bars line up along a row; an amber dot marks confidence 1 or 2 */
-.ql .qt{display:flex;flex-direction:column;gap:4px;padding:12px;background:var(--s1)}.ql .qt:hover{background:var(--s2)}.ql .on{border-color:var(--ac)}
-.ql .qtt{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;color:var(--tx)}.ql .qtn{flex:none;font:12px/20px var(--mono);color:var(--tx3)}
-.ql .weak .qts::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--med);vertical-align:1px}.ql .meter{flex:none;margin:auto 0 0}.ql :has(+.meter){margin-bottom:4px}
+/* the plan: the next thing to do, a section at a time, its topics as numbered steps; an amber dot marks confidence 1 or 2 */
+.pn{max-width:760px}.pnx{display:flex;align-items:center;gap:16px;margin:4px 0 24px;padding:16px;border:1px solid var(--line2);border-radius:8px;background:var(--s2)}
+.pnx div{flex:1;min-width:0}.pnx b{display:block;font-size:17px;line-height:24px;font-weight:600}.pnx span{font-size:13px;line-height:20px;color:var(--tx2)}
+.psec{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.psec [aria-pressed=true]{background:var(--s3);border-color:var(--tx3)}
+.steps{list-style:none;margin:0;padding:0}.steps li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 80px;align-items:center;gap:8px}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:19px;top:34px;bottom:-10px;width:1px;background:var(--line2)}
+.st{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 8px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease)}.st:hover{background:var(--s2)}
+.stn{position:relative;flex:none;display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line2);border-radius:6px;background:var(--s1);font:12px/16px var(--mono);color:var(--tx3)}
+.now .stn{border-color:var(--ac);color:var(--ac)}.now b{font-weight:600}.fin .stn{border-color:var(--ac);background:var(--ac);color:var(--ac-tx)}
+.st b{flex:1;min-width:0;font-weight:500}.lo::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--med);vertical-align:2px}
+.st .meter{flex:none;width:120px}.stc{flex:none;width:40px;text-align:right;font:12px/16px var(--mono);color:var(--tx3)}
+@media(max-width:599px){.st .meter{display:none}.steps li{grid-template-columns:minmax(0,1fr) auto}}
 .qr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;font-size:14px;color:var(--tx2)}
 .rsi{max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
 .rsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
@@ -118,8 +126,8 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
    <p class=rsi>The bar fills with right answers (half of it, full at 25), right answers in mocks (a fifth, full at 5) and your confidence (the rest). A mock mistake you have not re-solved takes 5% off.</p>
    <div id=topics><p class=muted role=status>Loading your tracker</p></div></section></div>
   <div role=tabpanel id=p-q aria-labelledby=t-q class=tp hidden><section class=panel>
-   <div class=tools><h2>Questions</h2><span class=muted>Open a subtopic and pick a question, or a set in LR, DI and RC</span></div>
-   <div id=qs></div></section></div>
+   <div class=tools><h2>Questions</h2></div>
+   <div id=qs class=pn></div></section></div>
   <div role=tabpanel id=p-mocks aria-labelledby=t-mocks class=tp hidden><div id=mockov></div><section class=panel>
    <div class=tools><h2>Mock log</h2><span class=muted>Log every full mock, then its mistakes. Analysis should take longer than the mock</span><span class=sp></span><button class="b p" id=addm disabled>Add mock</button></div>
    <div id=mocks><p class=muted role=status>Loading your mocks</p></div></section></div>
@@ -313,15 +321,19 @@ const total=t=>S.bank?.[t.id]||0,doneN=t=>(T()?.topics[t.id]?.d||[]).filter(n=>!
 const ofAll=(d,n,g)=>n?`${d} of ${pl(n,unit(g))} done`:`${pl(d,unit(g))} done`;
 const bar=(d,n)=>n?`<span class=meter><i style="width:${d/n*100}%"></i></span>`:'';
 const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function drawQs(){const of=t=>T()?.topics[t.id]||{},runs=qruns();let tried=0;
- const going=Object.keys(runs).filter(k=>!runs[k].result).map(k=>k.split('#')[0]);
- const card=(t,k,{n='',text='',weak,m=''})=>{const on=going.includes(k),sub=[on&&'In progress',t.sub&&esc(t.sub)].filter(Boolean).join(' · ');
-  return `<li><button type=button class="qt${weak?' weak':''}${on?' on':''}" data-q="${k}"><span class=qtt><b>${esc(t.name)}</b>${n&&`<span class=qtn>${n}</span>`}</span>${sub&&`<small>${sub}</small>`}${text&&`<span class=qts>${text}</span>`}${m}</button></li>`};
- const back=Cat.QGROUPS.flatMap(g=>g.topics.filter(t=>of(t).b?.length).map(t=>card(t,t.id+'+',{text:pl(of(t).b.length,unit(g))+' to come back to'})));
- $('#qs').innerHTML=(back.length?`<h3>Need to get better at</h3><ul class=ql>${back.join('')}</ul>`:'')+Cat.QGROUPS.map(g=>{const done=g.topics.filter(t=>of(t).q?.length),sum=done.map(t=>Cat.recent(of(t).q));tried+=done.length;
-  return `<h3>${g.name}</h3><p class=tsum>${ofAll(...[doneN,total].map(f=>g.topics.reduce((a,t)=>a+f(t),0)),g)}, ${done.length} of ${g.topics.length} subtopics tried${sum.length?`, ${Math.round(sum.reduce((a,x)=>a+x.r,0)/sum.reduce((a,x)=>a+x.n,0)*100)}% right lately`:''}</p><ul class=ql>${g.topics.map(t=>{const v=of(t),x=Cat.recent(v.q);
-   const d=doneN(t),n=total(t);
-   return card(t,t.id,{n:`${n?d+'/'+n:d}<span class=vh> ${unit(g)}s done</span>`,text:[x.n&&`${x.r} of last ${x.n} right`,v.c&&`confidence ${v.c}/5`].filter(Boolean).join(', ').replace(/^c/,'C'),weak:weakTopic(v),m:bar(d,n)})}).join('')}</ul>`}).join('');
+let sec=localStorage.getItem('rf_catsec');
+const stepKey=t=>total(t)?t.id+'#'+Cat.nextN(total(t),T().topics[t.id]?.d||[],0):t.id; // its first question or set not done
+// the section's topics in study order; next is the one left unfinished, else the first topic not finished
+function drawQs(){if(!T())return;const of=t=>T().topics[t.id]||{},runs=qruns(),full=t=>total(t)&&doneN(t)>=total(t);
+ const g=Cat.QGROUPS.find(g=>g.name==sec)||Cat.QGROUPS[0],on=Object.keys(runs).find(k=>!runs[k].result&&g.topics.some(t=>t.id==k.replace(/[+#].*/,'')));
+ const now=on?g.topics.find(t=>t.id==on.replace(/[+#].*/,'')):g.topics.find(t=>!full(t)),k=on||now&&stepKey(now),n=on?runs[on].quiz.n:+k?.split('#')[1],U=one(g)?'Question':'Set';
+ const [d,all]=[doneN,total].map(f=>g.topics.reduce((a,t)=>a+f(t),0));let area='',open=false;
+ const step=(t,i)=>{const v=of(t),b=v.b?.length,head=g.name=='Quant'&&t.area!=area;area=t.area;
+  return `${head?`${open?'</ol>':''}<h3>${esc(t.area)}</h3>`:''}${head||!open?(open=true,`<ol class=steps start=${i+1}>`):''}<li class="${full(t)?'fin':t==now?'now':''}"><button type=button class=st data-q="${t.id}"${t==now?' aria-current=step':''}><span class=stn aria-hidden=true>${full(t)?'<svg class=ic viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>':i+1}</span><b${weakTopic(v)?' class=lo title="Low confidence"':''}>${esc(t.name)}${weakTopic(v)?'<span class=vh>, low confidence</span>':''}</b>${doneN(t)?bar(doneN(t),total(t)):''}<span class=stc>${doneN(t)}${total(t)?'/'+total(t):''}<span class=vh> done</span></span></button>${b?`<button type=button class="b s" data-q="${t.id}+" aria-label="Redo ${pl(b,unit(g))} you marked: ${esc(t.name)}">Redo ${b}</button>`:''}</li>`};
+ $('#qs').innerHTML=(now?`<div class=pnx><div><b>${esc(now.name)}</b><span>${n?`${U} ${n}`:`Next ${unit(g)}`}</span></div><button type=button class="b p" data-q="${k}">${on?'Continue':'Start'}</button></div>`:'')
+  +`<div class=psec role=group aria-label=Section>${Cat.QGROUPS.map(x=>`<button type=button class="b s" data-sec=${x.name} aria-pressed=${x==g}>${x.name}</button>`).join('')}</div>
+  <p class=tsum>${all?bar(d,all):''}<span>${ofAll(d,all,g)}</span></p>${g.topics.map(step).join('')}</ol>`;
+ const tried=Cat.QGROUPS.flatMap(g=>g.topics).filter(t=>of(t).q?.length).length;
  $('#n-q').textContent=tried?tried+'/'+Cat.QGROUPS.reduce((a,g)=>a+g.topics.length,0):''}
 const flag=()=>`<label class=chk><input type=checkbox id=qflag${topicOf(Q.t).b?.includes(Q.quiz.n)?' checked':''}>Need to get better at this</label>`;
 const confHtml=()=>{const v=topicOf(Q.t),x=Cat.recent(v.q),s=Cat.suggest(v.q);return `<div class=qr><label class=chk>Confidence <select id=qconf>${['–',1,2,3,4,5].map((y,i)=>`<option value=${i}${v.c==i?' selected':''}>${y}</option>`).join('')}</select></label>${s?`<span>Your last ${x.n} answers suggest ${s}</span>`:''}</div>`};
@@ -333,9 +345,9 @@ const allBtn=()=>Q.n?`<button type=button class=b data-qa=sets>All ${unit(Q.g)}s
 const nextSet=()=>Cat.nextN(total(Q.t),topicOf(Q.t).d||[],Q.n);
 // a topic's questions or sets, to pick one from
 function setList(){const{t,g}=Q,v=topicOf(t),runs=qruns(),n=total(t),d=doneN(t);
- return `<p>${ofAll(d,n,g)}. Pick any ${unit(g)}; one you have done can be done again, and does not change your score.</p>${bar(d,n)}
-  <ul class=sl>${Array.from({length:n},(_,i)=>{const k=`${t.id}#${++i}`,ok=v.d?.includes(i),x=[runs[k]&&!runs[k].result?'In progress':ok?'Done':'Not done',v.b?.includes(i)&&'come back to it'].filter(Boolean).join(', ');
-   return `<li><button type=button class="qt${ok?' done':''}" data-set="${k}"><b>${one(g)?'Question':'Set'} ${i}</b><span>${x}</span></button></li>`}).join('')}</ul>${n&&d==n?'<p><button type=button class=b data-qa=over>Start over</button></p>':''}`}
+ return `<p>${ofAll(d,n,g)}</p>${bar(d,n)}
+  <ul class=sl>${Array.from({length:n},(_,i)=>{const k=`${t.id}#${++i}`,ok=v.d?.includes(i),x=[runs[k]&&!runs[k].result?'In progress':ok&&'Done',v.b?.includes(i)&&'Redo'].filter(Boolean).join(', ');
+   return `<li><button type=button class="qt${ok?' done':''}" data-set="${k}"><b>${one(g)?'Question':'Set'} ${i}</b>${x&&`<span>${x}</span>`}</button></li>`}).join('')}</ul>${n&&d==n?'<p><button type=button class=b data-qa=over>Start over</button></p>':''}`}
 function qdraw(){if(!Q)return;const{t,g}=Q,z=Q.quiz;
  $('#qh').innerHTML=`${esc(t.name)}<small>${g.name}${Q.n?`, ${unit(g)} ${Q.n}`:''}${Q.back?', need to get better at':''}</small>`;
  const on=!!z&&(!Q.result||one(g));$('#qz').classList.toggle('ex',on||!!Q.busy);$('#qzb').classList.remove('two','solo');$('#qclk').textContent=on?mmss(Q.ms):'';if(on)return qexam();
@@ -392,7 +404,8 @@ function qsubmit(){const q=Q;if(!q?.quiz||q.result)return;const z=q.quiz,n=z.que
  q.result={r,n};qkeep();saveSoon();drawTopics();drawQs();render();qdraw();$('#qz').scrollTop=0;$('#exn')?.focus()}
 setInterval(()=>{if(Q?.quiz&&!Q.result&&!Q.busy&&$('#qz').open&&!document.hidden){Q.ms+=1000;$('#qclk').textContent=mmss(Q.ms)}},1000);
 addEventListener('pagehide',()=>{if(Q?.quiz)qkeep()}); // the clock; answers are kept as they are given
-$('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)openQ(b.dataset.q)});
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]'),x=e.target.closest('[data-sec]');if(b)openQ(b.dataset.q);
+ if(x){sec=x.dataset.sec;localStorage.setItem('rf_catsec',sec);drawQs();$('#qs [aria-pressed=true]').focus()}});
 $('#qz').addEventListener('submit',e=>{e.preventDefault();});
 // from one question or set to another, or to the list: one being answered is kept, an answered one is let go
 function leave(k){if(Q.result)Q.quiz=Q.result=null;qkeep();openQ(k);($('#exn')||$('#qzb [data-set]'))?.focus()}

@@ -17,7 +17,7 @@ const HELP = {
   cat: {
     name: 'CAT 2027', href: 'cat.html',
     about: 'CAT practice questions, a daily count of what you did, and your topics and mocks',
-    how: ['Pick a subtopic in Questions to get a question you have not done', 'Daily log counts those for you. Add the questions you did elsewhere and in mocks, by topic', 'In Topics, a bar fills as you get questions right, do well in mocks and rate your confidence', 'The darker a day on the map, the more questions you did', 'Tick Need to get better at this to come back to a question later', 'Days follow India time, the same as the exam'],
+    how: ['In Questions, press Start for the next question in your plan, or pick any topic', 'Daily log counts those for you. Add the questions you did elsewhere and in mocks, by topic', 'In Topics, a bar fills as you get questions right, do well in mocks and rate your confidence', 'The darker a day on the map, the more questions you did', 'Tick Need to get better at this to come back to a question later', 'Days follow India time, the same as the exam'],
     terms: ['cat', 'qa', 'varc', 'rc', 'va', 'dilr', 'mock']
   },
   study: {
