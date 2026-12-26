@@ -136,6 +136,7 @@ Seven pages in the sidebar: Today, LeetCode sheets, CAT 2027, Study folders, Foc
 - Resume: editor left (420px), live A4 preview right on `--s2`, page itself pure white in both themes (it is paper)
 - Below 900px: sidebar becomes a top bar with a menu button; resume preview moves below the editor behind a toggle
 
+- CAT question topics: cards with the name and a mono count on top, one line of plain status, and the meter on the bottom edge so meters line up along a row. In progress is an `--ac` outline and named; confidence 1 or 2 is an amber `--med` dot, never `--bad` text
 - CAT quiz: a full-window dialog laid out like the exam. Passage or data, the question, and a 280px palette on `--bg`, each scrolling alone, with the actions along the bottom; stacked below 900px. Single questions have no palette. Palette states differ by fill, border and a corner dot, with counts and words in the legend: answered `--ac`, not answered `--bad` border, marked `--med` dot
 
 ## Keyboard

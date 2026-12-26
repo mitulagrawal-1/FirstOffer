@@ -70,7 +70,7 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 #addq{align-items:end;margin-bottom:16px}#addq input{width:96px}#addq select{max-width:100%}
 .tt .grp th{padding-top:16px;font-size:12px;line-height:16px;font-weight:500;color:var(--tx2)}
 .tt input[type=checkbox],.ml input[type=checkbox]{width:18px;height:18px;margin:8px 0 0;cursor:pointer}.tt input[type=checkbox]{margin:0}
-.tt .weak select{border-color:var(--bad);color:var(--bad)}.tt [data-n]{width:100%;min-width:160px}
+.tt .weak select{border-color:var(--med)}.tt [data-n]{width:100%;min-width:160px}
 .ml td{padding:6px 4px}.ml input:not([type=checkbox]),.ml select{width:100%;min-width:110px}.ml textarea{width:100%;min-width:180px;resize:vertical}.ml [data-f=ref]{min-width:72px}
 .mk{border-top:1px solid var(--line)}
 .mk summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 0;cursor:pointer;font-size:14px;line-height:20px;color:var(--tx2)}.mk summary b{color:var(--tx);font-weight:500}
@@ -88,7 +88,11 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 .rc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:6px}.rc select{min-height:32px}.rc .chk{font-size:13px}
 .ql{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .qt{display:grid;gap:2px;width:100%;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:20px;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
-.qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font:12px/16px var(--mono);color:var(--tx2)}.qt.weak span{color:var(--bad)}
+.qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font-size:12px;line-height:16px;color:var(--tx2)}
+/* a topic: name and count on top, the bar on the bottom edge so bars line up along a row; an amber dot marks confidence 1 or 2 */
+.ql .qt{display:flex;flex-direction:column;gap:4px;padding:12px;background:var(--s1)}.ql .qt:hover{background:var(--s2)}.ql .on{border-color:var(--ac)}
+.ql .qtt{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;color:var(--tx)}.ql .qtn{flex:none;font:12px/20px var(--mono);color:var(--tx3)}
+.ql .weak .qts::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--med);vertical-align:1px}.ql .meter{flex:none;margin:auto 0 0}.ql :has(+.meter){margin-bottom:4px}
 .qr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;font-size:14px;color:var(--tx2)}
 .rsi{max-width:72ch;font-size:14px;line-height:20px;color:var(--tx2)}
 .rsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
@@ -311,11 +315,13 @@ const bar=(d,n)=>n?`<span class=meter><i style="width:${d/n*100}%"></i></span>`:
 const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function drawQs(){const of=t=>T()?.topics[t.id]||{},runs=qruns();let tried=0;
  const going=Object.keys(runs).filter(k=>!runs[k].result).map(k=>k.split('#')[0]);
- const card=(g,t,k,text,weak,m='')=>`<li><button type=button class="qt${weak?' weak':''}" data-q="${k}"><b>${esc(t.name)}</b>${t.sub?`<small>${esc(t.sub)}</small>`:''}${m}<span>${going.includes(k)?'In progress · ':''}${text}</span></button></li>`;
- const back=Cat.QGROUPS.flatMap(g=>g.topics.filter(t=>of(t).b?.length).map(t=>card(g,t,t.id+'+',pl(of(t).b.length,unit(g))+' to come back to')));
+ const card=(t,k,{n='',text='',weak,m=''})=>{const on=going.includes(k),sub=[on&&'In progress',t.sub&&esc(t.sub)].filter(Boolean).join(' · ');
+  return `<li><button type=button class="qt${weak?' weak':''}${on?' on':''}" data-q="${k}"><span class=qtt><b>${esc(t.name)}</b>${n&&`<span class=qtn>${n}</span>`}</span>${sub&&`<small>${sub}</small>`}${text&&`<span class=qts>${text}</span>`}${m}</button></li>`};
+ const back=Cat.QGROUPS.flatMap(g=>g.topics.filter(t=>of(t).b?.length).map(t=>card(t,t.id+'+',{text:pl(of(t).b.length,unit(g))+' to come back to'})));
  $('#qs').innerHTML=(back.length?`<h3>Need to get better at</h3><ul class=ql>${back.join('')}</ul>`:'')+Cat.QGROUPS.map(g=>{const done=g.topics.filter(t=>of(t).q?.length),sum=done.map(t=>Cat.recent(of(t).q));tried+=done.length;
   return `<h3>${g.name}</h3><p class=tsum>${ofAll(...[doneN,total].map(f=>g.topics.reduce((a,t)=>a+f(t),0)),g)}, ${done.length} of ${g.topics.length} subtopics tried${sum.length?`, ${Math.round(sum.reduce((a,x)=>a+x.r,0)/sum.reduce((a,x)=>a+x.n,0)*100)}% right lately`:''}</p><ul class=ql>${g.topics.map(t=>{const v=of(t),x=Cat.recent(v.q);
-   return card(g,t,t.id,ofAll(doneN(t),total(t),g)+(x.n?` · ${x.r} of last ${x.n} right${v.c?' · confidence '+v.c:''}`:''),weakTopic(v),bar(doneN(t),total(t)))}).join('')}</ul>`}).join('');
+   const d=doneN(t),n=total(t);
+   return card(t,t.id,{n:`${n?d+'/'+n:d}<span class=vh> ${unit(g)}s done</span>`,text:[x.n&&`${x.r} of last ${x.n} right`,v.c&&`confidence ${v.c}/5`].filter(Boolean).join(', ').replace(/^c/,'C'),weak:weakTopic(v),m:bar(d,n)})}).join('')}</ul>`}).join('');
  $('#n-q').textContent=tried?tried+'/'+Cat.QGROUPS.reduce((a,g)=>a+g.topics.length,0):''}
 const flag=()=>`<label class=chk><input type=checkbox id=qflag${topicOf(Q.t).b?.includes(Q.quiz.n)?' checked':''}>Need to get better at this</label>`;
 const confHtml=()=>{const v=topicOf(Q.t),x=Cat.recent(v.q),s=Cat.suggest(v.q);return `<div class=qr><label class=chk>Confidence <select id=qconf>${['–',1,2,3,4,5].map((y,i)=>`<option value=${i}${v.c==i?' selected':''}>${y}</option>`).join('')}</select></label>${s?`<span>Your last ${x.n} answers suggest ${s}</span>`:''}</div>`};
