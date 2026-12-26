@@ -53,7 +53,7 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 /* single questions have no palette */
 .ex .qb.solo{grid-template-columns:minmax(0,1fr)}.ex .qb.solo.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.solo .exf{grid-column:1/-1}.solo .exq>*{max-width:72ch}.exf .chk{min-height:36px}.exa .chk{margin-bottom:16px}
 /* the list of questions or sets to pick from */
-.sl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sl .qt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 4px}.sl .done{border-color:var(--ac)}.qt .meter{margin:4px 0 2px}
+.sl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sl .qt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 4px}.sl b{flex:0 0 100%}.sl .done{border-color:var(--ac)}.qt .meter{margin:4px 0 2px}
 /* tabs: daily log, topic tracker, mock log, free resources */
 .wrap>.tabs{margin:0}.tp{display:grid;gap:16px}.tp[hidden]{display:none}.tp>*{min-width:0}
 .tp h3{font-size:15px;line-height:24px;font-weight:600;margin:24px 0 4px}.tp h4{font-size:14px;line-height:20px;font-weight:600;margin:0}.tp h4+p{margin:4px 0 0;font-size:13px;line-height:20px}
@@ -91,7 +91,7 @@ html:has(#qz.ex[open]){overflow:hidden}#qz.ex{width:100%;height:100dvh;max-width
 .qt:hover{background:var(--s2);border-color:var(--line2)}.qt b{font-weight:500}.qt small{font-size:12px;line-height:16px;color:var(--tx3)}.qt span{font-size:12px;line-height:16px;color:var(--tx2)}
 /* the plan: the next thing to do, a section at a time, its topics as numbered steps; an amber dot marks confidence 1 or 2 */
 .pn{max-width:760px}.pnx{display:flex;align-items:center;gap:16px;margin:4px 0 24px;padding:16px;border:1px solid var(--line2);border-radius:8px;background:var(--s2)}
-.pnx div{flex:1;min-width:0}.pnx b{display:block;font-size:17px;line-height:24px;font-weight:600}.pnx span{font-size:13px;line-height:20px;color:var(--tx2)}
+.pnx div{flex:1;min-width:0}.pnx b{display:block;font-size:17px;line-height:24px;font-weight:600}.pnx span{font-size:13px;line-height:20px;color:var(--tx2)}.pnx .dif,.qd small .dif{margin-left:12px}
 .psec{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.psec [aria-pressed=true]{background:var(--s3);border-color:var(--tx3)}
 .steps{list-style:none;margin:0;padding:0}.steps li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 80px;align-items:center;gap:8px}
 .steps li:not(:last-child)::before{content:"";position:absolute;left:19px;top:34px;bottom:-10px;width:1px;background:var(--line2)}
@@ -318,6 +318,7 @@ function qkeep(q=Q){const all=qruns(),{quiz,picks,marks,seen,cur,ms,result}=q;
 const one=g=>g.name=='Quant'||g.name=='VA'; // topics of single questions; the others are sets
 const unit=g=>one(g)?'question':'set';
 const total=t=>S.bank?.[t.id]||0,doneN=t=>(T()?.topics[t.id]?.d||[]).filter(n=>!total(t)||n<=total(t)).length; // total 0: a server from before it sent them
+const DN={E:'Easy',M:'Medium',H:'Hard'},dif=(t,n)=>{const d=S.dif?.[t.id]?.[n-1];return d?` <span class="dif ${d}">${DN[d]}</span>`:''}; // difficulty of a question or set
 const ofAll=(d,n,g)=>n?`${d} of ${pl(n,unit(g))} done`:`${pl(d,unit(g))} done`;
 const bar=(d,n)=>n?`<span class=meter><i style="width:${d/n*100}%"></i></span>`:'';
 const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -330,7 +331,7 @@ function drawQs(){if(!T())return;const of=t=>T().topics[t.id]||{},runs=qruns(),f
  const [d,all]=[doneN,total].map(f=>g.topics.reduce((a,t)=>a+f(t),0));let area='',open=false;
  const step=(t,i)=>{const v=of(t),b=v.b?.length,head=g.name=='Quant'&&t.area!=area;area=t.area;
   return `${head?`${open?'</ol>':''}<h3>${esc(t.area)}</h3>`:''}${head||!open?(open=true,`<ol class=steps start=${i+1}>`):''}<li class="${full(t)?'fin':t==now?'now':''}"><button type=button class=st data-q="${t.id}"${t==now?' aria-current=step':''}><span class=stn aria-hidden=true>${full(t)?'<svg class=ic viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>':i+1}</span><b${weakTopic(v)?' class=lo title="Low confidence"':''}>${esc(t.name)}${weakTopic(v)?'<span class=vh>, low confidence</span>':''}</b>${doneN(t)?bar(doneN(t),total(t)):''}<span class=stc>${doneN(t)}${total(t)?'/'+total(t):''}<span class=vh> done</span></span></button>${b?`<button type=button class="b s" data-q="${t.id}+" aria-label="Redo ${pl(b,unit(g))} you marked: ${esc(t.name)}">Redo ${b}</button>`:''}</li>`};
- $('#qs').innerHTML=(now?`<div class=pnx><div><b>${esc(now.name)}</b><span>${n?`${U} ${n}`:`Next ${unit(g)}`}</span></div><button type=button class="b p" data-q="${k}">${on?'Continue':'Start'}</button></div>`:'')
+ $('#qs').innerHTML=(now?`<div class=pnx><div><b>${esc(now.name)}</b><span>${n?`${U} ${n}`:`Next ${unit(g)}`}</span>${n?dif(now,n):''}</div><button type=button class="b p" data-q="${k}">${on?'Continue':'Start'}</button></div>`:'')
   +`<div class=psec role=group aria-label=Section>${Cat.QGROUPS.map(x=>`<button type=button class="b s" data-sec=${x.name} aria-pressed=${x==g}>${x.name}</button>`).join('')}</div>
   <p class=tsum>${all?bar(d,all):''}<span>${ofAll(d,all,g)}</span></p>${g.topics.map(step).join('')}</ol>`;
  const tried=Cat.QGROUPS.flatMap(g=>g.topics).filter(t=>of(t).q?.length).length;
@@ -347,9 +348,9 @@ const nextSet=()=>Cat.nextN(total(Q.t),topicOf(Q.t).d||[],Q.n);
 function setList(){const{t,g}=Q,v=topicOf(t),runs=qruns(),n=total(t),d=doneN(t);
  return `<p>${ofAll(d,n,g)}</p>${bar(d,n)}
   <ul class=sl>${Array.from({length:n},(_,i)=>{const k=`${t.id}#${++i}`,ok=v.d?.includes(i),x=[runs[k]&&!runs[k].result?'In progress':ok&&'Done',v.b?.includes(i)&&'Redo'].filter(Boolean).join(', ');
-   return `<li><button type=button class="qt${ok?' done':''}" data-set="${k}"><b>${one(g)?'Question':'Set'} ${i}</b>${x&&`<span>${x}</span>`}</button></li>`}).join('')}</ul>${n&&d==n?'<p><button type=button class=b data-qa=over>Start over</button></p>':''}`}
+   return `<li><button type=button class="qt${ok?' done':''}" data-set="${k}"><b>${one(g)?'Question':'Set'} ${i}</b>${dif(t,i)}${x&&`<span>${x}</span>`}</button></li>`}).join('')}</ul>${n&&d==n?'<p><button type=button class=b data-qa=over>Start over</button></p>':''}`}
 function qdraw(){if(!Q)return;const{t,g}=Q,z=Q.quiz;
- $('#qh').innerHTML=`${esc(t.name)}<small>${g.name}${Q.n?`, ${unit(g)} ${Q.n}`:''}${Q.back?', need to get better at':''}</small>`;
+ $('#qh').innerHTML=`${esc(t.name)}<small>${g.name}${Q.n?`, ${unit(g)} ${Q.n}`:''}${Q.back?', need to get better at':''}${z?dif(t,z.n):''}</small>`;
  const on=!!z&&(!Q.result||one(g));$('#qz').classList.toggle('ex',on||!!Q.busy);$('#qzb').classList.remove('two','solo');$('#qclk').textContent=on?mmss(Q.ms):'';if(on)return qexam();
  if(Q.list)return $('#qzb').innerHTML=setList();
  const note=(Q.busy?`<p class=muted role=status>Getting your ${unit(g)}…</p>`:'')+(Q.err?`<p class=err role=alert>${esc(Q.err)}</p>`:'');

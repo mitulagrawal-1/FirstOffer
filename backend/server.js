@@ -80,8 +80,8 @@ app.get('/api/me', requireAuth, ah(async (req, res) => {
 app.get('/api/me/cat', requireAuth, ah(async (req, res) => {
   const [t, u, b] = await Promise.all([pool.query("SELECT item, at FROM activity WHERE user_id=$1 AND kind='cat'", [req.uid]),
     pool.query('SELECT cat_rest, cat_track FROM users WHERE id=$1', [req.uid]),
-    pool.query('SELECT topic, count(*)::int AS n FROM cat_bank GROUP BY topic')]); // how many questions or sets each topic has
-  res.json({ done: Object.fromEntries(t.rows.map(r => [r.item, Number(r.at)])), rest: u.rows[0]?.cat_rest || {}, track: u.rows[0]?.cat_track || { topics: {}, mocks: [] }, bank: Object.fromEntries(b.rows.map(r => [r.topic, r.n])) });
+    pool.query("SELECT topic, count(*)::int AS n, string_agg(json->>'dif', '' ORDER BY n) AS dif FROM cat_bank GROUP BY topic")]); // how many questions or sets each topic has, and their difficulty, a letter each: 'EMH…'
+  res.json({ done: Object.fromEntries(t.rows.map(r => [r.item, Number(r.at)])), rest: u.rows[0]?.cat_rest || {}, track: u.rows[0]?.cat_track || { topics: {}, mocks: [] }, bank: Object.fromEntries(b.rows.map(r => [r.topic, r.n])), dif: Object.fromEntries(b.rows.map(r => [r.topic, r.dif])) });
 }));
 
 app.put('/api/me/cat', requireAuth, ah(async (req, res) => {

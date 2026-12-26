@@ -18,7 +18,7 @@ const HELP = {
     name: 'CAT 2027', href: 'cat.html',
     about: 'CAT practice questions, a daily count of what you did, and your topics and mocks',
     how: ['In Questions, press Start for the next question in your plan, or pick any topic', 'Daily log counts those for you. Add the questions you did elsewhere and in mocks, by topic', 'In Topics, a bar fills as you get questions right, do well in mocks and rate your confidence', 'The darker a day on the map, the more questions you did', 'Tick Need to get better at this to come back to a question later', 'Days follow India time, the same as the exam'],
-    terms: ['cat', 'qa', 'varc', 'rc', 'va', 'dilr', 'mock']
+    terms: ['cat', 'qa', 'varc', 'rc', 'va', 'dilr', 'mock', 'catdif']
   },
   study: {
     name: 'Study folders', href: 'study.html',
@@ -65,6 +65,7 @@ const GLOSSARY = {
   link: { term: 'Link LeetCode', def: 'Shows that a LeetCode account is yours, by putting a short code in its profile once' },
   accepted: { term: 'Accepted submission', def: 'A solution LeetCode ran against all its tests after you pressed Submit, and passed' },
   difficulty: { term: 'Easy, Medium, Hard', def: 'LeetCode’s own rating of a problem. Most interviews ask Medium problems' },
+  catdif: { term: 'Easy, Medium, Hard', def: 'How hard a question or set is next to the others like it. Estimated from its length and solution, not from how students did' },
   cat: { term: 'CAT', def: 'The Common Admission Test, the entrance exam for IIMs and many other Indian business schools' },
   qa: { term: 'QA (Quant)', def: 'Quantitative Ability: arithmetic, algebra, geometry and number problems' },
   varc: { term: 'VARC', def: 'Verbal Ability and Reading Comprehension, one of the three exam sections' },

@@ -87,7 +87,7 @@ test('question bank: every topic in the Questions tab has entries that can be sh
     assert.ok(a.length >= (one(g) ? 50 : 30), id + ' has ' + a.length);
     a.forEach((z, i) => {
       const at = `${id} #${i + 1}`;
-      assert.ok(z.min > 0 && typeof z.passage == 'string' && z.table.every(r => r.length == z.table[0].length), at);
+      assert.ok(z.min > 0 && /^[EMH]$/.test(z.dif) && typeof z.passage == 'string' && z.table.every(r => r.length == z.table[0].length), at);
       assert.ok(one(g) ? z.questions.length == 1 : z.passage && z.questions.length >= 3, at);
       for (const q of z.questions) assert.ok(q.q && q.why && q.options.length == 4 && new Set(q.options).size == 4 && q.options[q.answer], at);
     });
